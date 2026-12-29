@@ -69,8 +69,8 @@ func (d *DB) BeginTower(cid int64, resume bool) (TowerEntry, error) {
 		previous = progress.TowerHeight
 	}
 	err = tx.QueryRow(`INSERT INTO tower_progress(cid,occurrence,cleared,highest) VALUES(?,1,?,?)
-        ON CONFLICT(cid) DO UPDATE SET occurrence=occurrence+1,cleared=excluded.cleared,
-        highest=MAX(highest,excluded.highest) RETURNING occurrence`, cid, start.Floor-1, previous).Scan(&start.Occurrence)
+        ON CONFLICT(cid) DO UPDATE SET occurrence=tower_progress.occurrence+1,cleared=excluded.cleared,
+        highest=CASE WHEN tower_progress.highest>excluded.highest THEN tower_progress.highest ELSE excluded.highest END RETURNING occurrence`, cid, start.Floor-1, previous).Scan(&start.Occurrence)
 	if err != nil {
 		return TowerEntry{}, err
 	}

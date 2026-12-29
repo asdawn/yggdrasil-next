@@ -95,8 +95,8 @@ func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 	if err = takeOne(tx, cid, op.Source); err != nil {
 		return 0, err
 	}
-	result, err := tx.Exec("UPDATE holding SET plus=plus+1,bind=max(bind,?),rev=rev+1 WHERE cid=? AND iid=? AND rev=?",
-		bind, cid, op.Target, op.TargetRev)
+	result, err := tx.Exec("UPDATE holding SET plus=plus+1,bind=CASE WHEN bind>? THEN bind ELSE ? END,rev=rev+1 WHERE cid=? AND iid=? AND rev=?",
+		bind, bind, cid, op.Target, op.TargetRev)
 	if err != nil {
 		return 0, err
 	}

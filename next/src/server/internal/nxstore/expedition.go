@@ -51,7 +51,7 @@ func (d *DB) award(tx *sql.Tx, p *road.Progress, occ string, cid int64, o road.O
 	}
 	c := o.Credit
 	if o.Breaks > 0 {
-		if _, err := tx.Exec(`INSERT OR IGNORE INTO expedition_paths VALUES(?,?,?)`, d.world, occ, time.Now().Unix()+600); err != nil {
+		if _, err := tx.Exec(`INSERT INTO expedition_paths VALUES(?,?,?) ON CONFLICT(world,occurrence) DO NOTHING`, d.world, occ, time.Now().Unix()+600); err != nil {
 			return err
 		}
 		if err := tx.QueryRow(`SELECT MAX(until_at) FROM expedition_paths WHERE world=?`, d.world).Scan(&p.SharedUntil); err != nil {
@@ -82,7 +82,7 @@ func (d *DB) award(tx *sql.Tx, p *road.Progress, occ string, cid int64, o road.O
 	} else {
 		p.Chapter.Earn(1)
 	}
-	_, err = tx.Exec(`INSERT INTO expedition_rewards VALUES(?,?,?,?,?,?,?)`, d.world, occ, cid, c.Damage, c.Counters, c.Objectives, pending)
+	_, err = tx.Exec(`INSERT INTO expedition_rewards(world,occurrence,cid,damage,counters,objectives,pending) VALUES(?,?,?,?,?,?,?)`, d.world, occ, cid, c.Damage, c.Counters, c.Objectives, pending)
 	return err
 }
 

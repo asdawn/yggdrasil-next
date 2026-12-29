@@ -1,4 +1,4 @@
--- schema_postgres.sql — 部署期 PG schema（D2 双轨的部署侧；开发默认 JSON/SQLite）
+-- 历史 P6 示例。不要用于 next-server。新版见 NEXT.md 和 server/internal/nxstore/pg.go。
 -- 与 server/internal/store 的 character 表对齐；写策略见 服务端详细设计 §6：
 -- 普通状态 1s 批量 UPSERT；交易/强化/转职=同步事务（含审计行）。
 

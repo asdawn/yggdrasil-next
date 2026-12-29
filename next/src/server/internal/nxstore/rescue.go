@@ -66,7 +66,7 @@ func (d *DB) SaveRescue(r RescueRound) error {
 	defer tx.Rollback()
 	result, err := tx.Exec(`INSERT INTO rescue_round(world,started,state) VALUES (?,?,?)
         ON CONFLICT(world) DO UPDATE SET started=excluded.started,state=excluded.state
-        WHERE started<=excluded.started`, d.world, r.Started, string(state))
+        WHERE rescue_round.started<=excluded.started`, d.world, r.Started, string(state))
 	if err != nil {
 		return err
 	}

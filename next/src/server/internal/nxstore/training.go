@@ -82,7 +82,9 @@ func trainIn(tx *sql.Tx, cid int64, r progress.Reward) (TrainingState, error) {
 			return prev, err
 		}
 	}
-	_, err = tx.Exec(`INSERT OR REPLACE INTO training(cid,xp,job,gear,s1,s2,s3,s4,s5,s6) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+	_, err = tx.Exec(`INSERT INTO training(cid,xp,job,gear,s1,s2,s3,s4,s5,s6) VALUES(?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(cid) DO UPDATE SET xp=excluded.xp,job=excluded.job,gear=excluded.gear,
+        s1=excluded.s1,s2=excluded.s2,s3=excluded.s3,s4=excluded.s4,s5=excluded.s5,s6=excluded.s6`,
 		cid, t.XP, t.Job, t.Gear, t.Skills[0], t.Skills[1], t.Skills[2], t.Skills[3], t.Skills[4], t.Skills[5])
 	return t, err
 }

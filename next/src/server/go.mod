@@ -4,6 +4,7 @@ go 1.26.1
 
 require (
 	github.com/BurntSushi/toml v1.6.0
+	github.com/lib/pq v1.12.3
 	github.com/yuin/gopher-lua v1.1.2
 	modernc.org/sqlite v1.64.0
 )

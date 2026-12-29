@@ -16,19 +16,31 @@ import (
 )
 
 func main() {
-	world := flag.String("world", "next", "世界名，须与 next.root 一致")
+	world := flag.String("world", "next", "世界名，须与数据库记录一致")
 	specDir := flag.String("dataspec", "", "next 规则包绝对路径")
 	maps := flag.String("maps", "royalia", "本进程开放的地图，M0 只能是 royalia")
 	addr := flag.String("listen", "127.0.0.1:54321", "游戏口，默认只听本机")
-	saveDir := flag.String("savedb", "", "本世界独占的存档根")
-	storeKind := flag.String("store", "sqlite", "存储，M0 只接受 sqlite")
+	saveDir := flag.String("savedb", "", "SQLite 文件存档根，旧启动器单独传此选项时使用 SQLite")
+	storeKind := flag.String("store", "postgres", "存储后端 postgres 或 sqlite")
 	httpAddr := flag.String("http", "", "健康检查地址，空则不开")
-	initDB := flag.Bool("init", false, "空存档根写入 next.root 与 world.sqlite")
+	initDB := flag.Bool("init", false, "在空库或新目录中初始化世界，拒绝覆盖")
 	overlay := flag.String("terrain3d", "", "王都立体地形 JSON，省略时沿用平面规则")
 	flag.Parse()
 
-	if *storeKind != "sqlite" {
-		fatalf("store=%s，M0 只接受 sqlite", *storeKind)
+	explicit := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "store" {
+			explicit = true
+		}
+	})
+	if !explicit && *saveDir != "" {
+		*storeKind = "sqlite"
+	}
+	if *storeKind != "postgres" && *storeKind != "sqlite" {
+		fatalf("未知存储后端 %q", *storeKind)
+	}
+	if *storeKind == "postgres" && *saveDir != "" {
+		fatalf("-savedb 仅适用于 sqlite")
 	}
 	root := repo.Root()
 	if *specDir == "" {
@@ -38,16 +50,6 @@ func main() {
 	if err != nil {
 		fatalf("dataspec: %v", err)
 	}
-	if *saveDir == "" {
-		*saveDir = filepath.Join(root, "savedb")
-	}
-	absSave, err := filepath.Abs(*saveDir)
-	if err != nil {
-		fatalf("savedb: %v", err)
-	}
-	if err := nxstore.RejectRoot(absSave); err != nil {
-		fatalf("%v", err)
-	}
 	pack, err := dataspec.CompileNext(absSpec)
 	if err != nil {
 		fatalf("规则包: %v", err)
@@ -55,12 +57,25 @@ func main() {
 	if *maps != pack.SpawnMap {
 		fatalf("-maps=%s，开放图是 %s", *maps, pack.SpawnMap)
 	}
-	if *initDB {
-		if err := nxstore.Init(absSave, *world); err != nil {
-			fatalf("init: %v", err)
+	var db *nxstore.DB
+	switch *storeKind {
+	case "postgres":
+		db, err = nxstore.OpenPostgres(os.Getenv("YGG_POSTGRES_DSN"), *world, pack.Items, *initDB)
+	case "sqlite":
+		if *saveDir == "" {
+			*saveDir = filepath.Join(root, "savedb")
 		}
+		absSave, e := filepath.Abs(*saveDir)
+		if e != nil {
+			fatalf("savedb: %v", e)
+		}
+		if *initDB {
+			if e = nxstore.Init(absSave, *world); e != nil {
+				fatalf("init: %v", e)
+			}
+		}
+		db, err = nxstore.OpenWithItems(absSave, *world, pack.Items)
 	}
-	db, err := nxstore.OpenWithItems(absSave, *world, pack.Items)
 	if err != nil {
 		fatalf("存档: %v", err)
 	}
@@ -73,8 +88,8 @@ func main() {
 	if err != nil {
 		fatalf("监听: %v", err)
 	}
-	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d（只构造开放图）",
-		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places))
+	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d 存储=%s",
+		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places), *storeKind)
 	select {}
 }
 

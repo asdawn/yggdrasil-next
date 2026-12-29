@@ -1,4 +1,4 @@
-// Package nxstore 是 M0 的 world.sqlite：账号、名册、回执。提交前失败则整笔没有。
+// Package nxstore 提供 PostgreSQL 世界和兼容的 SQLite 文件世界：账号、名册、回执。提交前失败则整笔没有。
 package nxstore
 
 import (
@@ -83,13 +83,14 @@ CREATE TABLE IF NOT EXISTS holding (
 `
 
 type DB struct {
-	table *satchel.Catalog
-	multi atomic.Bool
-	world string
-	mu    sync.Mutex
-	sql   *sql.DB
-	lock  *os.File
-	Hook  func() error
+	table    *satchel.Catalog
+	multi    atomic.Bool
+	world    string
+	mu       sync.Mutex
+	sql      *sql.DB
+	lock     *os.File
+	postgres bool
+	Hook     func() error
 }
 
 type Account struct {

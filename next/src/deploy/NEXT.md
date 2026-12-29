@@ -1,4 +1,4 @@
-# Next 服务端 · x64 与临时 Docker 世界
+# Next 服务端 · PostgreSQL、x64 与临时 Docker 世界
 
 从 `yggdrasil` 根目录用 Bash 和 Go 1.26.1 构建。脚本可在 Linux ARM64 上交叉编译，使用 `CGO_ENABLED=0`。每次选择新的输出目录，避免覆盖已有文件。
 
@@ -9,6 +9,31 @@ bash next/src/deploy/build-server.sh linux/arm64
 ```
 
 输出目录 `builds/next-server-平台-架构/` 包含程序、`.next-root`、联机规则包与王都立体地形。运行时应以解压后的目录为当前目录，保留隐藏文件。
+
+## PostgreSQL 世界
+
+为每个世界准备独立、空的 PostgreSQL 数据库。建议使用专用登录角色作为该库的所有者，只授予本库所需权限。以 PostgreSQL 17 为例，管理员可在 psql 中执行以下命令。交互设置口令，不在脚本中保存。
+
+```sql
+CREATE ROLE ygg_game LOGIN;
+\password ygg_game
+CREATE DATABASE ygg_world OWNER ygg_game ENCODING 'UTF8';
+```
+
+从本机受保护的连接配置提供凭据。例如已为该角色配置 PostgreSQL 口令文件时，在 PowerShell 下运行以下命令。示例仅连接本机。跨机部署使用受信任的服务端证书和 `sslmode=verify-full`，不要对玩家开放数据库端口。
+
+```powershell
+$env:YGG_POSTGRES_DSN = 'host=127.0.0.1 port=5432 dbname=ygg_world user=ygg_game sslmode=disable'
+Set-Location next/src/server
+go run ./cmd/next-server -store postgres -world next -terrain3d ../../settings/terrain3d/royalia.json -init
+```
+
+再次启动时去掉 `-init`。启动日志应显示 `存储=postgres`。数据库连接失败、世界名不匹配、版本错误、已有服务端占用或重复初始化均拒绝启动。连接串只从环境读取。请使用直连或固定会话，避免事务级连接代理切断世界锁。中途断线后须重启进程才能重新取得锁。
+
+- `-init` 在事务中创建 `yggdrasil_next` 模式和数据表。结构定义与 [nxstore](../server/internal/nxstore/pg.go) 一起维护。旧版 `schema_postgres.sql` 不参与初始化。
+- 不带 `-savedb` 时默认 PostgreSQL。旧版启动脚本单传 `-savedb 目录` 时按文件服处理。显式 `-store postgres` 与 `-savedb` 互斥。此次创建新世界，不自动导入或更改旧 SQLite 存档。
+- 备份使用 `pg_dump -Fc -d ygg_world -f world.dump`。先在新的空数据库执行 `pg_restore --exit-on-error --no-owner -d ygg_restore world.dump`，确认恢复内容包含角色、装备和回执，再切换连接。请按实际环境指定连接用户和地址。备份含账号信息，禁止提交。
+- 集成测试使用另一个全新、可丢弃的数据库。在服务端模块设置 `YGG_TEST_POSTGRES` 后运行 `go test -mod=readonly -count=1 -run Postgres -v ./internal/nxstore`。测试拒绝覆盖已有世界，不清空目标库。默认测试不访问外部数据库。
 
 ## x64 Docker 镜像
 
@@ -30,12 +55,12 @@ docker run --rm --name yggdrasil-demo --read-only \
 
 从另一终端运行 `curl http://127.0.0.1:17781/healthz`，检查输出包含 `ok build=next`。客户端连接 `127.0.0.1:54321`。运行 `docker stop yggdrasil-demo` 后，容器和 `tmpfs` 内的账号、角色、存档随之删除。示例仅向本机开放端口，使用临时测试账号。
 
-## 直接运行
+## 直接运行临时 SQLite 文件服
 
 在包目录中运行以下命令。Windows PowerShell 使用 `.\next-server.exe` 替换 `./next-server`。
 
 ```sh
-./next-server -listen 127.0.0.1:54321 -terrain3d settings/terrain3d/royalia.json -savedb ./test-world -init
+./next-server -listen 127.0.0.1:54321 -terrain3d settings/terrain3d/royalia.json -store sqlite -savedb ./test-world -init
 ```
 
 直接运行会创建本地 `test-world` 文件夹。仅在新目录使用 `-init`。如需随停止清空的世界，请使用上面的 Docker 命令。

@@ -25,14 +25,14 @@
 
 ## 本机启动
 
-主仓库可独立运行服务器。使用 Go 1.26.1，在本仓库根目录执行以下命令。首次创建测试世界使用 `-init`，复用原世界时去掉该选项。
+主仓库可独立运行服务器。使用 Go 1.26.1 和独立 PostgreSQL 数据库，进程从环境变量 `YGG_POSTGRES_DSN` 读取连接参数。首次创建世界使用 `-init`，复用原世界时去掉该选项。详见[准备数据库与备份](next/src/deploy/NEXT.md#postgresql-世界)。
 
 ```sh
 cd next/src/server
-go run ./cmd/next-server -listen 127.0.0.1:54321 -savedb ../../savedb -terrain3d ../../settings/terrain3d/royalia.json -init
+go run ./cmd/next-server -listen 127.0.0.1:54321 -store postgres -terrain3d ../../settings/terrain3d/royalia.json -init
 ```
 
-保持服务端运行，在另一个终端进入所选客户端仓库根目录。每行命令对应一个客户端。
+旧的单机验证脚本指定 `-savedb` 时仍使用独立 SQLite 文件。需要测试 PostgreSQL 时，保持上述服务端运行，在另一个终端进入所选客户端仓库根目录。每行命令对应一个客户端。
 
 ```sh
 # yggdrasil-client-cui

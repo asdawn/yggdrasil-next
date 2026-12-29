@@ -117,7 +117,7 @@ func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error
 		}
 	}
 	if campPenalty {
-		if _, err = tx.Exec(`UPDATE holding SET dur=max(0,dur-(max_dur+49)/50), rev=rev+1 WHERE cid=? AND container=? AND dur>0 AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001)`, cid, BoxEquip); err != nil {
+		if _, err = tx.Exec(`UPDATE holding SET dur=CASE WHEN dur>(max_dur+49)/50 THEN dur-(max_dur+49)/50 ELSE 0 END, rev=rev+1 WHERE cid=? AND container=? AND dur>0 AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001)`, cid, BoxEquip); err != nil {
 			return 0, err
 		}
 	}
