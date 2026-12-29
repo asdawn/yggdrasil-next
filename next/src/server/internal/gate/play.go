@@ -211,10 +211,15 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	// A retried selection on this live connection only refreshes the view.
 	// The durable position can be the return address of an active instance.
 	if a := n.act; a != nil && a.cid == p.CID && a.scene == out.Scene {
-		a.lastMobZone, a.lastGround, a.groundCheck = "", nil, 0
+		a.lastMobZone, a.groundCheck = "", 0
 		n.loadPurse(p.CID)
 		n.noteLocked()
 		n.writeSnapshot()
+		// The client keeps the same scene and its ground page. Replay
+		// the page even if the last visible item was just taken.
+		if a.lastGround != nil && n.offered&contract.BitFieldUI != 0 {
+			n.refreshGroundLocked(true)
+		}
 		return
 	}
 	training, err := n.s.dir.Training(p.CID)

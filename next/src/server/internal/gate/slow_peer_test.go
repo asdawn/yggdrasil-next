@@ -132,3 +132,66 @@ func TestFullQueueDisconnectsSlowPeer(t *testing.T) {
 		}
 	})
 }
+
+func TestFieldAudienceTransitions(t *testing.T) {
+	s := &NxServer{conns: map[uint64]*nxConn{}}
+	n := &nxConn{conn: 1}
+	s.conns[n.conn] = n
+	check := func(want int) {
+		t.Helper()
+		if got := len(s.fieldAudience(nil)); got != want {
+			t.Fatalf("got %d field candidates, want %d", got, want)
+		}
+	}
+	check(1) // No published map yet. Inspect under the connection lock.
+	n.publishMap()
+	check(0) // Roster.
+	for _, key := range []string{"royalia", "sylvan", "arcana"} {
+		n.act = &actor{mapKey: key}
+		n.publishMap()
+		check(0)
+	}
+	n.act.mapKey = "grassland"
+	n.publishMap()
+	check(1)
+	n.roadID = 1
+	n.publishMap()
+	check(0)
+	n.roadID = 0
+	n.act.mapKey = "tower"
+	n.act.climb = &towerRun{}
+	n.publishMap()
+	check(0)
+	n.act.climb = nil
+	n.act.mapKey = "maze0_123_2"
+	n.publishMap()
+	check(1)
+}
+
+func TestFieldWindupAcrossMaps(t *testing.T) {
+	s := &NxServer{cap: new(sim.Capital), conns: map[uint64]*nxConn{}, windTarget: map[int]int64{0: 1, 1: 2, 2: 3}}
+	for _, key := range []string{"grassland", "greenmarch", "shadowmoor"} {
+		s.mobs = append(s.mobs, night.MobActor{Zone: zoneAt(key, 24, 32), Kind: 'M', X: 24, Y: 32, HP: 10, Max: 10, Wind: 5})
+	}
+	// Identical local coordinates in different zones. The third mob has
+	// no one left on its map. Cross the inline buffer boundary as well.
+	for id := 1; id <= 32; id++ {
+		key := "greenmarch"
+		if id%2 == 1 {
+			key = "grassland"
+		}
+		a := &actor{cid: int64(id), mapKey: key, zoneKey: zoneAt(key, 23, 32), x: 23, y: 32, hp: 100}
+		s.track(&nxConn{conn: uint64(id), act: a})
+	}
+	s.stepMobs()
+	if s.mobs[0].Wind != 4 || s.mobs[1].Wind != 4 || s.mobs[2].Wind != 0 || len(s.windTarget) != 2 {
+		t.Fatal("bad target after grouping", s.windTarget)
+	}
+	n := s.conns[1]
+	n.act.mapKey, n.act.zoneKey = "royalia", "royalia.center"
+	n.publishMap()
+	s.stepMobs()
+	if s.mobs[0].Wind != 0 || s.mobs[1].Wind != 3 || len(s.windTarget) != 1 || s.windTarget[1] != 2 {
+		t.Fatal("attack followed a transfer or changed victims", s.windTarget)
+	}
+}

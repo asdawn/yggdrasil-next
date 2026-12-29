@@ -119,6 +119,84 @@ func mazeFixture(t *testing.T) (*NxServer, *nxstore.DB, []*nxConn) {
 	return s, db, players
 }
 
+func TestMazeWebMovement(t *testing.T) {
+	s, _, players := mazeFixture(t)
+	n := players[0]
+	a := n.act
+	site := nxstore.DigSite{Map: a.mapKey, X: a.x, Y: a.y}
+	s.installEvent(nxstore.MazeEvent{ID: 101, Site: site, Plan: "11", Expires: deadline(time.Now(), true)})
+	if code := n.mazeAction(13); code != 0 {
+		t.Fatal("entry", code)
+	}
+	e := s.mazes[a.maze.ID]
+	var spider *night.MobActor
+	for _, i := range e.slots {
+		if s.mobs[i].Tactic == night.Web {
+			spider = &s.mobs[i]
+			break
+		}
+	}
+	if spider == nil {
+		t.Fatal("missing swamp spider")
+	}
+	a.x, a.y = spider.X-2, spider.Y
+	s.stepMobs()
+	if spider.Wind == 0 || s.moveRate(a) != stepMilli {
+		t.Fatal("should be free to dodge during the tell")
+	}
+	for remaining := spider.Wind; remaining > 0; remaining-- {
+		s.stepMobs()
+	}
+	if !spider.Webbed(a.x, a.y) {
+		t.Fatal("missing web")
+	}
+	if got := s.moveRate(a); got != stepMilli/2 {
+		t.Fatalf("running in a maze web got %d want %d", got, stepMilli/2)
+	}
+	a.walking = true
+	if got := s.moveRate(a); got != walkMilli/2 {
+		t.Fatalf("walking in a maze web got %d want %d", got, walkMilli/2)
+	}
+	a.walking = false
+	dest := a.x + 1
+	a.path = []moveStep{{x: dest, y: a.y, cost: cellMilli}}
+	for i := 1; i < 2*cellMilli/stepMilli; i++ {
+		n.step()
+		if a.x != dest-1 {
+			t.Fatal("moved too soon", i)
+		}
+	}
+	n.step()
+	if a.x != dest || a.stepTicks != 2*cellMilli/stepMilli {
+		t.Fatal("wrong web step", a.x, a.stepTicks)
+	}
+	// A different floor or event can have the same layout and coordinates.
+	other := &mazeEvent{MazeEvent: nxstore.MazeEvent{ID: 102, Plan: "1"}}
+	for _, test := range []struct {
+		event *mazeEvent
+		floor int
+	}{{e, 2}, {other, 1}} {
+		key := test.event.key(test.floor)
+		visitor := actor{maze: mazeVisit{ID: test.event.ID, Floor: test.floor}, mapKey: key, zoneKey: zoneAt(key, a.x, a.y), x: a.x, y: a.y}
+		if s.moveRate(&visitor) != stepMilli {
+			t.Fatal("web crossed a floor or event")
+		}
+	}
+	spider.AimX, spider.AimY = mazeStartX+3, mazeStartY
+	a.x, a.y = mazeStartX+2, mazeStartY
+	if !spider.Webbed(a.x, a.y) || s.moveRate(a) != stepMilli {
+		t.Fatal("safe tile slowed")
+	}
+	a.x++
+	if s.moveRate(a) != stepMilli/2 {
+		t.Fatal("unprotected tile not slowed")
+	}
+	spider.Hurt(0, spider.HP)
+	if s.moveRate(a) != stepMilli {
+		t.Fatal("web survived its caster")
+	}
+}
+
 func TestMazeSharedProgressAndReturn(t *testing.T) {
 	s, db, players := mazeFixture(t)
 	a, b := players[0], players[1]

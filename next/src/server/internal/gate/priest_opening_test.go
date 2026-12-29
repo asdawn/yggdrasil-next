@@ -5,8 +5,10 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/nxstore"
 	"reliquia/server/internal/wire"
 )
@@ -174,6 +176,7 @@ func TestShortDoseCampHint(t *testing.T) {
 	}
 
 	a.returns, a.hp, a.pots.HPUntil = 0, 500, 0
+	a.huntAdvice.returned = false
 	drinkHeld(t, n, medium, 1, medium.Rev)
 	if a.shortDose || a.hp != 1300 {
 		t.Fatal("medium did not clear hint")
@@ -183,6 +186,7 @@ func TestShortDoseCampHint(t *testing.T) {
 
 	small = give(2100001)
 	a.returns, a.hp, a.pots.HPUntil = 0, a.maxHP-10, 0
+	a.huntAdvice.returned = false
 	drinkHeld(t, n, small, 1, small.Rev)
 	if a.shortDose || a.hp != a.maxHP {
 		t.Fatal("full recovery")
@@ -192,8 +196,81 @@ func TestShortDoseCampHint(t *testing.T) {
 
 	for _, tc := range []struct{ level, until, want int }{{39, 100, 0}, {40, 100, 1}, {160, 0, 0}} {
 		a.level, a.returns, a.shortDose, a.pots.HPUntil = tc.level, 0, true, tc.until
+		a.huntAdvice.returned = false
 		n.hurt(50000)
 		check(tc.want)
+	}
+}
+
+func TestFirstPublicCampHint(t *testing.T) {
+	for _, where := range []string{"tower", "maze"} {
+		t.Run(where, func(t *testing.T) {
+			s, db, players := mazeFixture(t)
+			n := players[0]
+			a := n.act
+			tr, err := db.Train(a.cid, progress.Reward{XP: progress.Total(160)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.setTraining(tr)
+			n.writeSnapshot()
+			dest := gateLink{a.mapKey, a.x, a.y}
+			if where == "tower" {
+				n.travel(gateLink{"tower", 48, 32})
+				if code := n.towerAction(10); code != 0 {
+					t.Fatal("tower", code)
+				}
+			} else {
+				s.installEvent(nxstore.MazeEvent{ID: 1, Site: nxstore.DigSite{Map: a.mapKey, X: a.x, Y: a.y}, Plan: "0", Expires: deadline(time.Now(), true)})
+				if code := n.mazeAction(13); code != 0 {
+					t.Fatal("maze", code)
+				}
+				a.x, a.y = mazeGoalX, mazeGoalY
+			}
+			for len(n.out) > 0 {
+				<-n.out
+			}
+			n.hurt(50000)
+			if a.returns != 1 {
+				t.Fatal("instance returns", a.returns)
+			}
+			checkCampHint(t, n, 0, "")
+			if where == "tower" {
+				n.travel(dest)
+			} else if code := n.mazeAction(14); code != 0 {
+				t.Fatal("exit maze", code)
+			}
+			if a.mapKey != dest.toMap || a.maze.ID != 0 || a.climb != nil {
+				t.Fatal("return to field", a.mapKey)
+			}
+			if _, err := db.GiveDrop(a.cid, 2100001, 1, 0, 0); err != nil {
+				t.Fatal(err)
+			}
+			rows, err := db.Holdings(a.cid)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.hp = 500
+			for _, h := range rows {
+				if h.Tpl == 2100001 && h.Container == nxstore.BoxBag {
+					drinkHeld(t, n, h, 1, h.Rev)
+					break
+				}
+			}
+			if !a.shortDose || a.hp != 632 {
+				t.Fatal("small dose", a.hp)
+			}
+			n.hurt(50000)
+			if a.returns != 2 {
+				t.Fatal("first public return", a.returns)
+			}
+			checkCampHint(t, n, 1, "中生命药回800点")
+			n.hurt(50000)
+			if a.returns != 3 {
+				t.Fatal("second public return", a.returns)
+			}
+			checkCampHint(t, n, 0, "")
+		})
 	}
 }
 
@@ -233,11 +310,13 @@ func TestPriestFirstCampHint(t *testing.T) {
 		{4, 4, 216, 1}, {5, 4, 216, 0}, {1, 1, 48, 0}, {1, 90, 48, 0},
 	} {
 		a.level, a.job, a.returns, a.x = tc.level, tc.job, 0, tc.x
+		a.huntAdvice.returned = false
 		a.zoneKey = zoneAt(a.mapKey, a.x, a.y)
 		n.hurt(a.maxHP * 5)
 		check(tc.want)
 	}
 	a.job, a.level, a.returns, a.x = 4, 1, 0, 48
+	a.huntAdvice.returned = false
 	n.offered &^= contract.BitFieldUI
 	n.hurt(a.maxHP * 5)
 	check(0)

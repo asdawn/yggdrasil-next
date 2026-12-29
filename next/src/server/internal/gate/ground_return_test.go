@@ -113,3 +113,40 @@ func TestWellReturnGroundList(t *testing.T) {
 	n.sendGroundLocked()
 	expectGroundPages(t, n)
 }
+
+func TestGroundListAfterLiveReselect(t *testing.T) {
+	s, _, p := mazeFixture(t)
+	n, peer := p[0], p[1]
+	a := n.act
+	var req wire.Builder
+	req.Q(2, 0)
+	req.Q(4, a.cid)
+	req.U8(6, 0)
+	body, err := req.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	refresh := func(counts ...byte) {
+		t.Helper()
+		before := a.batch
+		if !n.selectPlayer(body) || n.act != a || a.batch <= before {
+			t.Fatal("expected a live scene refresh")
+		}
+		n.step()
+		expectGroundPages(t, n, counts...)
+		n.sendGroundLocked()
+		expectGroundPages(t, n)
+	}
+	refresh()
+	drop := s.spawnGround(groundItem{MapKey: a.mapKey, X: a.x, Y: a.y, Owner: peer.act.cid, Tpl: 1001001}, -partyFreeTicks)
+	n.sendGroundLocked()
+	expectGroundPages(t, n, 1)
+	refresh(1)
+	if _, code := s.takeGround(drop.ID, drop.Rev, peer.act.cid, 0, a.mapKey, a.x, a.y, 0); code != 0 {
+		t.Fatal("other player pickup", code)
+	}
+	// The refresh races ahead of the next four-tick ground poll. The
+	// client keeps its old row until it receives an explicit empty page.
+	refresh(0)
+	refresh()
+}

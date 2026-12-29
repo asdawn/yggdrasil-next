@@ -34,6 +34,27 @@ type huntAdvice struct {
 	streak, last int
 	sent         bool
 	boardSent    bool
+	returned     bool
+}
+
+// The combat return counter includes maze and tower deaths. Keep the
+// one-time camp advice tied to the first public hunt defeat instead.
+func (n *nxConn) notifyHuntReturn(now int) {
+	a := n.act
+	if a.huntAdvice.returned || a.maze.ID != 0 || n.offered&contract.BitFieldUI == 0 || !night.OpenHunt(a.zoneKey) {
+		return
+	}
+	a.huntAdvice.returned = true
+	var hint string
+	switch {
+	case a.job == 4 && a.level < 5 && (a.zoneKey == "grassland.farm" || a.zoneKey == "grassland.ravine"):
+		hint = "先去农田(24,32)打乳狼。遇狼群，锁定一只打到底。"
+	case a.level >= 40 && a.shortDose && now < a.pots.HPUntil:
+		hint = "中生命药回800点，和小瓶共用冷却。"
+	}
+	if hint != "" {
+		n.write(wire.MsgText, textBody(a.scene, 0, "营地", hint))
+	}
 }
 
 // The proof is often ready before level 10. Wait for a regular town visit

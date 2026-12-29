@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -409,19 +410,53 @@ func hitAreaMarker(m *night.MobActor, marker mobLock, now int, snaps []mobSnap, 
 	return struck != 0
 }
 
+// A shop transaction, roster operation or private tower battle cannot
+// change a field monster's target. Do not wait on those connection locks.
+// Unpublished actors still go through the complete check below.
+func (s *NxServer) fieldAudience(out []*nxConn) []*nxConn {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, c := range s.conns {
+		if key := c.deliveryMap.Load(); key != nil && (*key == "" || dataspec.Town(*key)) {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+type mobSpan struct{ first, end int }
+
+// Group copies for this tick only. Target and damage rules do not depend
+// on connection order. Indices let small fields keep the snapshots local.
+func indexMobSnaps(snaps []mobSnap, zones map[string]mobSpan) {
+	if len(snaps) < 8 {
+		return
+	}
+	slices.SortFunc(snaps, func(a, b mobSnap) int { return strings.Compare(a.zone, b.zone) })
+	for i := 0; i < len(snaps); {
+		end := i + 1
+		for end < len(snaps) && snaps[end].zone == snaps[i].zone {
+			end++
+		}
+		zones[snaps[i].zone] = mobSpan{i, end}
+		i = end
+	}
+}
+
 func (s *NxServer) stepMobs() {
 	s.sweepGround()
-	s.mu.Lock()
-	conns := make([]*nxConn, 0, len(s.conns))
-	for _, c := range s.conns {
-		conns = append(conns, c)
+	var peers [24]*nxConn
+	conns := s.fieldAudience(peers[:0])
+	var players [len(peers)]mobSnap
+	snaps := players[:0]
+	if len(conns) > cap(snaps) {
+		snaps = make([]mobSnap, 0, len(conns))
 	}
-	s.mu.Unlock()
-	var snaps []mobSnap
 	for _, c := range conns {
 		// 在场连接的网络写已移出锁。略过目标会误清怪物的攻击前摇。
 		c.mu.Lock()
-		if c.act != nil && c.act.hp > 0 && c.roadID == 0 && c.act.climb == nil {
+		if c.act != nil && c.act.hp > 0 && c.roadID == 0 && c.act.climb == nil && !dataspec.Town(c.act.mapKey) {
 			snaps = append(snaps, mobSnap{
 				scene: c.act.scene, returns: c.act.returns,
 				c: c, cid: c.act.cid, x: c.act.x, y: c.act.y, arm: c.act.arm, level: c.act.level,
@@ -430,6 +465,8 @@ func (s *NxServer) stepMobs() {
 		}
 		c.mu.Unlock()
 	}
+	byZone := make(map[string]mobSpan)
+	indexMobSnaps(snaps, byZone)
 	now := int(s.cap.Tick())
 	hurts := map[int64]int{}
 	wall := time.Now().Unix()
@@ -447,10 +484,15 @@ func (s *NxServer) stepMobs() {
 			delete(s.windTarget, i)
 			continue
 		}
+		local := snaps
+		if len(byZone) > 0 {
+			span := byZone[m.Zone]
+			local = snaps[span.first:span.end]
+		}
 		if m.HP <= 0 {
 			// 以出生点附近的所有玩家判定保护区，不能只看离尸体最近的一人。
 			protected := false
-			for _, sn := range snaps {
+			for _, sn := range local {
 				if sn.zone == m.Zone && blocksRespawn(sn.x, sn.y, m.BornX, m.BornY) {
 					protected = true
 					break
@@ -472,8 +514,8 @@ func (s *NxServer) stepMobs() {
 		blocked := func(x, y int) bool {
 			return zoneAt(parent, x, y) != m.Zone || !s.walkable(parent, x, y) || mazeKey(parent) && campAt(parent, x, y)
 		}
-		threat := s.recentThreat(i, uint64(now), m.Zone, snaps)
-		target, found := mobFocus(m, snaps, s.windTarget[i], marked, blocked, threat)
+		threat := s.recentThreat(i, uint64(now), m.Zone, local)
+		target, found := mobFocus(m, local, s.windTarget[i], marked, blocked, threat)
 		if !found {
 			m.Disengage(blocked)
 			delete(s.windTarget, i)
@@ -485,7 +527,7 @@ func (s *NxServer) stepMobs() {
 			// the cast at its original aim, then check each occupant.
 			if m.Tactic == night.Stones || m.Tactic == night.Hydra {
 				px, py = marker.x, marker.y
-			} else if hitAreaMarker(m, marker, now, snaps, blocked, hurts) {
+			} else if hitAreaMarker(m, marker, now, local, blocked, hurts) {
 				delete(s.windTarget, i)
 				continue
 			}
@@ -501,14 +543,14 @@ func (s *NxServer) stepMobs() {
 			delete(s.windTarget, i)
 		}
 		if (m.Tactic == night.Stones || m.Tactic == night.Pillar) && m.After > 0 {
-			for _, sn := range snaps {
+			for _, sn := range local {
 				if sn.zone == m.Zone && !sn.safe {
 					hurts[sn.cid] += levelDamage(m.Rockfall(sn.x, sn.y, sn.arm)+m.PillarWave(sn.x, sn.y, sn.arm), sn.level, m.Level)
 				}
 			}
 		}
 		if m.Tactic == night.Hydra && m.After == night.VenomImpact {
-			for _, sn := range snaps {
+			for _, sn := range local {
 				if sn.zone == m.Zone && !sn.safe && cheb(sn.x, sn.y, m.AimX, m.AimY) <= 1 &&
 					clearRay(m.X, m.Y, sn.x, sn.y, func(x, y int) bool { return s.walkable(parent, x, y) }) {
 					hit := night.Strike(m.Atk, 16000, sn.arm, m.Level, night.B, false, false, false)
@@ -652,17 +694,8 @@ func (n *nxConn) hurt(dmg int) {
 	}
 	n.noteLocked()
 	n.writeSnapshot()
-	if down && a.returns == 1 && a.maze.ID == 0 && n.offered&contract.BitFieldUI != 0 {
-		var hint string
-		switch {
-		case a.job == 4 && a.level < 5 && (a.zoneKey == "grassland.farm" || a.zoneKey == "grassland.ravine"):
-			hint = "先去农田(24,32)打乳狼。遇狼群，锁定一只打到底。"
-		case a.level >= 40 && a.shortDose && now < a.pots.HPUntil && night.OpenHunt(a.zoneKey):
-			hint = "中生命药回800点，和小瓶共用冷却。"
-		}
-		if hint != "" {
-			n.write(wire.MsgText, textBody(a.scene, 0, "营地", hint))
-		}
+	if down {
+		n.notifyHuntReturn(now)
 	}
 }
 
@@ -886,14 +919,29 @@ func (s *NxServer) moveRate(a *actor) int {
 	if a.walking {
 		speed = walkMilli
 	}
-	if a.zoneKey != "cave.well" || campAt(a.mapKey, a.x, a.y) {
+	if a.zoneKey != "cave.well" && a.maze.ID <= 0 || campAt(a.mapKey, a.x, a.y) {
 		return speed
 	}
 	s.fieldMu.Lock()
 	defer s.fieldMu.Unlock()
-	for i := range s.mobs {
+	webbed := func(i int) bool {
 		m := &s.mobs[i]
-		if m.Zone == a.zoneKey && m.Webbed(a.x, a.y) {
+		return m.Zone == a.zoneKey && m.Webbed(a.x, a.y)
+	}
+	// Swamp floors also spawn web casters. Only visit this event's
+	// slots and match the exact floor, even when layouts repeat.
+	if a.maze.ID > 0 {
+		if e := s.mazes[a.maze.ID]; e != nil {
+			for _, i := range e.slots {
+				if webbed(i) {
+					return speed / 2
+				}
+			}
+		}
+		return speed
+	}
+	for i := range s.mobs {
+		if webbed(i) {
 			return speed / 2
 		}
 	}

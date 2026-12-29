@@ -337,6 +337,10 @@ func groundPage(visible []groundChoice, near int) []groundChoice {
 
 // 仅向协商过此功能的客户端发送完整替换列表。拾取时仍由 takeGround 重新验权。
 func (n *nxConn) sendGroundLocked() {
+	n.refreshGroundLocked(false)
+}
+
+func (n *nxConn) refreshGroundLocked(replay bool) {
 	a := n.act
 	if a.climb != nil && a.lastGround == nil {
 		return
@@ -390,7 +394,7 @@ func (n *nxConn) sendGroundLocked() {
 	if overflow != nil {
 		groundBuffers.Put(overflow)
 	}
-	if a.lastGround != nil && *a.lastGround == page {
+	if !replay && a.lastGround != nil && *a.lastGround == page {
 		return
 	}
 	body, err := page.encode()
