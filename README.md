@@ -1,6 +1,6 @@
 # 遗迹传说 · 设定与服务器
 
-从[跨仓库开发索引](REPOSITORIES.md)查找项目、克隆地址、旧路径和联调命令。工具可读取 [repositories.json](repositories.json)。在 VS Code 或 Cursor 中打开 [yggdrasil.code-workspace](yggdrasil.code-workspace) 可同时浏览六个仓库。
+从[跨仓库开发索引](REPOSITORIES.md)查找项目、克隆地址、旧路径和联调命令。工具可读取 [repositories.json](repositories.json)。在 VS Code 或 Cursor 中打开 [yggdrasil.code-workspace](yggdrasil.code-workspace) 可同时浏览七个仓库。
 
 | 仓库 | 职责 | 相对主仓库 | 入口 |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@
 | [yggdrasil-client-esp](https://github.com/asdawn/yggdrasil-client-esp) | ESP32 固件和桌面模拟器 | `../yggdrasil-client-esp` | `platformio.ini` |
 | [yggdrasil-client-cui](https://github.com/asdawn/yggdrasil-client-cui) | 终端客户端和截图 | `../yggdrasil-client-cui` | `play.py` |
 | [yggdrasil-client-3d](https://github.com/asdawn/yggdrasil-client-3d) | Godot 3D、共用图形客户端、音画素材和模型 | `../yggdrasil-client-3d` | `next/client/3d/project.godot` |
+| [yggdrasil-client-android](https://github.com/asdawn/yggdrasil-client-android) | Android 横屏触控、联机入口与 Godot 资源适配 | `../yggdrasil-client-android` | `mobile/start.tscn` |
 | [yggdrasil-art](https://github.com/asdawn/yggdrasil-art) | 美术原稿、模型和设定图 | ../yggdrasil-art | [美术索引](https://github.com/asdawn/yggdrasil-art#readme) |
 
 ## 先读设定
@@ -43,11 +44,11 @@ python3 -B sim/play.py --server 127.0.0.1:54321
 python3 -B next/tools/play_3d.py --server 127.0.0.1:54321
 ```
 
-旧版 `yggdrasil-current` 自带服务端和数据。新版本的三种客户端共用本仓库的服务器。
+旧版 `yggdrasil-current` 自带服务端和数据。PC 3D、终端、ESP32 和 Android 共用本仓库的服务器。Android 当前只检查源码，尚未编译。
 
 ## 获取源码
 
-在同一个父目录按需克隆。主仓库 `yggdrasil-next` 克隆到 `yggdrasil`，三个客户端都从这个目录读取设定和服务端源码。已有主仓库时，只需克隆所需客户端。
+在同一个父目录按需克隆。主仓库 `yggdrasil-next` 克隆到 `yggdrasil`，Android 还需要同级 3D 客户端仓库，用于复用联机场景和资源。已有主仓库时，只需克隆所需客户端。
 
 ```sh
 git clone --branch master https://github.com/asdawn/yggdrasil-next.git yggdrasil
@@ -55,6 +56,7 @@ git clone --branch master https://github.com/asdawn/yggdrasil-current.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-esp.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-cui.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-3d.git
+git clone --branch master https://github.com/asdawn/yggdrasil-client-android.git
 git clone --branch master https://github.com/asdawn/yggdrasil-art.git
 ```
 

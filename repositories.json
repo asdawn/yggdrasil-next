@@ -132,6 +132,25 @@
       ]
     },
     {
+      "id": "android",
+      "name": "yggdrasil-client-android",
+      "scope": "Android 横屏触控、联机入口与 Godot 资源适配",
+      "url": "https://github.com/asdawn/yggdrasil-client-android",
+      "clone": "https://github.com/asdawn/yggdrasil-client-android.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-client-android.git",
+      "branch": "master",
+      "path": "../yggdrasil-client-android",
+      "entry": "mobile/start.tscn",
+      "requires": [
+        "yggdrasil-next",
+        "yggdrasil-client-3d"
+      ],
+      "legacyPaths": {},
+      "checks": [
+        "python3 -B tools/prepare.py --check"
+      ]
+    },
+    {
       "id": "art",
       "name": "yggdrasil-art",
       "scope": "美术原稿、模型、设定图与制作资料",
