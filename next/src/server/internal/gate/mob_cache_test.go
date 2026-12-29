@@ -112,6 +112,57 @@ func TestMobRowEncoding(t *testing.T) {
 	}
 }
 
+func TestMobPagePriorityAndOrder(t *testing.T) {
+	const count = 80
+	v := mobView{revision: 77}
+	for i := range count {
+		v.rows = append(v.rows, fmt.Sprintf("%03d,0,0,12,12,0,45,M,false,守卫", i+1))
+		v.tells = append(v.tells, fmt.Sprintf(",0,%02d,0,0", i))
+		v.hits = append(v.hits, byte(i))
+		v.positions = append(v.positions, [2]int{3, 3})
+		v.rowBytes += v.rowSize(i)
+	}
+	check := func(page mobView, indices []int) {
+		t.Helper()
+		if len(page.rows) != len(indices) || page.revision != v.revision {
+			t.Fatalf("rows=%d want=%d rev=%d", len(page.rows), len(indices), page.revision)
+		}
+		for i, j := range indices {
+			if page.rows[i] != v.rows[j] || page.tells[i] != v.tells[j] || page.hits[i] != v.hits[j] {
+				t.Fatalf("row %d got %d want %d", i, page.hits[i], j)
+			}
+		}
+		if _, err := page.project(8, "cave.well", true, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Two distant threats and a closer idle mob displace the last
+	// three tied rows. A threat on a different cell has no priority.
+	v.positions[70] = [2]int{1, 1}
+	v.positions[78], v.positions[79] = [2]int{9, 9}, [2]int{9, 9}
+	v.locks = []mobLock{{row: 77, x: 1, y: 1, ticks: 1}, {row: 78, ticks: 8}, {row: 79, ticks: 2}}
+	page := v.nearby(0, 0)
+	want := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 70, 78, 79}
+	check(page, want)
+	_ = v.nearby(9, 9)
+	check(page, want)
+
+	v.locks = nil
+	v.rowBytes = 0
+	for i := range v.rows {
+		v.rows[i] += strings.Repeat("界", 40)
+		v.rowBytes += v.rowSize(i)
+		v.locks = append(v.locks, mobLock{row: i, ticks: count - i})
+	}
+	// The nearest deadline wins even when the byte budget is tighter
+	// than the row count. Output still follows the original EID order.
+	want = nil
+	for i := count - mobPageBytes/v.rowSize(0); i < count; i++ {
+		want = append(want, i)
+	}
+	check(v.nearby(0, 0), want)
+}
+
 func TestMobViewFieldFormats(t *testing.T) {
 	const zone = "maze.hall"
 	var v mobView

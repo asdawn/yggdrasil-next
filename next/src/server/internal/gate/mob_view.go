@@ -254,13 +254,15 @@ func (v mobView) nearby(x, y int) mobView {
 	if v.fits() {
 		return v
 	}
-	indices := make([]int, len(v.rows))
-	for i := range indices {
-		indices[i] = i
-	}
 	var deadline []int
 	if len(v.locks) != 0 {
-		deadline = make([]int, len(v.rows))
+		// Most regions fit locally, even with additional event spawns.
+		var local [48]int
+		if len(v.rows) <= len(local) {
+			deadline = local[:len(v.rows)]
+		} else {
+			deadline = make([]int, len(v.rows))
+		}
 		for i := range deadline {
 			deadline[i] = math.MaxInt
 		}
@@ -270,30 +272,59 @@ func (v mobView) nearby(x, y int) mobView {
 			}
 		}
 	}
-	distance := func(i int) int { p := v.positions[i]; return cheb(x, y, p[0], p[1]) }
-	slices.SortStableFunc(indices, func(i, j int) int {
-		if deadline != nil && deadline[i] != deadline[j] {
-			return cmp.Compare(deadline[i], deadline[j])
+
+	// Only the first page can be sent. Consider every mob, but insert
+	// equal distances after earlier rows to keep the existing tie order.
+	type candidate struct{ row, due, distance int }
+	var order [mobPageLimit]candidate
+	n := 0
+	for i := range v.rows {
+		p := v.positions[i]
+		c := candidate{row: i, distance: cheb(x, y, p[0], p[1])}
+		if deadline != nil {
+			c.due = deadline[i]
 		}
-		return distance(i) - distance(j)
-	})
+		j := n
+		for j > 0 {
+			prev := order[j-1]
+			if prev.due < c.due || prev.due == c.due && prev.distance <= c.distance {
+				break
+			}
+			if j < len(order) {
+				order[j] = prev
+			}
+			j--
+		}
+		if j < len(order) {
+			order[j] = c
+			n = min(n+1, len(order))
+		}
+	}
 	limit, size := 0, 0
-	for _, i := range indices {
-		size += v.rowSize(i)
-		if size > mobPageBytes || limit == mobPageLimit {
+	for _, c := range order[:n] {
+		size += v.rowSize(c.row)
+		if size > mobPageBytes {
 			break
 		}
 		limit++
 	}
-	keep := indices[:limit]
-	slices.Sort(keep)
-	out := mobView{revision: v.revision}
-	for _, i := range keep {
-		out.rows = append(out.rows, v.rows[i])
-		out.tells = append(out.tells, v.tells[i])
-		out.hits = append(out.hits, v.hits[i])
+
+	// Apply the byte budget in priority order, then emit in EID order.
+	keep := order[:limit]
+	slices.SortFunc(keep, func(a, b candidate) int { return cmp.Compare(a.row, b.row) })
+	var page struct {
+		rows, tells [mobPageLimit]string
+		hits        [mobPageLimit]byte
 	}
-	return out
+	for i, c := range keep {
+		page.rows[i], page.tells[i], page.hits[i] = v.rows[c.row], v.tells[c.row], v.hits[c.row]
+	}
+	return mobView{
+		revision: v.revision,
+		rows:     page.rows[:limit:limit],
+		tells:    page.tells[:limit:limit],
+		hits:     page.hits[:limit:limit],
+	}
 }
 
 func (v mobView) body(scene uint32, zone string) ([]byte, error) {
