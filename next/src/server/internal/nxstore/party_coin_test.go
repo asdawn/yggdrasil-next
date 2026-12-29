@@ -123,3 +123,94 @@ func TestPartyCoinTransaction(t *testing.T) {
 	}
 	check(append(want, before[1]))
 }
+
+func TestPartyCoinContention(t *testing.T) {
+	root := t.TempDir()
+	if err := Init(root, "party"); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(root, "party")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	checkPartyBalances(t, d, concurrentParty(t, d))
+}
+
+// Concurrent registrations can queue between kills but never between the two
+// wallet updates of a single batch. Each revision pair identifies exactly
+// one settlement, even if callers receive the results in a different order.
+func concurrentParty(t *testing.T, d *DB) []PartyWallet {
+	t.Helper()
+	const workers = 24
+	ids := []int64{17, 9, 42, 3}
+	for _, id := range ids {
+		if _, err := d.sql.Exec("INSERT INTO wallet(cid,coin,rev) VALUES(?,0,1)", id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	type reply struct {
+		ids                         []int64
+		paid                        []PartyWallet
+		registrationErr, paymentErr error
+	}
+	start := make(chan struct{})
+	done := make(chan reply, workers)
+	for i := range workers {
+		go func() {
+			<-start
+			r := reply{ids: append([]int64{}, ids...)}
+			r.ids[0], r.ids[i%4] = r.ids[i%4], r.ids[0]
+			_, r.registrationErr = d.Register("sameparty", HashPass("fixture"))
+			r.paid, r.paymentErr = d.GrantPartyCoinBatch([]PartyShare{
+				{Members: r.ids, Amount: 7},
+				{Members: ids, Amount: 13},
+			})
+			done <- r
+		}()
+	}
+	close(start)
+	seen := map[int64]bool{}
+	won := 0
+	for range workers {
+		r := <-done
+		if r.registrationErr == nil {
+			won++
+		} else if !errors.Is(r.registrationErr, ErrExists) {
+			t.Error("registration", r.registrationErr)
+		}
+		if r.paymentErr != nil || len(r.paid) != len(ids) {
+			t.Error("settlement", r.paid, r.paymentErr)
+			continue
+		}
+		rev := r.paid[0].Rev
+		if rev < 3 || rev > 1+workers*2 || rev%2 == 0 || seen[rev] {
+			t.Error("duplicate or torn batch", rev)
+		}
+		seen[rev] = true
+		for i, w := range r.paid {
+			if w.CID != r.ids[i] || w.Rev != rev || w.Coins != (rev-1)*10 {
+				t.Error("order or amount", r.ids, r.paid)
+				break
+			}
+		}
+	}
+	if won != 1 || len(seen) != workers {
+		t.Error("unique registrations, distinct awards", won, len(seen))
+	}
+	want := make([]PartyWallet, len(ids))
+	for i, id := range ids {
+		want[i] = PartyWallet{id, workers * 20, 1 + workers*2}
+	}
+	return want
+}
+
+func checkPartyBalances(t *testing.T, d *DB, wallets []PartyWallet) {
+	t.Helper()
+	for _, w := range wallets {
+		coins, rev, err := d.Wallet(w.CID)
+		if err != nil || coins != w.Coins || rev != w.Rev {
+			t.Error("wallet", w, coins, rev, err)
+		}
+	}
+}

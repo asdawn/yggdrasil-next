@@ -45,15 +45,16 @@ func (d *DB) GrantPartyCoinBatch(shares []PartyShare) ([]PartyWallet, error) {
 	defer tx.Rollback()
 	wallets := make([]PartyWallet, 0, len(shares[0].Members))
 	for _, share := range shares {
-		for _, cid := range share.Members {
-			w := PartyWallet{CID: cid}
-			err = tx.QueryRow(`UPDATE wallet SET coin=coin+?,rev=rev+1
-                WHERE cid=? AND coin<=? RETURNING coin,rev`, share.Amount, cid, int64(1<<62)-share.Amount).Scan(&w.Coins, &w.Rev)
-			if err == sql.ErrNoRows {
+		// RETURNING does not promise row order. Restore the requested party
+		// order before merging balances across successive kills.
+		var paid [4]PartyWallet
+		if err := payShare(tx, share, &paid); err != nil {
+			return nil, err
+		}
+		for index, cid := range share.Members {
+			w := paid[index]
+			if w.CID == 0 {
 				continue
-			}
-			if err != nil {
-				return nil, err
 			}
 			if i := slices.IndexFunc(wallets, func(v PartyWallet) bool { return v.CID == cid }); i >= 0 {
 				wallets[i] = w
@@ -69,4 +70,41 @@ func (d *DB) GrantPartyCoinBatch(shares []PartyShare) ([]PartyWallet, error) {
 		return nil, err
 	}
 	return wallets, nil
+}
+
+// payShare updates every eligible wallet for one kill in a single SQL
+// round trip. The prevalidated member list is unique and contains 1-4 IDs.
+// Missing and capped wallets stay untouched. Never merge separate kills:
+// whether a later share fits depends on the previous balance.
+func payShare(tx *sql.Tx, share PartyShare, paid *[4]PartyWallet) error {
+	const update = "UPDATE wallet SET coin=coin+?,rev=rev+1 WHERE coin<=? AND cid "
+	const result = " RETURNING cid,coin,rev"
+	queries := [...]string{
+		update + "=?" + result,
+		update + "IN (?,?)" + result,
+		update + "IN (?,?,?)" + result,
+		update + "IN (?,?,?,?)" + result,
+	}
+	n := len(share.Members)
+	args := [6]any{share.Amount, int64(1<<62) - share.Amount}
+	for i, cid := range share.Members {
+		args[i+2] = cid
+	}
+	rows, err := tx.Query(queries[n-1], args[:2+n]...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	var w PartyWallet
+	for rows.Next() {
+		if err := rows.Scan(&w.CID, &w.Coins, &w.Rev); err != nil {
+			return err
+		}
+		i := slices.Index(share.Members, w.CID)
+		if i < 0 || paid[i].CID != 0 {
+			return ErrOwner
+		}
+		paid[i] = w
+	}
+	return rows.Err()
 }

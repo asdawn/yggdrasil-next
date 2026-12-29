@@ -101,6 +101,7 @@ func TestPostgresWorld(t *testing.T) {
 	if err = d.Backup(t.TempDir()); err == nil {
 		t.Fatal("SQLite backup allowed")
 	}
+	wallets := concurrentParty(t, d)
 	if err = d.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -111,6 +112,7 @@ func TestPostgresWorld(t *testing.T) {
 		t.Fatal(err)
 	}
 	d = again
+	checkPartyBalances(t, d, wallets)
 	acct, err := d.Login("pgt", HashPass("test"))
 	if err != nil || acct.AID != a.AID {
 		t.Fatal(err)
@@ -131,7 +133,6 @@ func TestPostgresWorld(t *testing.T) {
 	if hp, b, f, k, err := d.Trail(r.CID); err != nil || hp != 43 || b != 2 || f != 3 || k != 4|1<<9 {
 		t.Fatal(hp, b, f, k, err)
 	}
-	// A dead session cannot silently reconnect and serve without its lock.
 	// Simulate an incomplete restore without discarding the original table.
 	if _, err = d.sql.Exec("ALTER TABLE treasure_chart RENAME TO archived_treasure"); err != nil {
 		t.Fatal(err)
@@ -147,6 +148,7 @@ func TestPostgresWorld(t *testing.T) {
 			t.Error(e)
 		}
 	})
+	// A dead session cannot silently reconnect and serve without its lock.
 	d.sql.SetMaxIdleConns(0)
 	select {
 	case <-d.LeaseLost():
