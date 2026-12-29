@@ -127,7 +127,8 @@ func TestTowerShardCheckpoints(t *testing.T) {
 	}
 }
 
-func TestHarmonyHeroAndClientCapabilities(t *testing.T) {
+func heroSmithFixture(t *testing.T) (*nxConn, *nxstore.DB) {
+	t.Helper()
 	s, db, _ := mazeFixture(t)
 	account, err := db.Register("hero_smith", nxstore.HashPass("local"))
 	if err != nil {
@@ -144,6 +145,12 @@ func TestHarmonyHeroAndClientCapabilities(t *testing.T) {
 	}
 	a := &actor{scene: out.Scene, job: contract.HeroJob, cid: who.CID, sex: 2, name: "Hero", mapKey: "royalia", zoneKey: "royalia.city", level: 1, x: 27, y: 35, hp: 100, maxHP: 100}
 	n := &nxConn{act: a, aid: account.AID, conn: 7, s: s, offered: contract.SupportedCaps, out: make(chan []byte, 200)}
+	return n, db
+}
+
+func TestHarmonyHeroAndClientCapabilities(t *testing.T) {
+	n, db := heroSmithFixture(t)
+	a := n.act
 	for i := 0; i < 3; i++ {
 		if _, err := db.GiveBound(a.cid, nxstore.HarmonyShard, nxstore.BindStarter); err != nil {
 			t.Fatal(err)

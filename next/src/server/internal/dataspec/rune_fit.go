@@ -38,38 +38,38 @@ func (r NextRuneRules) ComboQuote(name string) (skill, coeff int, ok bool) {
 // Fit 检查孔序。基底若属于某一组，两孔都只能是该组；不属于任何组时，第一孔选定一组。
 // 第二孔必须是同组的另一片。基础值每孔加一次。只有正序且基底在组合表内才记 Combo。
 func (r NextRuneRules) Fit(base int, holes []int) (RuneLayout, bool) {
-	if len(holes) > r.Rule.Sockets {
+	if len(holes) > r.Rule.Sockets || len(holes) > 2 {
 		return RuneLayout{}, false
 	}
 	if len(holes) > 0 && holes[0] >= FirstElven {
 		return elvenFit(r, base, holes)
 	}
-	byID := map[int]nextRuneRow{}
-	byGroup := map[string][]int{}
-	for _, row := range r.Rune {
-		byID[row.ID] = row
-		byGroup[row.Group] = append(byGroup[row.Group], row.ID)
+	// decodeRunes verifies exactly three pairs of runes. Checking at
+	// most two holes against six rows avoids rebuilding two maps on
+	// every equipment snapshot. Each pair must use distinct letters.
+	if len(holes) == 2 && holes[0] == holes[1] {
+		return RuneLayout{}, false
 	}
-	locked := groupForBase(r, base)
-	var out RuneLayout
-	out.Stats = map[string]int{}
-	for i, id := range holes {
-		row, ok := byID[id]
-		if !ok {
+	out := RuneLayout{Group: groupForBase(r, base), Stats: make(map[string]int)}
+	for _, id := range holes {
+		var row *nextRuneRow
+		for i := range r.Rune {
+			if r.Rune[i].ID == id {
+				row = &r.Rune[i]
+				break
+			}
+		}
+		if row == nil {
 			return RuneLayout{}, false
 		}
-		if locked == "" {
-			locked = row.Group
+		if out.Group == "" {
+			out.Group = row.Group
 		}
-		if row.Group != locked {
-			return RuneLayout{}, false
-		}
-		if i > 0 && !otherInGroup(byGroup[locked], holes[0], id) {
+		if row.Group != out.Group {
 			return RuneLayout{}, false
 		}
 		out.Stats[row.Stat] += row.Value
 	}
-	out.Group = locked
 	if len(holes) == 2 {
 		out.Combo = comboFor(r, base, holes)
 	}
@@ -85,13 +85,6 @@ func groupForBase(r NextRuneRules, base int) string {
 		}
 	}
 	return ""
-}
-
-func otherInGroup(ids []int, first, second int) bool {
-	if first == second || len(ids) != 2 {
-		return false
-	}
-	return (ids[0] == first && ids[1] == second) || (ids[1] == first && ids[0] == second)
 }
 
 func comboFor(r NextRuneRules, base int, holes []int) string {

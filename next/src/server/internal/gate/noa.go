@@ -193,9 +193,10 @@ func (a *actor) naked(level int) (progress.Axes, bool) {
 	return progress.Naked(a.job, a.sex, level)
 }
 
+func (a *actor) wearer() nxstore.Wearer {
+	return nxstore.Wearer{Job: a.job, Level: a.level, Jobless: a.jobless()}
+}
+
 func (a *actor) equipJob(tpl int) int {
-	if required, _, ok := weaponInfo(tpl); ok && a.jobless() && required <= 5 {
-		return required
-	}
-	return a.job
+	return a.wearer().JobFor(tpl)
 }

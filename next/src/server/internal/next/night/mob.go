@@ -99,8 +99,8 @@ func (m *MobActor) ActiveLife(life *MobLife) bool {
 // MobActor 是一只常驻怪。
 type MobActor struct {
 	life                                  *MobLife
-	frostUntil                            int
-	scripted                              bool
+	frostUntil, leapUntil, iceUntil       int
+	scripted, slowResist                  bool
 	ObstacleHits                          uint8
 	Returning, Detour                     bool
 	RingX, RingY                          int
@@ -328,11 +328,40 @@ func (m *MobActor) BindFrost(now int) {
 	m.frostUntil = max(m.frostUntil, now+duration)
 }
 
-func (m *MobActor) stepAt(now, px, py int, blocked func(int, int) bool) {
-	// A patrol rest still elapses while the monster cannot walk.
-	if now >= m.frostUntil || m.Pause > 0 {
-		m.step(px, py, blocked)
+// SlowField excludes scripted encounters except public world bosses.
+// Keep separate deadlines for the two C03 movement reductions so
+// a weaker slow can outlast a stronger one without adding their amounts.
+func (m *MobActor) SlowField(now, skill int, objective bool) {
+	if m.HP <= 0 || m.scripted && !m.WorldBoss || !OpenHunt(m.Zone) {
+		return
 	}
+	switch skill {
+	case LeapStrike:
+		m.leapUntil = max(m.leapUntil, now+30)
+	case IceFall:
+		m.iceUntil = max(m.iceUntil, now+40)
+	default:
+		return
+	}
+	m.slowResist = m.WorldBoss || objective
+}
+
+func (m *MobActor) walkGain(now, gain int) int {
+	switch {
+	case now >= m.iceUntil && now >= m.leapUntil:
+		return gain
+	case m.slowResist:
+		return gain * 85 / 100
+	case now < m.iceUntil:
+		return gain * 70 / 100
+	default:
+		return gain * 80 / 100
+	}
+}
+
+func (m *MobActor) clearMovementEffects() {
+	m.frostUntil, m.leapUntil, m.iceUntil = 0, 0, 0
+	m.slowResist = false
 }
 
 // Tick 推进一步。玩家在安全格时清目标和未落攻击。返回这一拍打出的伤害。
@@ -436,7 +465,7 @@ func (m *MobActor) Hurt(now, dmg int) {
 	m.HP -= dmg
 	if m.HP <= 0 {
 		m.HP = 0
-		m.frostUntil = 0
+		m.clearMovementEffects()
 		m.life = nil
 		m.DeadAt = now
 		m.Chasing = false
@@ -448,12 +477,16 @@ func (m *MobActor) Hurt(now, dmg int) {
 	}
 }
 
-func (m *MobActor) step(px, py int, blocked func(int, int) bool) {
-	b := brains()[m.Kind]
+func (m *MobActor) stepAt(now, px, py int, blocked func(int, int) bool) {
+	// A patrol rest still elapses while the monster cannot walk.
 	if m.Pause > 0 {
 		m.Pause--
 		return
 	}
+	if now < m.frostUntil {
+		return
+	}
+	b := brains()[m.Kind]
 	gx, gy := m.HomeX, m.HomeY
 	if m.Returning {
 		gx, gy = m.BornX, m.BornY
@@ -511,7 +544,7 @@ func (m *MobActor) step(px, py int, blocked func(int, int) bool) {
 			return
 		}
 	}
-	m.Acc += b.speed / 20
+	m.Acc += m.walkGain(now, b.speed/20)
 	if m.Acc < 1000 {
 		return
 	}

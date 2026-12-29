@@ -23,11 +23,12 @@ func readRunes(h nxstore.Holding, rules dataspec.NextRuneRules) inscription {
 	if h.Rune1 == 0 || h.Grade > 1 || (h.MaxDur > 0 && h.Dur == 0) {
 		return inscription{}
 	}
-	holes := []int{h.Rune1}
+	holes := [2]int{h.Rune1, h.Rune2}
+	n := 1
 	if h.Rune2 != 0 {
-		holes = append(holes, h.Rune2)
+		n++
 	}
-	fit, ok := rules.Fit((h.Tpl-1000000)/1000, holes)
+	fit, ok := rules.Fit((h.Tpl-1000000)/1000, holes[:n])
 	if !ok {
 		return inscription{}
 	}
@@ -173,7 +174,7 @@ func (n *nxConn) engrave(r itemRequest) {
 		return
 	}
 	op := nxstore.Etch{
-		Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot),
+		Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot), SourceQty: int(r.qty),
 		Weapon: r.q16, WeaponRev: r.q22, Clear: r.verb == 12,
 	}
 	bag, err := n.s.dir.Engrave(n.aid, n.act.cid, n.conn, op, n.s.pack.Runes)

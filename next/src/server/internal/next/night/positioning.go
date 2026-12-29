@@ -9,7 +9,7 @@ func (m *MobActor) CancelAttack() {
 // teleporting. Idle maps incur no path searches.
 func (m *MobActor) Disengage(blocked func(int, int) bool) {
 	m.CancelAttack()
-	m.frostUntil = 0
+	m.clearMovementEffects()
 	m.life = nil
 	if m.Chasing {
 		m.Chasing = false
@@ -17,7 +17,7 @@ func (m *MobActor) Disengage(blocked func(int, int) bool) {
 		m.Detour = false
 	}
 	if m.Returning {
-		m.step(0, 0, blocked)
+		m.stepAt(0, 0, 0, blocked)
 	}
 }
 

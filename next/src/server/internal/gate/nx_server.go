@@ -583,12 +583,17 @@ func readyBody(s *NxServer, offered uint32) []byte {
 		// Independent of the bag format and HUD. Older worlds can
 		// report training points without applying the tier in combat.
 		const directJobMastery, offhandBonus, accessories, fieldSales, mainHandReach = 1, 2, 4, 8, 16
-		flags := byte(directJobMastery | offhandBonus | accessories | mainHandReach)
+		const fieldSlows = 128
+		flags := byte(directJobMastery | offhandBonus | accessories | mainHandReach | fieldSlows)
 		if offered&contract.BitItems != 0 {
 			const guardSalvage = 64
 			flags |= fieldSales | guardSalvage
 		}
 		b.U8(24, flags)
+	}
+	if offered&contract.BitFieldUI != 0 {
+		const heroGroundStep = 1
+		b.U8(25, heroGroundStep)
 	}
 	out, _ := b.Bytes()
 	return out

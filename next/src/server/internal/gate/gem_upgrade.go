@@ -37,7 +37,7 @@ func (n *nxConn) applyGem(r itemRequest) bool {
 		return false
 	}
 	bag, err := n.s.dir.ApplyGem(n.aid, n.act.cid, n.conn, nxstore.GemUpgrade{
-		Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot),
+		Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot), SourceQty: int(r.qty),
 		Target: r.q16, TargetRev: r.q22, Box: r.dstBox, TargetSlot: int(r.dstSlot),
 	})
 	if err != nil {

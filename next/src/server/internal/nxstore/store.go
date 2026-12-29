@@ -726,6 +726,22 @@ func (d *DB) Holdings(cid int64) ([]Holding, error) {
 	return d.items("cid=? AND container IN (?,?)", cid, BoxBag, BoxEquip)
 }
 
+// CarriedItem looks up a single instance in the same containers as Holdings.
+// Callers still check the instance and revision when committing an action.
+func (d *DB) CarriedItem(cid, iid int64) (Holding, error) {
+	if cid <= 0 || iid <= 0 {
+		return Holding{}, ErrMissing
+	}
+	items, err := d.items("iid=? AND cid=? AND container IN (?,?)", iid, cid, BoxBag, BoxEquip)
+	if err != nil {
+		return Holding{}, err
+	}
+	if len(items) == 0 {
+		return Holding{}, ErrMissing
+	}
+	return items[0], nil
+}
+
 func (d *DB) items(filter string, args ...any) ([]Holding, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()

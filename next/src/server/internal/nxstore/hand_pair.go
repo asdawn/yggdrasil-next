@@ -37,6 +37,8 @@ func (h *handPair) worn(slot, tpl int, iid int64) {
 // moves never rewrite an older character's loadout as a side effect.
 func (h handPair) removeOff(move ItemMove, source int) (bool, error) {
 	switch {
+	case move.Verb == 2 && move.Wearer != nil && !move.Wearer.CanEquip(source, move.Target):
+		return false, ErrUnmet
 	case move.Verb == 2 && move.Target == 2:
 		if !MatchingHands(h.main, source) {
 			return false, ErrUnmet

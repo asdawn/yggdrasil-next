@@ -12,7 +12,7 @@ const (
 // the selected instance, never from the client's preview.
 type GemUpgrade struct {
 	Source, SourceRev, Target, TargetRev, Box int64
-	Slot, TargetSlot                          int
+	Slot, TargetSlot, SourceQty               int
 }
 
 func IsGem(tpl int) bool {
@@ -75,7 +75,7 @@ func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 	}
 	defer tx.Rollback()
 
-	gem, bind, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev)
+	gem, bind, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev, op.SourceQty)
 	if err != nil {
 		return 0, err
 	}

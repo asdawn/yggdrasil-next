@@ -188,6 +188,7 @@ func TestElvenCraftAndReload(t *testing.T) {
 		t.Fatal("crafted away from smith")
 	}
 	a.layer = 0
+	checkMaterialPreview(t, n, db, body, get(2000031).Qty)
 	n.onItem(body)
 	if get(2100131).Qty != 1 || a.runes.life != 45 || a.coins != before-1770 || a.runes.haste != 175 {
 		t.Fatalf("missing live craft snapshot: %+v", a.runes)

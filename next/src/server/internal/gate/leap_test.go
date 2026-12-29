@@ -10,6 +10,70 @@ import (
 	"reliquia/server/internal/wire"
 )
 
+// The standalone endurance replay owns only a local pack. Keep its
+// exhaustive test as a reference for the indexed live-world lookup.
+func leapOpen(mobs []night.MobActor, zone string, x, y int) bool {
+	for i := range mobs {
+		m := &mobs[i]
+		if m.HP <= 0 || m.Zone != zone {
+			continue
+		}
+		if m.X == x && m.Y == y {
+			return false
+		}
+		if mark, ok := areaMarker(m); ok && mark.covers(x, y) {
+			return false
+		}
+	}
+	return true
+}
+
+func TestLandingOpenZones(t *testing.T) {
+	s := &NxServer{pack: atlasPack(t)}
+	s.primeMobs()
+	checked := 0
+	for i := range s.mobs {
+		m := &s.mobs[i]
+		a := &actor{zoneKey: m.Zone}
+		for y := m.Y - 4; y <= m.Y+4; y++ {
+			for x := m.X - 4; x <= m.X+4; x++ {
+				if s.landingOpen(a, x, y) != leapOpen(s.mobs, a.zoneKey, x, y) {
+					t.Fatal("landing", m.Zone, m.Name, x, y)
+				}
+				checked++
+			}
+		}
+	}
+	t.Log("zones", len(s.zoneMobs), "mobs", len(s.mobs), "cells", checked)
+	a := &actor{zoneKey: "grassland.farm"}
+	m := leapMob(90, 32)
+	m.Tactic, m.Wind, m.AimX, m.AimY = night.Web, 3, 94, 32
+	s.mobs = append(s.mobs, m)
+	if s.landingOpen(a, 90, 32) || s.landingOpen(a, 95, 32) || !s.landingOpen(a, 96, 32) {
+		t.Fatal("event body or warning")
+	}
+	// A private wave must not observe either the permanent pack or a
+	// warning from a public event, even at the same coordinates.
+	a.climb = &towerRun{mobs: []night.MobActor{leapMob(96, 32)}}
+	if !s.landingOpen(a, 90, 32) || !s.landingOpen(a, 95, 32) || s.landingOpen(a, 96, 32) {
+		t.Fatal("private wave")
+	}
+	a.climb = nil
+	event := &s.mobs[s.eventStart]
+	event.Zone = "cave.well"
+	if !s.landingOpen(a, 90, 32) || !s.landingOpen(a, 95, 32) {
+		t.Fatal("reused event blocked old zone")
+	}
+	a.zoneKey = event.Zone
+	if s.landingOpen(a, 90, 32) || s.landingOpen(a, 95, 32) {
+		t.Fatal("reused event lost its warning")
+	}
+	event.HP = 0
+	if !s.landingOpen(a, 90, 32) || !s.landingOpen(a, 95, 32) {
+		t.Fatal("dead event blocked landing")
+	}
+}
+
 func leapFixture(t *testing.T) *nxConn {
 	t.Helper()
 	s, db, players := mazeFixture(t)

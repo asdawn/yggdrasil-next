@@ -16,7 +16,9 @@ func TestDirectoryHasNoQueuePath(t *testing.T) {
 		"AdvanceMaze", "ApplyGem", "ApplyTreasure", "At", "BagRev",
 		"BagStatus",  // 背包版本与本角色尚未领取的补给资格。
 		"BeginTower", // 本人独行起程，签发本趟编号。
-		"BindConn", "BlessNoa", "Buy", "ChooseJobless", "ClaimHuntBook", "ClaimLocker",
+		"BindConn", "BlessNoa", "Buy",
+		"CarriedItem", // 按角色和实例同步只读随身单件，排除仓库和暂存。
+		"ChooseJobless", "ClaimHuntBook", "ClaimLocker",
 		"ClaimStarterSupplies", // 本人在线领取一次绑定药品，不涉及组队或排队。
 		"ClaimWellBook",
 		"ClearTower", // 按旅次和楼层结算，不能招募或排队。

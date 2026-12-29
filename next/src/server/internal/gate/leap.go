@@ -5,9 +5,10 @@ import "reliquia/server/internal/next/night"
 // A leap targets ground near the selected enemy. Keep that point from
 // windup to release, including when a living target dodges the impact.
 const (
-	leapSkill   = 103
-	windSkill   = 304
-	shadowSkill = 503
+	leapSkill     = night.LeapStrike
+	windSkill     = 304
+	shadowSkill   = 503
+	heroStepSkill = 9002
 
 	leapAvailable   byte = 1 << 0
 	windAvailable   byte = 1 << 1
@@ -32,24 +33,33 @@ func (a *actor) movingCast() bool {
 	return a.castSkill == leapSkill || a.castStep
 }
 
-func groundStep(skill uint32, kind byte) bool {
-	return kind == 4 && (skill == windSkill || skill == shadowSkill)
+// Line steps strike from the start cell before the caster lands.
+// An enemy click with the same skill remains a stationary attack.
+func lineStep(skill int) bool {
+	return skill == shadowSkill || skill == heroStepSkill
 }
 
-func leapOpen(mobs []night.MobActor, zone string, x, y int) bool {
-	for i := range mobs {
-		m := &mobs[i]
-		if m.HP <= 0 || m.Zone != zone {
-			continue
+func groundStep(skill uint32, kind byte) bool {
+	return kind == 4 && (skill == windSkill || lineStep(int(skill)))
+}
+
+// Check the same living enemies as an attack, including reused event
+// slots and private tower waves. The caller holds fieldMu throughout.
+func (s *NxServer) landingOpen(a *actor, x, y int) bool {
+	open := true
+	s.visitZone(a, a.foes(s), func(_ int, m *night.MobActor) {
+		if !open {
+			return
 		}
 		if m.X == x && m.Y == y {
-			return false
+			open = false
+			return
 		}
 		if mark, ok := areaMarker(m); ok && mark.covers(x, y) {
-			return false
+			open = false
 		}
-	}
-	return true
+	})
+	return open
 }
 
 // Do not use a detour or trigger a transfer. The same strict diagonal
@@ -124,7 +134,7 @@ func (s *NxServer) planLeap(a *actor, target uint32, row night.Skill) (spellAim,
 	mobs := a.foes(s)
 	m := &mobs[eid-1]
 	dest, ok := leapLanding(a.x, a.y, m, row, func(x, y int) bool {
-		return a.leapRoute(s, x, y) && leapOpen(mobs, a.zoneKey, x, y) &&
+		return a.leapRoute(s, x, y) && s.landingOpen(a, x, y) &&
 			clearRay(x, y, m.X, m.Y, func(cx, cy int) bool { return a.canStand(s, cx, cy) })
 	})
 	return dest, eid, ok
@@ -142,7 +152,7 @@ func (s *NxServer) planGroundStep(a *actor, p actionPoint, reach int) (spellAim,
 }
 
 func (s *NxServer) stepOpenLocked(a *actor, x, y, reach int) bool {
-	return night.InReach(x-a.x, y-a.y, reach) && a.leapRoute(s, x, y) && leapOpen(a.foes(s), a.zoneKey, x, y)
+	return night.InReach(x-a.x, y-a.y, reach) && a.leapRoute(s, x, y) && s.landingOpen(a, x, y)
 }
 
 // Caller holds both the actor and field locks until the landing.

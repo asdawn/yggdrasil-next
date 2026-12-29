@@ -24,6 +24,11 @@ func TestStaleMoveAndDisconnectedLocker(t *testing.T) {
 	}
 	first, second := rows[len(rows)-2], rows[len(rows)-1]
 	move := nxstore.ItemMove{Verb: 2, From: nxstore.BoxBag, Slot: first.Slot, To: nxstore.BoxEquip, Target: 1, IID: first.IID, Revision: first.Rev}
+	if _, err := s.dir.MoveItem(n.aid, cid, n.conn, move); err != nxstore.ErrUnmet {
+		t.Fatal("connected equip requires the wearer's profile", err)
+	}
+	wearer := n.act.wearer()
+	move.Wearer = &wearer
 	send := func() error { _, err := s.dir.MoveItem(n.aid, cid, n.conn, move); return err }
 	if _, err := db.Relocate(cid, 1, nxstore.BoxBag, first.Slot, nxstore.BoxBag, second.Slot); err != nil {
 		t.Fatal(err)

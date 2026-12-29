@@ -4,7 +4,7 @@ import "reliquia/server/internal/dataspec"
 
 type ElvenOrder struct {
 	Source, SourceRev, Pattern, Fee int64
-	Slot, Output                    int
+	Slot, Output, SourceQty         int
 }
 
 // ElvenCraft consumes the selected first stack and then uses the smith's
@@ -23,7 +23,7 @@ func (d *DB) ElvenCraft(cid int64, op ElvenOrder) (int64, error) {
 		return 0, err
 	}
 	defer tx.Rollback()
-	first, bind, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev)
+	first, bind, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev, op.SourceQty)
 	if err != nil {
 		return 0, err
 	}

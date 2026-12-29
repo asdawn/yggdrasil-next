@@ -60,6 +60,62 @@ func TestRuneSettingsFitAndPrice(t *testing.T) {
 	}
 }
 
+func TestRunePairMatrix(t *testing.T) {
+	pack, err := CompileNext(filepath.Join(repo.Root(), "settings", "dataspec_next"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := pack.Runes
+	groups := map[int]string{2: "bow", 22: "bow", 23: "bow", 74: "bow", 11: "shield", 13: "focus"}
+	for base := 1; base <= 90; base++ {
+		locked := groups[base]
+		empty, ok := rules.Fit(base, nil)
+		if !ok || empty.Stats == nil || empty.Group != locked || empty.Combo != "" {
+			t.Fatal("empty", base, empty)
+		}
+		for _, a := range rules.Rune {
+			valid := locked == "" || locked == a.Group
+			one, ok := rules.Fit(base, []int{a.ID})
+			if ok != valid || ok && (one.Group != a.Group || one.Stats[a.Stat] != a.Value || one.Combo != "") {
+				t.Fatal("one", base, a.ID, ok, one)
+			}
+			for _, b := range rules.Rune {
+				want := valid && a.Group == b.Group && a.ID != b.ID
+				pair, ok := rules.Fit(base, []int{a.ID, b.ID})
+				if ok != want || ok && (pair.Group != a.Group || pair.Stats[a.Stat] != a.Value || pair.Stats[b.Stat] != b.Value) {
+					t.Fatal("pair", base, a.ID, b.ID, ok, pair)
+				}
+				if ok {
+					pair.Stats[a.Stat] = -1
+				}
+			}
+			if valid && one.Stats[a.Stat] != a.Value {
+				t.Fatal("shared stats", a.ID)
+			}
+		}
+	}
+	for _, ids := range [][]int{{0}, {-1}, {2000030}, {2000037}, {2000031, FirstElven}, {FirstElven, 2000032}, {2000031, 2000032, 2000031}} {
+		if _, ok := rules.Fit(90, ids); ok {
+			t.Fatal("invalid", ids)
+		}
+	}
+}
+
+func BenchmarkRunePair(b *testing.B) {
+	pack, err := CompileNext(filepath.Join(repo.Root(), "settings", "dataspec_next"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		result, ok := pack.Runes.Fit(90, []int{2000035, 2000036})
+		if !ok || result.Stats["mp"] != 12 {
+			b.Fatal("pair", result)
+		}
+	}
+}
+
 func TestRuneSettingsExportMatchesTable(t *testing.T) {
 	pack, err := CompileNext(filepath.Join(repo.Root(), "settings", "dataspec_next"))
 	if err != nil {

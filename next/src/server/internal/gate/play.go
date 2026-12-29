@@ -149,7 +149,7 @@ type actor struct {
 	castR2      int
 	castAim     spellAim // 起手目标位置以及发给客户端的八向
 	castLock    bool     // 野外界面等待提交拍的地面中心
-	castStep    bool     // 304、503 点地位移，与原来的点敌伤害分开
+	castStep    bool     // 304、503、9002 点地位移，与点敌施法分开
 	busyUntil   int      // 忙锁截止拍：e+Rec，移动不清（C03 §2 已生效后摇不清）
 	segs        []pendSeg
 	embers      []ember
@@ -510,7 +510,7 @@ func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 }
 
 // Validate, charge, move and strike under one field lock. A leap hits
-// around the landing, but a shadow step sweeps from the original cell.
+// around the landing, but line steps sweep from the original cell.
 // Directory writes and packet delivery stay outside the lock.
 func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 	aim := a.castAim
@@ -527,7 +527,7 @@ func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 		if !s.canLandLocked(a) {
 			return nil, false
 		}
-		if a.castSkill != shadowSkill {
+		if !lineStep(a.castSkill) {
 			a.landStep()
 		}
 	} else {
@@ -557,7 +557,7 @@ func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 	if a.movingCast() {
 		a.critTick = a.castE
 		hits := s.strikeAreaLocked(a, a.segs[0], impact.Shape(), false)
-		if a.castSkill == shadowSkill {
+		if lineStep(a.castSkill) {
 			a.landStep()
 		}
 		return hits, true
@@ -612,7 +612,7 @@ func (n *nxConn) stepCastLocked(now int) ([]hitOut, killSide) {
 		var lands []landHit
 		if stepHits != nil {
 			lands = stepHits
-			if seg.skill == shadowSkill && len(lands) == 1 && lands[0].eid == 0 {
+			if a.castStep && lineStep(seg.skill) && len(lands) == 1 && lands[0].eid == 0 {
 				hits = append(hits, hitOut{wire.MsgHit, hitLandedAt(a, seg.skill, seg.seq, int64(seg.at))})
 				continue
 			}
@@ -1097,7 +1097,7 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 		return wire.MsgReject, rejectBody(seq, nil, contract.CodeClosed, 0, 0), killSide{}
 	}
 	step := groundStep(skill, point.kind)
-	if step && (target != 0 || n.offered&contract.BitFieldUI == 0 || skill == shadowSkill && point.origin == 0) {
+	if step && (target != 0 || n.offered&contract.BitFieldUI == 0 || lineStep(int(skill)) && point.origin == 0) {
 		return wire.MsgReject, rejectBody(seq, nil, contract.CodeClosed, 0, 0), killSide{}
 	}
 	if n.act.climb == nil && campAt(n.act.mapKey, n.act.x, n.act.y) {
@@ -1957,16 +1957,8 @@ func potionPrice(tpl int64) (int, bool) {
 }
 
 func (n *nxConn) holding(iid int64) (nxstore.Holding, bool) {
-	rows, err := n.s.dir.Holdings(n.act.cid)
-	if err != nil {
-		return nxstore.Holding{}, false
-	}
-	for _, h := range rows {
-		if h.IID == iid {
-			return h, true
-		}
-	}
-	return nxstore.Holding{}, false
+	h, err := n.s.dir.CarriedItem(n.act.cid, iid)
+	return h, err == nil
 }
 
 func (n *nxConn) onConfirm(body []byte) {
@@ -2212,7 +2204,7 @@ func castPhase(a *actor, skill uint32, phase byte, seq uint32, begin, end int64,
 	} else if a.castLock {
 		b.U8(21, 1)
 	}
-	if skill == shadowSkill && a.castStep {
+	if lineStep(int(skill)) && a.castStep {
 		b.U8(23, 1)
 	}
 	out, _ := b.Bytes()

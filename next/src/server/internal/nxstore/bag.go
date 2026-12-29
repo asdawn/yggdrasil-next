@@ -692,7 +692,8 @@ type ItemMove struct {
 	Verb, Slot, Target        int
 	From, To, IID, Revision   int64
 	CharRev, BagRev           int64
-	TargetIID, TargetRevision int64 // paired only for explicit bag swaps
+	TargetIID, TargetRevision int64   // paired only for explicit bag swaps
+	Wearer                    *Wearer // required for connected equip actions
 }
 
 // BindsOnEquip is also used by the progression replay when it retires a

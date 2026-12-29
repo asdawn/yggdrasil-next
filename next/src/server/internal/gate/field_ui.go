@@ -12,62 +12,12 @@ import (
 	"sync"
 )
 
-// 武器类别依次是剑、弓、杖。职业编号依次是战、法、弓。
 func weaponInfo(tpl int) (job, lv int, ok bool) {
-	if tpl == nxstore.SpineBow {
-		return 3, 40, true
-	}
-	k, lv := (tpl-1000000)/1000, tpl%1000
-	if k >= 21 && k <= 23 && lv >= 1 && lv <= 200 {
-		return [...]int{1, 3, 3}[k-21], lv, true
-	}
-	if k < 1 || k > 6 || lv < 1 || lv > 200 {
-		return 0, 0, false
-	}
-	return [...]int{0, 1, 3, 2, 4, 5, 6}[k], lv, true
+	return nxstore.WeaponInfo(tpl)
 }
 
-// Only known gear families can occupy equipment slots. The suffix is the
-// required level, including for the single-item wing and crest families.
 func canEquip(tpl, job, level, slot int) bool {
-	if tpl == 1090002 {
-		return job == 90 && slot == 4
-	}
-	family, lv := tpl/1000, tpl%1000
-	if lv < 1 || lv > 200 || lv > level {
-		return false
-	}
-	if required, _, weapon := weaponInfo(tpl); weapon {
-		return slot == 1 && required == job
-	}
-	var target int
-	switch {
-	case family >= 1011 && family <= 1016:
-		// The off-hand follows its matching weapon's original school,
-		// even when Noa allows a different school in the main hand.
-		required, _, ok := weaponInfo(tpl - 10000)
-		return ok && job == required && slot == 2
-	case family >= 1031 && family <= 1035, family >= 1051 && family <= 1055:
-		target = family%10 + 2
-	case family >= 1041 && family <= 1045:
-		if job != 1 {
-			return false
-		}
-		target = family%10 + 2
-	case family == 1061:
-		return slot == 8 || slot == 9
-	case family == 1062, tpl == 1075135:
-		target = 10
-	case family == 1063, family == 1064, tpl == 1065140, family == 1076:
-		target = 11
-	case family == 1077, family == 1078:
-		target = family - 1073
-	case tpl == 1071001, tpl == 1072001, tpl == 1073022:
-		target = 7
-	default:
-		return false
-	}
-	return target == slot
+	return (nxstore.Wearer{Job: job, Level: level}).CanEquip(tpl, slot)
 }
 
 func equippedBonus(a *actor, holds []nxstore.Holding) int {

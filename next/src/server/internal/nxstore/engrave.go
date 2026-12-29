@@ -11,18 +11,24 @@ import (
 // Any wear, swap, double-click or replay after the quote invalidates the edit.
 type Etch struct {
 	Source, SourceRev, Weapon, WeaponRev int64
-	Slot                                 int
+	Slot, SourceQty                      int
 	Clear                                bool
 }
 
 // Keep an explicitly selected stack even when the other bind class would
 // take priority during automatic selection. Never substitute a stale ID.
-func chosenMaterial(tx *sql.Tx, cid int64, slot int, iid, revision int64) (tpl, bind int, err error) {
+func chosenMaterial(tx *sql.Tx, cid int64, slot int, iid, revision int64, sourceQty int) (tpl, bind int, err error) {
 	var usable bool
-	err = tx.QueryRow(`SELECT tpl,bind,`+forgeStack+` FROM holding
+	var qty int
+	err = tx.QueryRow(`SELECT tpl,bind,qty,`+forgeStack+` FROM holding
 		WHERE cid=? AND container=? AND slot=? AND iid=? AND rev=?`,
-		cid, BoxBag, slot, iid, revision).Scan(&tpl, &bind, &usable)
+		cid, BoxBag, slot, iid, revision).Scan(&tpl, &bind, &qty, &usable)
 	if errors.Is(err, sql.ErrNoRows) {
+		return 0, 0, ErrRevision
+	}
+	// A single unit is the legacy request. Only internal callers may
+	// omit the preview. Network requests must pass the parser first.
+	if err == nil && sourceQty != 0 && sourceQty != 1 && sourceQty != qty {
 		return 0, 0, ErrRevision
 	}
 	if err == nil && !usable {
@@ -56,7 +62,7 @@ func (d *DB) Engrave(cid int64, op Etch, rules dataspec.NextRuneRules) (int64, e
 		}
 		return 0, err
 	}
-	source, _, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev)
+	source, _, err := chosenMaterial(tx, cid, op.Slot, op.Source, op.SourceRev, op.SourceQty)
 	if err != nil {
 		return 0, err
 	}

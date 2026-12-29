@@ -984,7 +984,7 @@ func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locke
 		}
 		// A ground step ends at the selected cell, even on a short click.
 		// Clip by exact projection before the usual line width and cap.
-		if seg.skill == shadowSkill && a.castStep && (m.X-aim.x)*(aim.x-x)+(m.Y-aim.y)*(aim.y-y) > 0 {
+		if lineStep(seg.skill) && a.castStep && (m.X-aim.x)*(aim.x-x)+(m.Y-aim.y)*(aim.y-y) > 0 {
 			return
 		}
 		eid := uint32(i + 1)
@@ -1006,11 +1006,15 @@ func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locke
 		before := m.HP
 		hit := s.resolveHit(a, m, index, dealt)
 		hit.critical = crit
-		if seg.skill == night.FrostNova && a.job == 2 && a.climb == nil && m.HP < before && !respawnObjective(m) {
-			m.BindFrost(seg.at)
-		}
-		if seg.skill == 104 && a.job == 1 && a.climb == nil && !m.Elite && !m.WorldBoss && m.HP > 0 && m.HP < before {
-			s.threat[index].warCry(a.cid)
+		if a.climb == nil && m.HP > 0 && m.HP < before {
+			switch {
+			case seg.skill == night.LeapStrike && a.job == 1, seg.skill == night.IceFall && a.job == 2:
+				m.SlowField(seg.at, seg.skill, respawnObjective(m))
+			case seg.skill == night.FrostNova && a.job == 2 && !respawnObjective(m):
+				m.BindFrost(seg.at)
+			case seg.skill == 104 && a.job == 1 && !m.Elite && !m.WorldBoss:
+				s.threat[index].warCry(a.cid)
+			}
 		}
 		out = append(out, hit)
 	}

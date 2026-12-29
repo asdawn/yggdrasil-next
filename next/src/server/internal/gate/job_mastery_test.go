@@ -22,7 +22,9 @@ func TestJobMasteryReady(t *testing.T) {
 			if _, ok := m[24]; ok {
 				t.Fatal("sent training flags without negotiation")
 			}
-		} else if !present || v&23 != 23 {
+		} else if !present || v&128 == 0 {
+			t.Fatal("missing field movement slows", caps, v)
+		} else if v&23 != 23 {
 			t.Fatal("missing mastery, offhand, accessory or main-hand range flag", caps, v)
 		} else if (v&8 != 0) != (caps&contract.BitItems != 0) {
 			t.Fatal("field sales require item and training capabilities", caps)

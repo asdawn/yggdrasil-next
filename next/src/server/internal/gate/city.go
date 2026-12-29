@@ -747,22 +747,6 @@ func (n *nxConn) onItem(body []byte) {
 		n.claimLocker(srcBox, int(srcSlot), iid, revision)
 		return
 	}
-	if verb == 2 {
-		holds, err := n.s.dir.Holdings(n.act.cid)
-		if err != nil {
-			n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeMissing, 0, 0))
-			return
-		}
-		for _, h := range holds {
-			if h.Container != nxstore.BoxBag || h.Slot != int(srcSlot) {
-				continue
-			}
-			if !canEquip(h.Tpl, n.act.equipJob(h.Tpl), n.act.level, int(dstSlot)) {
-				n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeUnmet, 0, 0))
-				return
-			}
-		}
-	}
 	target := int(dstSlot)
 	if n.act.satchel && verb == 3 && dstSlot == ^uint32(0) {
 		target = -1 // auto, distinct from an explicit anchor at zero
@@ -770,6 +754,10 @@ func (n *nxConn) onItem(body []byte) {
 	move := nxstore.ItemMove{
 		Verb: int(verb), From: srcBox, Slot: int(srcSlot), To: dstBox, Target: target, IID: iid, Revision: revision,
 		CharRev: request.charRev, BagRev: request.bagRev,
+	}
+	if verb == 2 {
+		wearer := n.act.wearer()
+		move.Wearer = &wearer
 	}
 	if n.act.satchel && verb == 1 {
 		move.TargetIID, move.TargetRevision = request.q16, request.q22
@@ -1097,7 +1085,7 @@ type itemRequest struct {
 	scene                          uint32
 	verb                           byte
 	srcBox, dstBox                 int64
-	srcSlot, dstSlot               uint32
+	srcSlot, dstSlot, qty          uint32
 	charRev, bagRev, iid, revision int64
 	q16, q22                       int64
 }
@@ -1128,8 +1116,7 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	if r.revision, ok = qOf(m, 10); !ok {
 		return
 	}
-	qty, ok := wire.U32(m[12])
-	if !ok {
+	if r.qty, ok = wire.U32(m[12]); !ok {
 		return
 	}
 	if r.srcBox, ok = qOf(m, 13); !ok {
@@ -1155,11 +1142,15 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 		return
 	}
 	switch r.verb {
+	case 11, 12, 14, 15:
+		// Older clients send one, current clients echo the selected
+		// stack. Its exact size is checked by the material transaction.
+		ok = r.qty >= 1 && r.qty <= 999 && mode == 0
 	case 13:
 		// The powder preview confirms one piece and has no destination.
-		ok = qty == 1 && mode == 0
+		ok = r.qty == 1 && mode == 0
 	case 18, 19:
-		validQty := r.verb == 18 && qty == 0 || r.verb == 19 && qty == 1
+		validQty := r.verb == 18 && r.qty == 0 || r.verb == 19 && r.qty == 1
 		ok = validQty && mode == 0 && r.q16 == 0 && r.q22 == 0
 	}
 	return

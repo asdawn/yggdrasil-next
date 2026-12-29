@@ -30,7 +30,9 @@ var seg0 = []int{0}
 // C03 §3.2. Embers use the direct fireball's committed power. These
 // secondary ticks neither train the skill nor lock the caster.
 const (
+	LeapStrike    = 103
 	Fireball      = 201
+	IceFall       = 204
 	FrostNova     = 206
 	EmberCoeff    = 1800
 	EmberInterval = 20

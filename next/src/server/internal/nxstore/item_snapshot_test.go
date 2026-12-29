@@ -80,6 +80,53 @@ func TestItemSnapshotScanFailure(t *testing.T) {
 	}
 }
 
+func TestCarriedItemScopeAndValues(t *testing.T) {
+	d, fixtures := snapshotRows(t)
+	if _, err := d.sql.Exec("UPDATE holding SET container=?,slot=iid-1001 WHERE iid<=1048", BoxBag); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.sql.Exec("UPDATE holding SET container=?,slot=iid-1048 WHERE iid BETWEEN 1049 AND 1059", BoxEquip); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.sql.Exec("UPDATE holding SET container=? WHERE iid=1060", BoxLocker); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := d.Holdings(5)
+	if err != nil || len(rows) != 59 {
+		t.Fatal(len(rows), err)
+	}
+	for _, want := range rows {
+		if got, err := d.CarriedItem(5, want.IID); err != nil || got != want {
+			t.Fatal(want, got, err)
+		}
+	}
+	for _, q := range [][2]int64{
+		{0, 1001}, {6, 1001}, {5, 0}, {5, 999},
+		{5, 1060}, {5, 1061}, {5, 1062},
+	} {
+		if got, err := d.CarriedItem(q[0], q[1]); got != (Holding{}) || err != ErrMissing {
+			t.Fatal("outside carried inventory", q, got, err)
+		}
+	}
+	// Fresh reads reflect consumed, moved or revised items. A scan error
+	// on the requested row must never return a partially decoded item.
+	if _, err := d.sql.Exec("UPDATE holding SET rev=rev+1 WHERE iid=1001"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.CarriedItem(5, 1001); err != nil || got.Rev != fixtures[0].Rev+1 {
+		t.Fatal("stale revision", got, err)
+	}
+	if _, err := d.sql.Exec("UPDATE holding SET rev='invalid' WHERE iid=1001"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.CarriedItem(5, 1001); err == nil || got != (Holding{}) {
+		t.Fatal("partial row", got, err)
+	}
+	if got, err := d.CarriedItem(5, 1002); err != nil || got != rows[1] {
+		t.Fatal("unrelated row", got, err)
+	}
+}
+
 func BenchmarkItemSnapshot(b *testing.B) {
 	d, _ := snapshotRows(b)
 	for _, n := range []int{0, 1, 8, 24, 25, 40, 48, 59, 96} {

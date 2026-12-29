@@ -39,7 +39,8 @@ func (n *nxConn) elvenCraft(r itemRequest) {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeRange, 0, 0))
 		return
 	}
-	op := nxstore.ElvenOrder{Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot), Pattern: r.q16, Output: int(r.dstSlot), Fee: r.q22}
+	op := nxstore.ElvenOrder{Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot), SourceQty: int(r.qty),
+		Pattern: r.q16, Output: int(r.dstSlot), Fee: r.q22}
 	bag, err := n.s.dir.ElvenCraft(n.aid, a.cid, n.conn, op)
 	if err != nil {
 		n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))

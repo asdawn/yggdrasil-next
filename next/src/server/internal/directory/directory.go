@@ -730,6 +730,10 @@ func (d *Directory) Holdings(cid int64) ([]nxstore.Holding, error) {
 	return d.db.Holdings(cid)
 }
 
+func (d *Directory) CarriedItem(cid, iid int64) (nxstore.Holding, error) {
+	return d.db.CarriedItem(cid, iid)
+}
+
 func (d *Directory) VaultItems(cid int64) ([]nxstore.Holding, error) {
 	return d.db.VaultItems(cid)
 }
@@ -809,6 +813,10 @@ func (d *Directory) MoveItem(aid, cid int64, conn uint64, move nxstore.ItemMove)
 	defer d.mu.Unlock()
 	if !d.controlsRoad(aid, cid, conn) {
 		return 0, nxstore.ErrOwner
+	}
+	// A connected equip must include the actor's current school and level.
+	if move.Verb == 2 && move.Wearer == nil {
+		return 0, nxstore.ErrUnmet
 	}
 	return d.db.MoveItem(cid, move)
 }
