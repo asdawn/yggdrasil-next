@@ -40,7 +40,7 @@ func lineStep(skill int) bool {
 }
 
 func groundStep(skill uint32, kind byte) bool {
-	return kind == 4 && (skill == windSkill || lineStep(int(skill)))
+	return kind == 4 && (skill == windSkill || skill == heroReturnSkill || lineStep(int(skill)))
 }
 
 // Check the same living enemies as an attack, including reused event
@@ -86,7 +86,7 @@ func (a *actor) leapRoute(s *NxServer, x, y int) bool {
 	if !open(a.x, a.y) {
 		return false
 	}
-	var sweep [4]moveStep
+	var sweep [8]moveStep
 	_, ok := sampleLine(a.x, a.y, x, y, 0, sweep[:0], func(_, _, cx, cy int) bool { return open(cx, cy) })
 	return ok
 }
@@ -168,12 +168,19 @@ func (s *NxServer) canLandLocked(a *actor) bool {
 		}
 	}
 	x, y := a.castAim.x, a.castAim.y
+	if a.returningToPin() && (!a.activePin(int(s.cap.Tick())) || !s.pinSiteOpen(a, x, y)) {
+		return false
+	}
 	return s.stepOpenLocked(a, x, y, a.castReach)
 }
 
 // Keep combat resources, effects and cooldowns across this movement.
 func (a *actor) landStep() {
 	a.moveRevision = a.moveOrigin() + 1
+	a.pin = starPin{}
+	if a.castStep && a.castSkill == heroStepSkill && a.canPin() {
+		a.pin = starPin{x: a.x, y: a.y, until: a.castE + starPinTicks, origin: a.moveOrigin()}
+	}
 	a.x, a.y = a.castAim.x, a.castAim.y
 	a.stepTicks, a.stepOffset = 0, 0
 	a.path, a.acc = nil, 0

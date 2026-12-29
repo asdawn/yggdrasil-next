@@ -110,6 +110,8 @@ func (n *nxConn) enterRoad(alternate, well, vault bool) {
 	room.members[n] = int(a.cid)
 	n.cancelEscort()
 	n.roadID = id
+	a.pin = starPin{}
+	a.parryUntil = 0
 	a.restReady = 0
 	// The client clears the field page on entry. Even unchanged rows
 	// must be republished on the first field tick after withdrawal.

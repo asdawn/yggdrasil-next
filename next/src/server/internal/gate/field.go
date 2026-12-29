@@ -331,6 +331,7 @@ type mobSnap struct {
 	x, y, arm, level int
 	zone             string
 	safe             bool
+	parryUntil       int
 }
 
 // A connection may move to another scene or respawn after the monster
@@ -524,7 +525,7 @@ func (s *NxServer) stepMobs() {
 			snaps = append(snaps, mobSnap{
 				scene: c.act.scene, returns: c.act.returns,
 				c: c, cid: c.act.cid, x: c.act.x, y: c.act.y, arm: c.act.arm, level: c.act.level,
-				zone: c.act.zoneKey, safe: safe,
+				zone: c.act.zoneKey, safe: safe, parryUntil: c.act.parryUntil,
 			})
 		}
 		c.mu.Unlock()
@@ -533,6 +534,7 @@ func (s *NxServer) stepMobs() {
 	indexMobSnaps(snaps, byZone)
 	now := int(s.cap.Tick())
 	hurts := map[int64]int{}
+	var parried map[int64]int
 	wall := time.Now().Unix()
 	s.fieldMu.Lock()
 	s.expireEvents(wall)
@@ -651,7 +653,14 @@ func (s *NxServer) stepMobs() {
 			dmg = 0
 		}
 		if dmg > 0 {
-			hurts[cid] += levelDamage(dmg, level, m.Level)
+			dmg = levelDamage(dmg, level, m.Level)
+			hurts[cid] += dmg
+			if target.canParry(now, m, marked) && parried[cid] == 0 {
+				if parried == nil {
+					parried = make(map[int64]int)
+				}
+				parried[cid] = dmg
+			}
 		}
 	}
 	s.freezeMobsAtLocked(now)
@@ -664,6 +673,9 @@ func (s *NxServer) stepMobs() {
 		}
 		sn.c.mu.Lock()
 		if sn.canTakeHit() {
+			if blocked := parried[sn.cid]; blocked > 0 && sn.c.blockDirect(sn.parryUntil) {
+				dmg -= blocked
+			}
 			sn.c.hurt(dmg)
 		}
 		sn.c.mu.Unlock()

@@ -202,7 +202,7 @@ func waitID(t *testing.T, c net.Conn, id uint16) wire.Frame {
 	return wire.Frame{}
 }
 
-func helloOffer(t *testing.T, c net.Conn, offered uint32) {
+func helloOffer(t *testing.T, c net.Conn, offered uint32) []byte {
 	t.Helper()
 	writeFrame(t, c, wire.MsgHello, 1, u16Body(1, contract.NextWire))
 	welcome := readFrame(t, c)
@@ -242,6 +242,7 @@ func helloOffer(t *testing.T, c net.Conn, offered uint32) {
 	} else if present {
 		t.Fatal("unexpected training flags")
 	}
+	return ready.Body
 }
 
 func moveBody(scene, seq uint32, x, y int) []byte {

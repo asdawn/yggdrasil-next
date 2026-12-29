@@ -732,6 +732,7 @@ func (n *nxConn) onItem(body []byte) {
 		bag, err := n.s.dir.MoveVault(n.aid, n.act.cid, n.conn, move)
 		if err != nil {
 			n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))
+			n.vaultSpaceHint(err)
 			return
 		}
 		n.act.bagRev = bag
@@ -765,6 +766,9 @@ func (n *nxConn) onItem(body []byte) {
 	bag, err := n.s.dir.MoveItem(n.aid, n.act.cid, n.conn, move)
 	if err != nil {
 		n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))
+		if verb == 19 {
+			n.lockerSpaceHint(err)
+		}
 		return
 	}
 	n.act.bagRev = bag
@@ -781,6 +785,7 @@ func (n *nxConn) claimLocker(box int64, slot int, iid, rev int64) {
 	bag, err := n.s.dir.ClaimLocker(n.aid, n.act.cid, n.conn, slot, iid, rev)
 	if err != nil {
 		n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))
+		n.lockerSpaceHint(err)
 		return
 	}
 	n.act.bagRev = bag

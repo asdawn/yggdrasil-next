@@ -22,7 +22,7 @@ func TestHeroStepReady(t *testing.T) {
 			if _, sent := m[25]; sent {
 				t.Fatal("unnegotiated field capability", caps)
 			}
-		} else if !ok || v&1 == 0 {
+		} else if !ok || v&7 != 7 {
 			t.Fatal("hero step missing", caps, v)
 		}
 	}

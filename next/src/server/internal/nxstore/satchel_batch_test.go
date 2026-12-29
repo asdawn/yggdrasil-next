@@ -31,8 +31,8 @@ func TestSatchelTidyAndForge(t *testing.T) {
 		}
 	}
 	unchanged := checkUnchanged(t, d, cid)
-	if _, err := d.QuoteGuard(cid, 532); err != ErrSpace {
-		t.Fatal("quoted without a contiguous rectangle", err)
+	if q, err := d.QuoteGuard(cid, 532); err != ErrSpace || !q.FitsAfterTidy || q.BlockedSize.W != 2 || q.BlockedSize.H != 3 {
+		t.Fatal("need a manual tidy before forging", q.BlockedSize, q.FitsAfterTidy, err)
 	}
 	req := tidyRequest(t, d, cid)
 	stop := errors.New("layout rollback")
@@ -66,6 +66,44 @@ func TestSatchelTidyAndForge(t *testing.T) {
 	h := guardItem(t, d, cid, q.Tpl, 0)
 	if h.Slot != 10 || h.Grade != GuardGrade {
 		t.Fatal("forged piece overlapped a ring", h)
+	}
+}
+
+func TestSatchelForgeAdviceUsesSpentStacks(t *testing.T) {
+	d, _, cid, _ := mixedBagFixture(t, 1, 1001001)
+	if _, _, err := d.GrantCoin(cid, GuardFee); err != nil {
+		t.Fatal(err)
+	}
+	// Rings block the middle row even after consuming both ingredients.
+	// Tidy alone fills the first three rows. Only then can spending the
+	// last two stacks free cells 22 and 23 for the top edge of the result.
+	for range 24 {
+		if _, err := d.GiveDrop(cid, 1061001, 0, 1, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	guardStock(t, d, cid, GuardPattern, 1, 2)
+	guardStock(t, d, cid, RunePowder, 0, 8)
+	if _, err := d.sql.Exec("DELETE FROM holding WHERE cid=? AND container=? AND slot IN (0,1)", cid, BoxBag); err != nil {
+		t.Fatal(err)
+	}
+	unchanged := checkUnchanged(t, d, cid)
+	if q, err := d.QuoteGuard(cid, 532); err != ErrSpace || !q.FitsAfterTidy {
+		t.Fatal("omitted freed anchors", q, err)
+	}
+	unchanged()
+	if _, err := d.MoveItem(cid, tidyRequest(t, d, cid)); err != nil {
+		t.Fatal(err)
+	}
+	q, err := d.QuoteGuard(cid, 532)
+	if err != nil || q.FitsAfterTidy || q.Bind != 1 {
+		t.Fatal(q, err)
+	}
+	if _, _, _, err := d.ForgeGuard(cid, q, time.Now().Add(time.Minute).UnixMilli()); err != nil {
+		t.Fatal(err)
+	}
+	if h := guardItem(t, d, cid, q.Tpl, 1); h.Slot != 22 {
+		t.Fatal(h)
 	}
 }
 
@@ -247,9 +285,13 @@ func TestSatchelCharmAndHuntBook(t *testing.T) {
 	if err != nil || len(locker) != 1 || locker[0].Tpl != 2200012 {
 		t.Fatal("missing earned book", locker, err)
 	}
-	if _, err := d.ClaimLocker(cid, locker[0].Slot, locker[0].IID, locker[0].Rev); err != ErrSpace {
-		t.Fatal("book overlapped charm", err)
+	unchanged = checkUnchanged(t, d, cid)
+	_, err = d.ClaimLocker(cid, locker[0].Slot, locker[0].IID, locker[0].Rev)
+	var full *LockerClaimError
+	if !errors.Is(err, ErrSpace) || !errors.As(err, &full) || full.Size.W != 1 || full.Size.H != 2 || !full.FitsSorted {
+		t.Fatal("book overlapped charm or lost combined claim advice", err, full)
 	}
+	unchanged()
 }
 
 func TestSatchelTransfer(t *testing.T) {

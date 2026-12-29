@@ -44,30 +44,64 @@ func carriedItems(tx *sql.Tx, cid int64) ([]Holding, []satchel.Item, error) {
 // Check the current transaction, including slots released by earlier inputs
 // and rectangles already occupied by other outputs in the same award.
 func (d *DB) freeBag(tx *sql.Tx, cid int64, tpl, qty int) (int, error) {
+	slot, _, err := d.freeBagSized(tx, cid, tpl, qty)
+	return slot, err
+}
+
+// Preserve the actual layout on a miss for a read-only claim preview.
+// Legacy slots never report dimensions, even in a mixed-layout world.
+type blockedSlot struct {
+	size   satchel.Size
+	layout []satchel.Item
+}
+
+func (d *DB) freeBagSized(tx *sql.Tx, cid int64, tpl, qty int) (int, blockedSlot, error) {
+	var none blockedSlot
 	state, err := d.bagState(tx, cid)
 	if err != nil {
-		return 0, err
+		return 0, none, err
 	}
 	if !state.multi {
-		return freeSingleSlot(tx, cid)
+		at, err := freeSingleSlot(tx, cid)
+		return at, none, err
 	}
 	size, ok := d.table.Size(tpl)
 	if !ok || qty < 1 || qty > stackCapacity(tpl) {
-		return 0, ErrRange
+		return 0, none, ErrRange
 	}
 	_, layout, err := carriedItems(tx, cid)
 	if err != nil {
-		return 0, err
+		return 0, none, err
 	}
 	grid, err := d.table.Inspect(layout)
 	if err != nil {
-		return 0, ErrRange
+		return 0, none, ErrRange
 	}
 	at := grid.First(size)
 	if at == satchel.Auto {
-		return 0, ErrSpace
+		return 0, blockedSlot{size, layout}, ErrSpace
 	}
-	return at, nil
+	return at, none, nil
+}
+
+func (d *DB) sortedSatchel(layout []satchel.Item, extra *Holding) ([]satchel.Item, error) {
+	if _, err := d.table.Inspect(layout); err != nil {
+		return nil, ErrRange
+	}
+	if extra != nil {
+		// The locker slot and bag anchor are separate namespaces. Use
+		// a temporary last anchor only as the stable tie-break for Tidy.
+		layout = append(layout, satchel.Item{IID: extra.IID, Tpl: extra.Tpl, Position: satchel.Position{Slot: satchel.Cells}})
+	}
+	// Verb 18 must also accept any arrangement made by verb 19.
+	next, err := d.table.TidyBag(layout)
+	if errors.Is(err, satchel.ErrSpace) {
+		return nil, ErrSpace
+	}
+	if err != nil {
+		return nil, ErrRange
+	}
+	return next, nil
 }
 
 func (d *DB) tidySatchel(tx *sql.Tx, cid, rev int64, extra *Holding) (int64, error) {
@@ -75,22 +109,12 @@ func (d *DB) tidySatchel(tx *sql.Tx, cid, rev int64, extra *Holding) (int64, err
 	if err != nil {
 		return 0, err
 	}
-	if _, err = d.table.Inspect(layout); err != nil {
-		return 0, ErrRange
+	next, err := d.sortedSatchel(layout, extra)
+	if err != nil {
+		return 0, err
 	}
 	if extra != nil {
-		// The locker slot and bag anchor are separate namespaces. Use
-		// a temporary last anchor only as the stable tie-break for Tidy.
 		items = append(items, *extra)
-		layout = append(layout, satchel.Item{IID: extra.IID, Tpl: extra.Tpl, Position: satchel.Position{Slot: satchel.Cells}})
-	}
-	// Verb 18 must also accept any arrangement made by verb 19.
-	next, err := d.table.TidyBag(layout)
-	if errors.Is(err, satchel.ErrSpace) {
-		return 0, ErrSpace
-	}
-	if err != nil {
-		return 0, ErrRange
 	}
 	return d.saveLayout(tx, cid, items, next, rev)
 }

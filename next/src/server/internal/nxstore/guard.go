@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/next/satchel"
 )
 
 const (
@@ -91,6 +92,9 @@ type GuardQuote struct {
 	cid, bagRev       int64
 	balance           int64
 	inputs            [10]forgeInput
+	// Advice only on ErrSpace. Never authorize a hypothetical layout.
+	BlockedSize   satchel.Size
+	FitsAfterTidy bool
 }
 
 func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
@@ -193,12 +197,25 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 	if state.multi {
 		// A free-cell count or a hypothetical tidy can approve a recipe
 		// that will not fit without moving the player's gear.
-		items, _, err := carriedItems(tx, cid)
+		items, layout, err := carriedItems(tx, cid)
 		if err != nil {
 			return q, err
 		}
 		p := SatchelPreview{cid: cid, BagRev: state.bagRev, Items: items, table: *d.table}
 		_, err = p.PlanForge(q)
+		if size, ok := d.table.Size(q.Tpl); err == ErrSpace && ok && q.Second == 0 && size.W*size.H > 1 {
+			q.BlockedSize = size
+			// Simulate verb 18 without the output, then account for consumed
+			// materials. All three tidy passes preserve old-anchor order
+			// among 1×1 stacks, so forgeOrder selects the same instances.
+			if sorted, e := d.table.TidyBag(layout); e == nil {
+				for i, it := range sorted {
+					items[i].Slot = it.Slot
+				}
+				_, e = p.PlanForge(q)
+				q.FitsAfterTidy = e == nil
+			}
+		}
 		return q, err
 	}
 	// Outputs are distinct, and no recipe consumes its own output. Account

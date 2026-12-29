@@ -12,6 +12,14 @@ import (
 // Exercise a (3,2) step within 3.8 cells. The empty landing still consumes
 // mana and publishes the authoritative position before its zero-damage hit.
 func TestNightHeroStep(t *testing.T) {
+	runHeroStep(t, 20)
+}
+
+func TestNightHeroPin(t *testing.T) {
+	runHeroStep(t, 80)
+}
+
+func runHeroStep(t *testing.T, level int) {
 	db, dir := openDB(t)
 	acc, err := dir.Register("hero_move", "secret")
 	if err != nil || !acc.OK {
@@ -22,8 +30,8 @@ func TestNightHeroStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	cid := hero.Person.CID
-	tr, err := db.Train(cid, progress.Reward{XP: (progress.Total(20) + 1) / 2})
-	if err != nil || tr.Level != 20 {
+	tr, err := db.Train(cid, progress.Reward{XP: (progress.Total(level) + 1) / 2})
+	if err != nil || tr.Level != level {
 		t.Fatal(tr, err)
 	}
 	if err = db.SavePlace(cid, "grassland", 17, 32, 0, 0); err != nil {
@@ -80,6 +88,19 @@ func TestNightHeroStep(t *testing.T) {
 		case wire.MsgScene:
 			if fieldU32(t, f.Body, 43) == origin+1 {
 				moved = fieldU16(t, f.Body, 13) == 58 && fieldU16(t, f.Body, 14) == 138
+				fields, err := wire.Parse(f.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				m := wire.FieldMap(fields)
+				if level == 80 {
+					left := fieldU16(t, f.Body, 49)
+					if fieldU16(t, f.Body, 47) != 70 || fieldU16(t, f.Body, 48) != 130 || left == 0 || left > 100 {
+						t.Fatal("missing return origin or duration", left)
+					}
+				} else if m[47].Val != nil || m[48].Val != nil || m[49].Val != nil {
+					t.Fatal("early return pin")
+				}
 			}
 		case wire.MsgSelf:
 			if moved {

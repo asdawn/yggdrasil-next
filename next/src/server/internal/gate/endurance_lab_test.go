@@ -408,9 +408,16 @@ func (e *expeditionLab) fight(pack []night.MobActor, rotation bool) {
 			if m.Tactic == night.Flank {
 				m.PlanFlank(a.x, a.y, mobs, nil)
 			}
+			marked := false
+			if a.parryUntil > e.now {
+				_, marked = areaMarker(m)
+			}
 			dmg := m.Tick(e.now, a.x, a.y, a.arm, false, nil)
 			if m.Tactic == night.Flank && m.Flanked(a.x, a.y, mobs) {
 				dmg *= 2
+			}
+			if dmg > 0 && (mobSnap{parryUntil: a.parryUntil}).canParry(e.now, m, marked) {
+				dmg, a.parryUntil = 0, 0
 			}
 			hurt += levelDamage(dmg, a.level, m.Level) + levelDamage(m.Rockfall(a.x, a.y, a.arm)+m.PillarWave(a.x, a.y, a.arm), a.level, m.Level)
 			if dist := cellDistanceSquared(a.x, a.y, m.X, m.Y); dist < distance {

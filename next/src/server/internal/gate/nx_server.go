@@ -656,8 +656,8 @@ func readyBody(s *NxServer, offered uint32) []byte {
 		b.U8(24, flags)
 	}
 	if offered&contract.BitFieldUI != 0 {
-		const heroGroundStep = 1
-		b.U8(25, heroGroundStep)
+		const heroGroundStep, heroReturn, heroParry = 1, 2, 4
+		b.U8(25, heroGroundStep|heroReturn|heroParry)
 	}
 	out, _ := b.Bytes()
 	return out

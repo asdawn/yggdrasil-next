@@ -18,6 +18,16 @@ type LockerFullError struct {
 func (e *LockerFullError) Error() string { return ErrSpace.Error() }
 func (e *LockerFullError) Unwrap() error { return ErrSpace }
 
+// LockerClaimError describes a failed multi-cell claim. FitsSorted means
+// including this exact instance in the layout would make it fit.
+type LockerClaimError struct {
+	Size       satchel.Size
+	FitsSorted bool
+}
+
+func (e *LockerClaimError) Error() string { return ErrSpace.Error() }
+func (e *LockerClaimError) Unwrap() error { return ErrSpace }
+
 // A field pickup is either a single item or a bound chart. The existing
 // holding table also owns overflow, separate from expedition receipts.
 type FieldDrop struct {
@@ -155,9 +165,18 @@ func (d *DB) claimLockerIn(tx *sql.Tx, cid int64, slot int, iid, rev int64, stat
 	if merged {
 		_, err = tx.Exec("DELETE FROM holding WHERE iid=?", h.IID)
 	} else {
-		dst, e := d.freeBag(tx, cid, h.Tpl, 1)
+		dst, blocked, e := d.freeBagSized(tx, cid, h.Tpl, 1)
 		if e == ErrSpace && state != nil {
-			return d.tidySatchel(tx, cid, state.bagRev, &h)
+			rev, err := d.tidySatchel(tx, cid, state.bagRev, &h)
+			if err == ErrSpace && blocked.size.W*blocked.size.H > 1 {
+				return 0, &LockerClaimError{Size: blocked.size}
+			}
+			return rev, err
+		}
+		if e == ErrSpace && blocked.size.W*blocked.size.H > 1 {
+			// A normal claim may preview verb 19 but cannot rearrange the bag.
+			_, planErr := d.sortedSatchel(blocked.layout, &h)
+			return 0, &LockerClaimError{Size: blocked.size, FitsSorted: planErr == nil}
 		}
 		if e != nil {
 			return 0, e

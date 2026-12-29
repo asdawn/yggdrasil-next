@@ -115,6 +115,8 @@ type actor struct {
 	settledQuote                         int64
 	returns                              uint32
 	moveRevision                         uint32
+	pin                                  starPin
+	parryUntil                           int
 	partyNext                            uint64
 	partyView                            []memberNote
 	notedHP, notedMaxHP                  int
@@ -149,7 +151,7 @@ type actor struct {
 	castR2      int
 	castAim     spellAim // 起手目标位置以及发给客户端的八向
 	castLock    bool     // 野外界面等待提交拍的地面中心
-	castStep    bool     // 304、503、9002 点地位移，与点敌施法分开
+	castStep    bool     // 304、503、9002、9005 点地位移，与点敌施法分开
 	busyUntil   int      // 忙锁截止拍：e+Rec，移动不清（C03 §2 已生效后摇不清）
 	segs        []pendSeg
 	embers      []ember
@@ -421,7 +423,14 @@ func (n *nxConn) step() {
 				n.act.layer = step.level
 				n.act.x, n.act.y, n.act.stepOffset = x, y, step.offset
 				if n.act.climb == nil {
+					oldZone := n.act.zoneKey
 					n.act.zoneKey = zoneAt(n.act.mapKey, x, y)
+					if n.act.parryUntil > 0 && (oldZone != n.act.zoneKey || now >= n.act.parryUntil || !n.act.heroField()) {
+						n.act.parryUntil = 0
+					}
+					if n.act.pin.until > 0 && !n.act.activePin(now) {
+						n.act.pin = starPin{}
+					}
 				}
 				n.act.casting = false      // 前摇中实际位移取消，零扣零 CD（C03 §2.2）
 				n.act.stepFocus(now, true) // include stack loss in this movement snapshot
@@ -506,11 +515,16 @@ func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 	if !ok || row.Job != a.job {
 		return night.Skill{}, contract.CodeClosed
 	}
+	if step && id == heroReturnSkill {
+		// The point-blank attack keeps its original damage, cost and shield.
+		row.Reach, row.Wind, row.Rec, row.CD, row.MP = returnReach, 2, 4, 55, 420
+		row.Kind, row.R1, row.Cap = night.KindPoint, 0, 1
+	}
 	row = a.empowered(row)
 	if row.Coeff <= 0 || !a.knows(id) {
 		return night.Skill{}, contract.CodeUnmet
 	}
-	if step && row.ID == windSkill {
+	if step && (row.ID == windSkill || row.ID == heroReturnSkill) {
 		row.Coeff = 0
 	}
 	return row, 0
@@ -521,11 +535,14 @@ func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 // Directory writes and packet delivery stay outside the lock.
 func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 	aim := a.castAim
+	if a.returningToPin() && !s.pinStillValid(a) {
+		return nil, false
+	}
 	var impact night.Skill
 	if a.movingCast() {
 		s.fieldMu.Lock()
 		defer s.fieldMu.Unlock()
-		if a.castSkill != windSkill {
+		if a.castSkill != windSkill && !a.returningToPin() {
 			impact, _ = night.SkillOf(a.castSkill)
 			if a.castCoeff <= 0 || len(a.castSegs) != 1 || a.castSegs[0] != 0 {
 				return nil, false
@@ -547,6 +564,9 @@ func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 	a.mp -= a.castCost
 	a.castNext = a.castE + a.castCD
 	a.busyUntil = a.castE + a.castRec
+	if a.returningToPin() {
+		return nil, true
+	}
 	if a.castStep && a.castSkill == windSkill {
 		// Wind step has no victim, damage segments or practice.
 		a.rally(windSkill, a.castE, 0, a.skillPower(windSkill))
@@ -1104,7 +1124,7 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 		return wire.MsgReject, rejectBody(seq, nil, contract.CodeClosed, 0, 0), killSide{}
 	}
 	step := groundStep(skill, point.kind)
-	if step && (target != 0 || n.offered&contract.BitFieldUI == 0 || lineStep(int(skill)) && point.origin == 0) {
+	if step && (target != 0 || n.offered&contract.BitFieldUI == 0 || skill != windSkill && point.origin == 0) {
 		return wire.MsgReject, rejectBody(seq, nil, contract.CodeClosed, 0, 0), killSide{}
 	}
 	if n.act.climb == nil && campAt(n.act.mapKey, n.act.x, n.act.y) {
@@ -1142,6 +1162,8 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 		var valid bool
 		if row.ID == leapSkill {
 			aim, target, valid = n.s.planLeap(n.act, target, row)
+		} else if step && row.ID == heroReturnSkill {
+			aim, valid = n.s.planHeroReturn(n.act, point, now+row.Wind)
 		} else if step {
 			aim, valid = n.s.planGroundStep(n.act, point, row.Reach)
 		} else {
@@ -1680,17 +1702,52 @@ func potGroup(tpl int, group byte) bool {
 	return ok && pot.Group == group
 }
 
-func (n *nxConn) pickupSpaceHint(err error) {
+// Throttle both the private message and the extra read for the tidy preview.
+func (n *nxConn) allowSpaceHint() bool {
 	a := n.act
-	var full *nxstore.LockerFullError
-	if !a.satchel || n.offered&contract.BitFieldUI == 0 || !errors.As(err, &full) {
-		return
+	if !a.satchel || n.offered&contract.BitFieldUI == 0 {
+		return false
 	}
 	now := n.s.cap.Tick()
 	if now < a.nextSpaceHint {
-		return
+		return false
 	}
 	a.nextSpaceHint = now + 3*contract.TickHz
+	return true
+}
+
+func (n *nxConn) vaultSpaceHint(err error) {
+	var full *nxstore.VaultSpaceError
+	if !errors.As(err, &full) || !n.allowSpaceHint() {
+		return
+	}
+	next := "请先腾出位置。"
+	if n.s.dir.FitsAfterTidy(n.act.cid, full.Size) {
+		next = "关仓库后，在行囊点「大件优先整理」再取回。"
+	}
+	msg := fmt.Sprintf("取回需要%d×%d连续空位。%s", full.Size.W, full.Size.H, next)
+	n.write(wire.MsgText, textBody(n.act.scene, 0, "仓库", msg))
+}
+
+func (n *nxConn) lockerSpaceHint(err error) {
+	var full *nxstore.LockerClaimError
+	if !errors.As(err, &full) || !n.allowSpaceHint() {
+		return
+	}
+	next := "整理后仍放不下，请先腾出连续空位。"
+	if full.FitsSorted {
+		next = "选中后点「整理并领取」能放下，会重排行囊。"
+	}
+	msg := fmt.Sprintf("这件占%d×%d。%s", full.Size.W, full.Size.H, next)
+	n.write(wire.MsgText, textBody(n.act.scene, 0, "暂存", msg))
+}
+
+func (n *nxConn) pickupSpaceHint(err error) {
+	a := n.act
+	var full *nxstore.LockerFullError
+	if !errors.As(err, &full) || !n.allowSpaceHint() {
+		return
+	}
 	msg := fmt.Sprintf("暂存已满。行囊留出%d×%d空位，或先领回%d件再拾取。", full.Size.W, full.Size.H, full.Need)
 	if n.s.dir.FitsAfterTidy(a.cid, full.Size) {
 		msg = fmt.Sprintf("暂存已满。行囊点「大件优先整理」可腾出%d×%d空位，再拾取。", full.Size.W, full.Size.H)
@@ -1879,6 +1936,14 @@ func (n *nxConn) onPrice(body []byte) {
 		plan, err := n.s.dir.QuoteGuard(n.aid, n.act.cid, n.conn, object)
 		if err != nil {
 			n.write(wire.MsgReject, rejectBody(req, nil, shopCode(err), 0, 0))
+			if s := plan.BlockedSize; n.act.satchel && errors.Is(err, nxstore.ErrSpace) && s.W*s.H > 1 {
+				next := "请先腾出位置再询价。"
+				if plan.FitsAfterTidy {
+					next = "行囊点「大件优先整理」后可再询价。"
+				}
+				msg := fmt.Sprintf("成品需要%d×%d连续空位。%s", s.W, s.H, next)
+				n.write(wire.MsgText, textBody(n.act.scene, 0, "铁匠", msg))
+			}
 			return
 		}
 		guard = &plan
@@ -2211,7 +2276,7 @@ func castPhase(a *actor, skill uint32, phase byte, seq uint32, begin, end int64,
 	} else if a.castLock {
 		b.U8(21, 1)
 	}
-	if lineStep(int(skill)) && a.castStep {
+	if (lineStep(int(skill)) || skill == heroReturnSkill) && a.castStep {
 		b.U8(23, 1)
 	}
 	out, _ := b.Bytes()
@@ -2483,6 +2548,9 @@ func sceneBody(n *nxConn, a *actor, page int) []byte {
 	}
 	if n.offered&contract.BitFieldUI != 0 {
 		b.U32(43, a.moveOrigin())
+		if a.pin.until > 0 {
+			a.putPin(&b, int(n.s.cap.Tick()))
+		}
 		var services byte
 		if n.guardEnabled(a) {
 			services |= 1 | 16 // guard set and the forest feather cloak (531)

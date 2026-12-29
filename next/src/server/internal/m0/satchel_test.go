@@ -310,6 +310,15 @@ func checkSatchelClaim(t *testing.T, items []int, claim int, anchor uint32) {
 	}
 	send(10, 1, rev)
 	waitCode(t, c, contract.CodeSpace)
+	hint := waitID(t, c, wire.MsgText)
+	size := "2×3"
+	if claim == 1021110 {
+		size = "2×4"
+	}
+	if fieldU32(t, hint.Body, 1) != scene || fieldQ(t, hint.Body, 3) != 0 || fieldStr(t, hint.Body, 5) != "暂存" ||
+		fieldStr(t, hint.Body, 6) != "这件占"+size+"。选中后点「整理并领取」能放下，会重排行囊。" {
+		t.Fatal("wrong combined claim hint", fieldStr(t, hint.Body, 6))
+	}
 	send(19, 0, rev)
 	waitCode(t, c, contract.CodeFormat)
 	send(19, 1, rev+1)

@@ -7,6 +7,14 @@ import (
 	"reliquia/server/internal/next/satchel"
 )
 
+func checkBlockedClaim(t *testing.T, err error, height int, fitsSorted bool) {
+	t.Helper()
+	var full *LockerClaimError
+	if !errors.Is(err, ErrSpace) || !errors.As(err, &full) || full.Size != (satchel.Size{W: 2, H: height}) || full.FitsSorted != fitsSorted {
+		t.Fatal("wrong claim preview", err, full)
+	}
+}
+
 func pendingSatchel(t *testing.T, d *DB, cid int64, drop FieldDrop) (Holding, ItemMove) {
 	t.Helper()
 	if _, stored, err := d.PickDrop(cid, drop); err != nil || !stored {
@@ -40,9 +48,8 @@ func TestSatchelTidyClaimKeepsIdentities(t *testing.T) {
 	if rev, err := d.MoveItem(cid, ItemMove{Verb: 18, CharRev: move.CharRev, BagRev: move.BagRev, From: BoxBag, To: BoxBag}); err != nil || rev != move.BagRev {
 		t.Fatal("already tidy", rev, err)
 	}
-	if _, err := d.ClaimLocker(cid, chest.Slot, chest.IID, chest.Rev); err != ErrSpace {
-		t.Fatal("ordinary claim", err)
-	}
+	_, claimErr := d.ClaimLocker(cid, chest.Slot, chest.IID, chest.Rev)
+	checkBlockedClaim(t, claimErr, 3, true)
 	for _, mutate := range []func(*ItemMove){
 		func(m *ItemMove) { m.IID = 0 }, func(m *ItemMove) { m.Revision = 0 },
 		func(m *ItemMove) { m.IID++ }, func(m *ItemMove) { m.Revision++ },
@@ -101,8 +108,12 @@ func TestSatchelTidyClaimImpossible(t *testing.T) {
 	}
 	_, move := pendingSatchel(t, d, cid, FieldDrop{Tpl: 1052006, Grade: 1})
 	defer checkUnchanged(t, d, cid)()
-	if rev, err := d.MoveItem(cid, move); err != ErrSpace || rev != 0 {
-		t.Fatal("impossible claim", rev, err)
+	_, err := d.ClaimLocker(cid, move.Slot, move.IID, move.Revision)
+	checkBlockedClaim(t, err, 3, false)
+	rev, err := d.MoveItem(cid, move)
+	checkBlockedClaim(t, err, 3, false)
+	if rev != 0 {
+		t.Fatal("impossible claim", rev)
 	}
 }
 
@@ -173,9 +184,8 @@ func TestSatchelTidyClaimGreatsword(t *testing.T) {
 	}
 	sword, move := pendingSatchel(t, d, cid, FieldDrop{Tpl: 1021110, Grade: 3, Plus: 5, Bind: BindStarter})
 	unchanged := checkUnchanged(t, d, cid)
-	if _, err := d.ClaimLocker(cid, sword.Slot, sword.IID, sword.Rev); err != ErrSpace {
-		t.Fatal("normal claim ignored layout", err)
-	}
+	_, claimErr := d.ClaimLocker(cid, sword.Slot, sword.IID, sword.Rev)
+	checkBlockedClaim(t, claimErr, 4, true)
 	unchanged()
 	stop := errors.New("interrupt claim")
 	d.Hook = func() error { return stop }

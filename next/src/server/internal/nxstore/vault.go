@@ -3,6 +3,8 @@ package nxstore
 import (
 	"database/sql"
 	"slices"
+
+	"reliquia/server/internal/next/satchel"
 )
 
 // The PC wire format already uses 3 for the field overflow locker. Keep both
@@ -18,6 +20,15 @@ type VaultMove struct {
 	Slot          int
 	IID, Revision int64
 }
+
+// VaultSpaceError is only returned after validating the item and failing
+// a multi-cell withdrawal. A full vault, legacy bag or stack keeps ErrSpace.
+type VaultSpaceError struct {
+	Size satchel.Size
+}
+
+func (e *VaultSpaceError) Error() string { return ErrSpace.Error() }
+func (e *VaultSpaceError) Unwrap() error { return ErrSpace }
 
 // Binding a field drop to its owner with a gem does not make it a starter.
 // Region grades follow gate.regionLoot. Only the smith's actual equipment
@@ -168,8 +179,9 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 	slot := -1
 	if !single {
 		slot = slices.Index(used[:], false)
+		var blocked blockedSlot
 		if move.To == BoxBag && d.multi.Load() {
-			slot, err = d.freeBag(tx, cid, h.Tpl, h.Qty)
+			slot, blocked, err = d.freeBagSized(tx, cid, h.Tpl, h.Qty)
 			if err == ErrSpace {
 				slot = -1
 			} else if err != nil {
@@ -177,6 +189,9 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 			}
 		}
 		if slot < 0 && (left != 0 || len(fills) == 0) {
+			if blocked.size.W*blocked.size.H > 1 {
+				return 0, &VaultSpaceError{Size: blocked.size}
+			}
 			return 0, ErrSpace
 		}
 	}

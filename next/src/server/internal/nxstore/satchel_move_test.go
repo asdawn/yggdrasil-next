@@ -85,9 +85,7 @@ func TestSatchelMixedLayoutsAndOverflow(t *testing.T) {
 		return err
 	}
 	unchanged := checkUnchanged(t, d, cid)
-	if err := claim(); err != ErrSpace {
-		t.Fatal("fragmented claim", err)
-	}
+	checkBlockedClaim(t, claim(), 3, false)
 	unchanged()
 	if _, err := d.GiveChart(cid, DigSite{"grassland", 14, 23}); err != nil {
 		t.Fatal(err)
@@ -119,8 +117,10 @@ func TestSatchelMixedLayoutsAndOverflow(t *testing.T) {
 		t.Fatal("claim lost metadata or wrong anchor", got)
 	}
 	unchanged = checkUnchanged(t, d, cid)
-	if _, err = d.MoveVault(aid, cid, VaultMove{BoxPersonal, BoxBag, 0, sword.IID, sword.Rev + 1}); err != ErrSpace {
-		t.Fatal("vault overlapped cloak", err)
+	var blocked *VaultSpaceError
+	_, err = d.MoveVault(aid, cid, VaultMove{BoxPersonal, BoxBag, 0, sword.IID, sword.Rev + 1})
+	if !errors.Is(err, ErrSpace) || !errors.As(err, &blocked) || blocked.Size != (satchel.Size{W: 2, H: 4}) {
+		t.Fatal("vault overlapped cloak or lost sword dimensions", err)
 	}
 	unchanged()
 	// Store in shared, then withdraw into a sibling's unmodified 48-slot bag.

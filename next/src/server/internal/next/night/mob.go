@@ -315,10 +315,16 @@ func parseGroup(s string) (name string, kind byte, elite bool) {
 	return name, kind, elite
 }
 
+// WildSpawn includes ordinary and elite residents of public hunts,
+// excluding scripted encounters and public world bosses.
+func (m *MobActor) WildSpawn() bool {
+	return !m.scripted && !m.WorldBoss && OpenHunt(m.Zone)
+}
+
 // BindFrost stops ordinary movement, not attacks (including dives).
 // Multiple mages refresh the deadline without stacking durations.
 func (m *MobActor) BindFrost(now int) {
-	if m.HP <= 0 || m.scripted || m.WorldBoss || !OpenHunt(m.Zone) {
+	if m.HP <= 0 || !m.WildSpawn() {
 		return
 	}
 	duration := 24

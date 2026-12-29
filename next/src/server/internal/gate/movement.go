@@ -29,6 +29,8 @@ func (a *actor) resetLifeMotion() {
 	a.huntAdvice.streak = 0
 	a.restReady = 0
 	a.moveRevision = a.moveOrigin() + 1
+	a.pin = starPin{}
+	a.parryUntil = 0
 	a.path = nil
 	a.acc = 0
 	a.stepTicks, a.stepOffset = 0, 0

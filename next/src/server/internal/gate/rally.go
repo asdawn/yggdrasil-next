@@ -161,6 +161,10 @@ func (a *actor) fieldRecovery(mobLevel int, elite bool) {
 func (a *actor) rally(skill, now, targets int, power strikePower) {
 	// Only the first effective hit of a cast grants resources.
 	switch skill {
+	case heroParrySkill:
+		if a.heroField() && a.knows(heroParrySkill) {
+			a.parryUntil = now + parryTicks
+		}
 	case 104, 304, 9005:
 		a.barrier = max(a.barrier, power.mastery.apply(a.maxHP/8))
 	case 401, 402, 403, 404, 405, 406:
