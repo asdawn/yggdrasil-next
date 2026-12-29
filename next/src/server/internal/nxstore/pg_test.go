@@ -24,6 +24,43 @@ func TestPostgresBinding(t *testing.T) {
 	}
 }
 
+// Exercise each source of persisted IDs in a rollback-only transaction.
+// The fixture has one account, character, receipt and starter item.
+func checkSerialRestore(t *testing.T, d *DB) {
+	for _, tc := range []struct{ name, query string }{
+		{"account", "UPDATE account SET aid=?"},
+		{"character", "UPDATE roster SET cid=?"},
+		{"receipt", "UPDATE receipt SET tx=?"},
+		{"item", "UPDATE holding SET iid=?"},
+		{"salvaged", `INSERT INTO salvage_log(iid,cid,rev,tpl,grade,plus,rune1,rune2,bind,powder)
+			SELECT ?,cid,rev,tpl,grade,plus,rune1,rune2,bind,1 FROM holding`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tx, err := d.sql.Begin()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer tx.Rollback()
+			var n int64
+			if err = tx.QueryRow("SELECT n FROM idseq WHERE k='serial'").Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = tx.Exec(tc.query, idPrefix+n); err != nil {
+				t.Fatal(err)
+			}
+			if err = checkPostgresSerial(t.Context(), tx); err == nil || !strings.Contains(err.Error(), "回退") {
+				t.Fatal("accepted reused ID", err)
+			}
+			if _, err = tx.Exec("UPDATE idseq SET n=n+1 WHERE k='serial'"); err != nil {
+				t.Fatal(err)
+			}
+			if err = checkPostgresSerial(t.Context(), tx); err != nil {
+				t.Fatal("rejected next unused ID", err)
+			}
+		})
+	}
+}
+
 // Use a fresh, disposable database. The test refuses to overwrite an
 // existing schema and deliberately never drops data from a supplied DSN.
 func TestPostgresWorld(t *testing.T) {
@@ -80,6 +117,8 @@ func TestPostgresWorld(t *testing.T) {
 	if err != nil || r.CID < 1<<48 {
 		t.Fatal(r.CID, err)
 	}
+	t.Run("serial bounds", func(t *testing.T) { checkSerialBounds(t, d) })
+	t.Run("serial restore", func(t *testing.T) { checkSerialRestore(t, d) })
 	if err = d.SavePlace(r.CID, "grassland", 67, 12, 0, 43); err != nil {
 		t.Fatal(err)
 	}

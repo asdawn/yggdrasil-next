@@ -163,6 +163,7 @@ ALTER TABLE holding
  ADD COLUMN rune2 BIGINT NOT NULL DEFAULT 0;
 CREATE INDEX holding_owner ON holding(cid,container,iid);
 CREATE INDEX roster_account ON roster(aid,cid);
+CREATE INDEX receipt_tx ON receipt(tx);
 ALTER TABLE expedition_rewards ADD COLUMN rowid BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE;
 CREATE INDEX expedition_queue ON expedition_rewards(world,cid,rowid) WHERE pending=1;
 INSERT INTO idseq(k,n) VALUES('serial',1);
@@ -271,11 +272,38 @@ func setupWorld(ctx context.Context, pool *sql.DB, world string, init bool) erro
 	if _, err := tx.ExecContext(ctx, pgCheckColumns); err != nil {
 		return fmt.Errorf("PostgreSQL 存档结构不完整，请检查备份: %w", err)
 	}
-	var valid bool
-	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM idseq WHERE k='serial' AND n>0)").Scan(&valid); err != nil || !valid {
-		return errors.New("PostgreSQL 存档缺少有效序号，拒绝启动")
+	if err := checkPostgresSerial(ctx, tx); err != nil {
+		return fmt.Errorf("PostgreSQL 存档序号校验失败，拒绝启动: %w", err)
 	}
 	return tx.Commit()
+}
+
+// All five kinds share one counter. A transfer can issue the last receipt
+// without creating an item, and salvage retains an IID after deleting it.
+// Accept gaps, but never infer a replacement counter from the surviving rows.
+func checkPostgresSerial(ctx context.Context, tx *sql.Tx) error {
+	var next, highest int64
+	err := tx.QueryRowContext(ctx, `
+SELECT n, GREATEST(0,
+    (SELECT MAX(aid) FROM account),
+    (SELECT MAX(cid) FROM roster),
+    (SELECT MAX(tx) FROM receipt),
+    (SELECT MAX(iid) FROM holding),
+    (SELECT MAX(iid) FROM salvage_log))
+FROM idseq WHERE k='serial'`).Scan(&next, &highest)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errSerial
+	}
+	if err != nil {
+		return err
+	}
+	if next <= 0 || next >= idPrefix {
+		return errSerial
+	}
+	if idPrefix+next <= highest {
+		return errors.New("发号序列回退，请检查备份")
+	}
+	return nil
 }
 
 // One round trip. Resolve the columns used by gameplay without scanning

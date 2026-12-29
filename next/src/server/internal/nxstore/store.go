@@ -477,12 +477,22 @@ func HashPass(pass string) []byte {
 	return sum[:]
 }
 
+// Keep the serial in the low 48 bits below the fixed prefix. Check
+// the range in the same statement that reserves the next ID.
+const idPrefix int64 = 1 << 48
+
+var errSerial = errors.New("nxstore: 发号序列缺失、越界或已耗尽")
+
 func (d *DB) alloc(tx *sql.Tx) (int64, error) {
 	var n int64
-	if err := tx.QueryRow(`UPDATE idseq SET n=n+1 WHERE k='serial' RETURNING n`).Scan(&n); err != nil {
+	err := tx.QueryRow(`UPDATE idseq SET n=n+1 WHERE k='serial' AND n>0 AND n<? RETURNING n`, idPrefix).Scan(&n)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, errSerial
+	}
+	if err != nil {
 		return 0, err
 	}
-	return (int64(1) << 48) | (n - 1), nil
+	return idPrefix | (n - 1), nil
 }
 
 func (d *DB) commit(tx *sql.Tx) error {
