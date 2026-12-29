@@ -11,7 +11,7 @@ import (
 func (d *DB) Backup(dir string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.postgres {
+	if d.leaseLost != nil {
 		return errors.New("PostgreSQL 请使用 pg_dump 备份，拒绝生成 SQLite 快照")
 	}
 	tmp, err := os.CreateTemp(dir, ".checkpoint-*.sqlite")

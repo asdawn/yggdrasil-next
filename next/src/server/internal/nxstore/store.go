@@ -83,14 +83,14 @@ CREATE TABLE IF NOT EXISTS holding (
 `
 
 type DB struct {
-	table    *satchel.Catalog
-	multi    atomic.Bool
-	world    string
-	mu       sync.Mutex
-	sql      *sql.DB
-	lock     *os.File
-	postgres bool
-	Hook     func() error
+	table     *satchel.Catalog
+	multi     atomic.Bool
+	world     string
+	mu        sync.Mutex
+	sql       *sql.DB
+	lock      *os.File
+	leaseLost chan struct{}
+	Hook      func() error
 }
 
 type Account struct {

@@ -22,6 +22,7 @@ import (
 type worldConnector struct {
 	driver.Connector
 	used atomic.Bool
+	lost chan struct{}
 }
 
 var ErrLeaseLost = errors.New("nxstore: PostgreSQL 会话已丢失，需要重启世界")
@@ -39,7 +40,7 @@ func (c *worldConnector) Connect(ctx context.Context) (driver.Conn, error) {
 		raw.Close()
 		return nil, errors.New("nxstore: unsupported PostgreSQL driver")
 	}
-	return &pgConn{conn}, nil
+	return &pgConn{postgresSession: conn, lost: c.lost}, nil
 }
 
 type postgresSession interface {
@@ -52,7 +53,24 @@ type postgresSession interface {
 	driver.SessionResetter
 	driver.Validator
 }
-type pgConn struct{ postgresSession }
+type pgConn struct {
+	postgresSession
+	lost chan struct{}
+}
+
+func (p *pgConn) Close() error {
+	// database/sql closes each physical driver connection once. A detected
+	// disconnect must also retire the live game loop, not just fail writes.
+	close(p.lost)
+	return p.postgresSession.Close()
+}
+
+// LeaseLost is nil for file worlds. The server must stop on a lost session.
+func (d *DB) LeaseLost() <-chan struct{} { return d.leaseLost }
+
+// ProbeLease uses the existing session and will never acquire a new lock.
+// Do not mistake a busy pool for a broken session.
+func (d *DB) ProbeLease(ctx context.Context) error { return d.sql.PingContext(ctx) }
 
 // nxstore statements use positional ? parameters. Only SQL templates
 // pass through this function. Values are always sent separately to pq.
@@ -185,7 +203,8 @@ func OpenPostgres(dsn, world string, items []dataspec.NextItem, init bool) (*DB,
 	if err != nil {
 		return nil, errors.New("PostgreSQL 连接参数错误")
 	}
-	pool := sql.OpenDB(&worldConnector{Connector: connector})
+	lost := make(chan struct{})
+	pool := sql.OpenDB(&worldConnector{Connector: connector, lost: lost})
 	pool.SetMaxOpenConns(1)
 	pool.SetMaxIdleConns(1)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -194,7 +213,7 @@ func OpenPostgres(dsn, world string, items []dataspec.NextItem, init bool) (*DB,
 		pool.Close()
 		return nil, err
 	}
-	db := &DB{sql: pool, world: world, table: &catalog, postgres: true}
+	db := &DB{sql: pool, world: world, table: &catalog, leaseLost: lost}
 	// PostgreSQL always has the satchel column. The per-character value
 	// still decides whether the compact or multi-cell rules apply.
 	db.multi.Store(true)
@@ -247,5 +266,41 @@ func setupWorld(ctx context.Context, pool *sql.DB, world string, init bool) erro
 	if version != pgVersion {
 		return fmt.Errorf("不支持的 PostgreSQL 存档版本 %q", version)
 	}
+	// Do not repair missing tables on a live schema. Recreating an empty
+	// receipt, wallet or reward table would conceal data loss.
+	if _, err := tx.ExecContext(ctx, pgCheckColumns); err != nil {
+		return fmt.Errorf("PostgreSQL 存档结构不完整，请检查备份: %w", err)
+	}
+	var valid bool
+	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM idseq WHERE k='serial' AND n>0)").Scan(&valid); err != nil || !valid {
+		return errors.New("PostgreSQL 存档缺少有效序号，拒绝启动")
+	}
 	return tx.Commit()
 }
+
+// One round trip. Resolve the columns used by gameplay without scanning
+// any player rows. meta and idseq are read separately during setup.
+const pgCheckColumns = `
+SELECT aid,login_key,pass_hash,token_hash,token_ver,roster_rev FROM account LIMIT 0;
+SELECT cid,aid,name,name_key,track,look,sex,job,level,map_key,char_rev,x,y,layer,board,hp,beasts,fangs,kit,
+       str_n,agi_n,vit_n,spi_n,bag_rev,starter_supplies,satchel FROM roster LIMIT 0;
+SELECT aid,op,param_hash,kind,status,code,cid,roster_rev,tx FROM receipt LIMIT 0;
+SELECT cid,coin,rev FROM wallet LIMIT 0;
+SELECT iid,cid,rev,tpl,grade,plus,rune1,rune2,bind,powder FROM salvage_log LIMIT 0;
+SELECT iid,cid,tpl,slot,rev,bind,dig_map,dig_x,dig_y,container,qty,dur,max_dur,grade,plus,rune1,rune2 FROM holding LIMIT 0;
+SELECT world,cid,rev,steps,bronze,forged,tempered,socket,vaults,best FROM bell_chapter LIMIT 0;
+SELECT world,cid,owned,relic,sites FROM expedition_gear LIMIT 0;
+SELECT world,occurrence,cid,damage,counters,objectives,pending,rowid FROM expedition_rewards LIMIT 0;
+SELECT world,occurrence,until_at FROM expedition_paths LIMIT 0;
+SELECT world,occurrence,cid,cart,breaks FROM road_runs LIMIT 0;
+SELECT world,occurrence,cid,layout,plates,elapsed FROM well_challenges LIMIT 0;
+SELECT world,occurrence,cid,flags FROM well_runs LIMIT 0;
+SELECT world,cid,flags,tool,equipped FROM road_progress LIMIT 0;
+SELECT cid,xp,job,gear,s1,s2,s3,s4,s5,s6 FROM training LIMIT 0;
+SELECT world,started,state FROM rescue_round LIMIT 0;
+SELECT world,cid,started,city,map_key,x,y,delivered FROM rescue_gift LIMIT 0;
+SELECT world,cid,rev,city,stage,done,stone_x,stone_y,chest_x,chest_y FROM treasure_chart LIMIT 0;
+SELECT world,id,map_key,x,y,plan,cleared,expires FROM maze_event LIMIT 0;
+SELECT cid,state,xp10,hits10,skill1,skill2,skill3,skill4,skill5,skill6,gear10 FROM noa LIMIT 0;
+SELECT cid,occurrence,cleared,highest FROM tower_progress LIMIT 0;
+`

@@ -28,12 +28,13 @@ Set-Location next/src/server
 go run ./cmd/next-server -store postgres -world next -terrain3d ../../settings/terrain3d/royalia.json -init
 ```
 
-再次启动时去掉 `-init`。启动日志应显示 `存储=postgres`。数据库连接失败、世界名不匹配、版本错误、已有服务端占用或重复初始化均拒绝启动。连接串只从环境读取。请使用直连或固定会话，避免事务级连接代理切断世界锁。中途断线后须重启进程才能重新取得锁。
+再次启动时去掉 `-init`。启动日志应显示 `存储=postgres`。数据库连接失败、世界名不匹配、版本错误、已有服务端占用或重复初始化均拒绝启动。连接串只从环境读取。请使用直连或固定会话，避免事务级连接代理切断世界锁。启动时核对业务表、列和发号序列。缺失时拒绝启动，以免重复发放物品。运行中每 5 秒探测一次数据库会话。检测到会话断开后世界进程退出，请检查数据库并重启服务端。
 
 - `-init` 在事务中创建 `yggdrasil_next` 模式和数据表。结构定义与 [nxstore](../server/internal/nxstore/pg.go) 一起维护。旧版 `schema_postgres.sql` 不参与初始化。
 - 不带 `-savedb` 时默认 PostgreSQL。旧版启动脚本单传 `-savedb 目录` 时按文件服处理。显式 `-store postgres` 与 `-savedb` 互斥。此次创建新世界，不自动导入或更改旧 SQLite 存档。
 - 备份使用 `pg_dump -Fc -d ygg_world -f world.dump`。先在新的空数据库执行 `pg_restore --exit-on-error --no-owner -d ygg_restore world.dump`，确认恢复内容包含角色、装备和回执，再切换连接。请按实际环境指定连接用户和地址。备份含账号信息，禁止提交。
 - 集成测试使用另一个全新、可丢弃的数据库。在服务端模块设置 `YGG_TEST_POSTGRES` 后运行 `go test -mod=readonly -count=1 -run Postgres -v ./internal/nxstore`。测试拒绝覆盖已有世界，不清空目标库。默认测试不访问外部数据库。
+- 端到端测试需要同级 yggdrasil-client-cui 仓库。为 YGG_TEST_POSTGRES 再指定一个全新、可丢弃的测试库，从主仓根目录执行 python -B next/tools/verify_postgres.py。脚本启动回环服务端，执行联机测试，重启并检查状态恢复。测试库保留供排查，脚本不删除数据。
 
 ## x64 Docker 镜像
 

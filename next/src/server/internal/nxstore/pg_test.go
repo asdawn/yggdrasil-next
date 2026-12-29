@@ -1,6 +1,7 @@
 package nxstore
 
 import (
+	"database/sql"
 	"errors"
 	"os"
 	"path/filepath"
@@ -131,7 +132,28 @@ func TestPostgresWorld(t *testing.T) {
 		t.Fatal(hp, b, f, k, err)
 	}
 	// A dead session cannot silently reconnect and serve without its lock.
+	// Simulate an incomplete restore without discarding the original table.
+	if _, err = d.sql.Exec("ALTER TABLE treasure_chart RENAME TO archived_treasure"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		raw, e := sql.Open("postgres", dsn)
+		if e != nil {
+			t.Error(e)
+			return
+		}
+		defer raw.Close()
+		if _, e = raw.Exec("ALTER TABLE yggdrasil_next.archived_treasure RENAME TO treasure_chart"); e != nil {
+			t.Error(e)
+		}
+	})
 	d.sql.SetMaxIdleConns(0)
+	select {
+	case <-d.LeaseLost():
+	default:
+		t.Fatal("lease loss was not signaled")
+	}
+	reject("next", false, "存档结构不完整")
 	if err := d.sql.Ping(); !errors.Is(err, ErrLeaseLost) {
 		t.Fatalf("lease lost: %v", err)
 	}

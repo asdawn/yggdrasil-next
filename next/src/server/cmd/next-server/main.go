@@ -2,11 +2,13 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"reliquia/server/internal/dataspec"
 	"reliquia/server/internal/directory"
@@ -90,7 +92,26 @@ func main() {
 	}
 	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d 存储=%s",
 		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places), *storeKind)
-	select {}
+	if db.LeaseLost() == nil {
+		select {}
+	}
+	timer := time.NewTicker(5 * time.Second)
+	defer timer.Stop()
+	for {
+		select {
+		case <-db.LeaseLost():
+			_ = srv.Close()
+			fatalf("PostgreSQL 会话已丢失，世界停止，请检查数据库后重启")
+		case <-timer.C:
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			err := db.ProbeLease(ctx)
+			cancel()
+			if err != nil && err != context.DeadlineExceeded {
+				_ = srv.Close()
+				fatalf("PostgreSQL 会话检查失败，世界停止，请检查数据库后重启")
+			}
+		}
+	}
 }
 
 func fatalf(f string, args ...any) {
