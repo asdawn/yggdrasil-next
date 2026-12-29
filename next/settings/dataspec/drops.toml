@@ -1,0 +1,138 @@
+# drops.toml — 掉落分层与独立 roll 表
+# 来源：数值\04_怪物经验与爆率.md（v1.0）§3.1/§3.2
+#       辅源：02_强化与掉落.md §5/§6（卓越装起掉率、宝石掉率定稿、拾取保护）
+# 单位说明（重要）：
+#   - ir_permil：千分比/击杀 roll（160‰ = 16%）。
+#   - rate_wan / *_wan：万分比（25 = 0.25%）。独立 roll 一律用万分比存，避免小数。
+#   - pct：百分数（文档原样 70/22/8）。
+
+# ===== 04 号 §3.1 物品掉落主线池 IR =====
+# 原 [[ir_tier]] 等级分层表（normal_lv1_30=160‰ … elite 400~1500‰）已删（C3 死键裁决 / TODO 上线版 line 187）：
+# 主池 IR 唯一真源是每怪 monsters.toml `ir_permil`（drop.go:197 读，spawn.go 校验普通 100..300 / 精英Boss 400..1500），
+# 分层表从来没被代码读过，留着就是第二个真源（改一处忘一处）；等级带语义已落在逐怪 ir_permil 上。
+
+# 区域 Boss / 世界 Boss 的宝箱结算（04 号 §3.1，B6-6 起被 world/boss.go 真读）。
+# 原 [boss_drop_rules] 是两句没人消费的散文串（死配置），语义搬到这里变成两个整数：
+#   - 区域 Boss：必出 region_guaranteed 件装备，另加正常 IR 概率池（主池 roll 本就在代码里）。
+#   - 世界 Boss：伤害榜前 [config].world_boss.loot_rank_top 名各 1 盒 + 尾刀 1 盒，
+#     每盒 world_items 件装备，并额外走 [[roll]] 里 boss_box_rate_wan 那条（技能书 30%）。
+[boss_box]
+region_guaranteed = 2              # 区域 Boss 必出装备件数
+world_items = 1                    # 世界 Boss 每盒装备件数（盒数由伤害榜/尾刀决定）
+
+# ===== §3.1 掉出装备后的判定 =====
+[post_roll]
+luck_pct = 5                   # 吉兆判定 5%（掉出装备后 roll，多掉一件；drop.go:207 读）
+# 原 excellent_pool / excellent_count_pct 与下面整段 [excellent_rate] 已删（C3 死键裁决 / TODO line 187）：
+# 服务端无卓越装机制（grep 卓越/Excellent 零命中），卓越装是 02 号 §9 待办；实现时再随 drop.go 消费者一起加回。
+# 设计原文（卓越仅精英池出、条数 70/22/8%、基础掉率 2~6/10000）仍在 02 号 §5 / 04 号 §3.1。
+
+# ===== 04 号 §3.2 独立掉落 roll（与主池并行）=====
+[[roll]]
+key = "gem_bless"
+name = "辉石·命"
+rate_wan = 25                  # 0.25%（02 号定稿，原 0.15%）
+min_level = 15                 # Lv15+ 怪起掉
+
+[[roll]]
+key = "gem_soul"
+name = "辉石·魂"
+rate_wan = 12                  # 0.12%（原 0.08%）
+min_level = 40
+
+[[roll]]
+key = "gem_life"
+name = "辉石·生"
+rate_wan = 8                   # 0.08%（原 0.05%）
+min_level = 70
+
+[[roll]]
+key = "falcon_feather"
+name = "隼羽（翅膀 1 代料）"
+rate_wan = 15                  # 0.15%
+min_level = 78                 # [直采 0.97k Loch 羽等级线]
+
+[[roll]]
+key = "frost_feather"
+name = "霜羽（2 代料）"
+elite_rate_wan = 300           # 精英 3%
+boss_guaranteed = true         # 区域 Boss 必掉
+season = 2                     # 赛季 2 启用
+
+[[roll]]
+key = "balance_feather"
+name = "衡光羽（翅膀 3 代料）"
+min_level = 120                # 只有 120 级+ 的精英/Boss 出（数值/04 §3.2 世界 Boss 限定线）
+elite_rate_wan = 200           # [调整] 高级精英 2%（世界 Boss 宝箱池随 B 线刷怪批次落地后收编为唯一产地）
+boss_guaranteed = true         # Boss 必掉（结算在 world/drop.go，与霜羽同一条）
+season = 3                     # 赛季 3 启用
+
+[[roll]]
+key = "chaos_page"
+name = "乱流残页（+14 材料）"
+elite_rate_wan = 200           # 精英 2% + 活动兑换
+
+[[roll]]
+key = "skill_book"
+name = "技能书（进阶/高阶）"
+elite_rate_wan = 400           # 精英 4%
+boss_box_rate_wan = 3000       # Boss 盒 30%（01 号 §5 书价阶梯对应）
+
+# ===== 金币（Zen）=====
+[zen]
+main_pool_weight_pct = 60      # 主池 60% 权重内必带
+zen_per_level_min = 3          # 数量 = L×3 ~ L×6
+zen_per_level_max = 6
+
+# ===== 掉落倍率与拾取（02 号 §5 / 04 号 §3.1）=====
+[mult]
+elite_drop_mult = 1.8          # 精英掉率 ×1.8（原 1.5）
+boss_drop_mult = 2.5           # Boss 掉率 ×2.5（原 2.0）
+# 注：原 boss_chest_guaranteed_items = 1 已删——"Boss 宝箱必出几件"的口径唯一处在 [boss_box]，
+# 两处写数就会有一处是装饰（而且它从来没被代码读过）。
+
+[pickup]
+first_s = 5                    # 首拾保护 5s [直采]
+party_s = 10                   # 队伍保护 10s [直采]
+
+# ===== ML 掉落档 =====
+# 原 [ml_pool] 散文规则表已删（C3 死键裁决，沿 [boss_drop_rules] 先例）：ML 口径在 04 号 §3.1 +
+# 每怪 monsters.toml `ml` 字段（dataspec.go 载入、spawn.go 校验 ML≥0；EquipPoolDrop 现按需求等级取档，ml 列只当注释/校准锚）。
+
+# ===== 宝石供应链（02 号 §6）=====
+# 原 [gem_economy]（shard_combine / harmony_weekly_cap / decompose_refund_pct）已删（C3 死键裁决）：
+# 碎片 3 合 1 / 谐音石周上限 / 分解机返还均未实现（grep 零消费者）。设计原文在 02 号 §6；功能落地时再随消费者加回。
+
+# ===== P6 B6-4 消耗品掉落（挂机续航的"自然补给"，量级刻意低于买药成本）=====
+# 药水是纯消耗品：全靠商店买会让挂机成本变成硬门槛，所以给一条小额自然掉落，
+# 但概率压在"顺手捡到、不能指望"的档（0.8%/0.5%），主力来源仍是货架与 Boss 宝箱。
+[[roll]]
+key = "potion_hp_s"
+name = "小型治疗药水"
+rate_wan = 80                  # 0.8%（普通怪，草原起）
+min_level = 8
+
+[[roll]]
+key = "potion_mp_s"
+name = "小型魔力药水"
+rate_wan = 50                  # 0.5%（法师前期续航）
+min_level = 8
+
+[[roll]]
+key = "potion_hp_m"
+name = "中型治疗药水"
+elite_rate_wan = 250           # 精英 2.5%
+min_level = 30
+
+[[roll]]
+key = "elixir_atk"
+name = "狂力药剂"
+elite_rate_wan = 80            # 精英 0.8%（增益剂走精英/Boss 渠道，不铺普通怪）
+min_level = 60
+
+[[roll]]
+key = "quest_fang"
+name = "兽牙（C2-2 任务料）"
+rate_wan = 3000                # 3%：q3 要 5 枚，低段十几只怪内凑齐，不拖练级节奏
+min_level = 1
+max_level = 25                 # C2-2 新增字段：新手任务料只掉低段，避免满级怪刷牙

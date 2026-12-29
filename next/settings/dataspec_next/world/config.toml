@@ -1,0 +1,5 @@
+# next M0 世界配置（详设 E01 / W01）
+tick_hz = 20
+spawn_map = "royalia"
+bag_cap = 48
+equip_slots = 11

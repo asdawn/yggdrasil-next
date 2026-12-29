@@ -1,0 +1,108 @@
+# W01 §2.1 王都站点（交互挂点；碰撞由地形封建筑）
+[[station]]
+id = 1
+key = "royalia.spawn"
+parent = "royalia"
+x = 48
+y = 28
+kind = "spawn"
+pack = "core"
+
+[[station]]
+id = 2
+key = "royalia.board"
+parent = "royalia"
+x = 46
+y = 34
+kind = "board"
+pack = "core"
+
+[[station]]
+id = 3
+key = "royalia.party"
+parent = "royalia"
+x = 50
+y = 34
+kind = "party"
+pack = "core"
+
+[[station]]
+id = 4
+key = "royalia.mentor"
+parent = "royalia"
+x = 38
+y = 30
+kind = "mentor"
+pack = "core"
+
+[[station]]
+id = 5
+key = "royalia.potion"
+parent = "royalia"
+x = 56
+y = 30
+kind = "shop_potion"
+pack = "core"
+
+[[station]]
+id = 6
+key = "royalia.smith"
+parent = "royalia"
+x = 26
+y = 36
+kind = "smith"
+pack = "core"
+
+[[station]]
+id = 7
+key = "royalia.vault"
+parent = "royalia"
+x = 69
+y = 40
+kind = "vault"
+pack = "core"
+
+[[station]]
+id = 8
+key = "royalia.market"
+parent = "royalia"
+x = 69
+y = 20
+kind = "market"
+pack = "core"
+
+[[station]]
+id = 9
+key = "royalia.claim"
+parent = "royalia"
+x = 66
+y = 40
+kind = "claim"
+pack = "core"
+
+[[station]]
+id = 10
+key = "royalia.south_coach"
+parent = "royalia"
+x = 48
+y = 12
+kind = "coach"
+pack = "core"
+
+[[station]]
+id = 11
+key = "royalia.lion_gate"
+parent = "royalia"
+x = 48
+y = 55
+kind = "gate"
+pack = "core"
+
+[[station]]
+id = 12
+key = "royalia.return_gate"
+parent = "royalia"
+x = 48
+y = 52
+kind = "gate_inner"
+pack = "core"

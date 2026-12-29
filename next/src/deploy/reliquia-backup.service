@@ -1,0 +1,23 @@
+# P6 C0-3：定时备份 + 探活（Linux 部署用；Windows 计划任务写法见 BACKUP.md §3）
+#
+# 安装（两个文件放在 /etc/systemd/system/，然后）：
+#   systemctl daemon-reload
+#   systemctl enable --now reliquia-backup.timer reliquia-probe.timer
+#   systemctl list-timers | grep reliquia     # 看到下一次触发时间才算真的挂上了
+#
+# 为什么 timer 而不是常驻守护进程：常驻的东西自己死了没人知道，而 timer 的状态
+# 在 `list-timers` 里一眼可见；probe 本身也设计成"跑一轮就退出"，状态在文件里。
+# 口令与异地目录走 EnvironmentFile，别写进本文件（这文件会被复制粘贴到各处）。
+
+[Unit]
+Description=Reliquia 存档快照出异地（deploy/backup.sh）
+After=reliquia-server.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/reliquia
+WorkingDirectory=/opt/reliquia
+ExecStart=/opt/reliquia/src/deploy/backup.sh
+# 备份要写外部挂载点，得让它在可写名单里（run.sh 的 ProtectSystem=full 思路一致）
+ReadWritePaths=/opt/reliquia /mnt/reliquia-backup
+TimeoutStartSec=300

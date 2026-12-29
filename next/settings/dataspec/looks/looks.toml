@@ -1,0 +1,18 @@
+[[look]]
+id = 1
+key = "human_m"
+sex = 1
+pack = "core"
+
+[[look]]
+id = 2
+key = "human_f"
+sex = 2
+pack = "core"
+
+[[look]]
+id = 3
+key = "elf_f_blonde"
+sex = 2
+note = "金发精灵弓手占位"
+pack = "core"

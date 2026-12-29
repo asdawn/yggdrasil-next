@@ -1,0 +1,336 @@
+# classes.toml — 职业初始属性 / 成长 / 转职 / 技能
+# 来源：数值\01_三职业数值.md（v0.2 定稿）
+#   §1 初始属性（0 级出生）、§3 经验与升级（转职红利）、§4 转职（D5-A）、§5 技能框架（D8-A）
+# 口径说明：
+#   - spi 对应文档"智力"（0.97k 四属性口径：力量/敏捷/体力/智力）。
+#   - 文档中战士智力为"—"（不投智力），按契约存 spi=0。
+#   - shape 枚举：point/line/circle/cone/sector8；cast 枚举：instant/channel/held_release。
+#   - tier：文档表头为"技能（阶→段）"但未按行列出阶号，此处按表内行序 1..4 赋阶、
+#     二转技能固定 tier=4。#TODO 阶号待 01 号补标后核对。
+#   - C2-3 起每类 6 槽（=skill_slot_cap）：槽 5/6 为二转新增 tier=4 技 [新设]；
+#     四阶书学习闸=stage≥3（bag.go），move/buff/slow/invuln 扩展字段同批落成真裁决（combat.go）。
+#   - 部分技能附带信息（位移格数、AoE 半径、buff 数值、蓄力时长等）为文档明载数值，
+#     以扩展字段保存（后缀 _extra），核心契约字段不受影响。
+#   - P6 B6-2 逐技能节奏：delay_ms = 施法公共硬直（挡平A 与其他槽，0=瞬发），
+#     cd_ms = 该槽再施冷却。0.97k Skill.txt 的 Delay 列全表为 0（设定/11 §3.1），
+#     故除"凝神射击 1.2s 蓄力"（01 号 §5 明载）外均为 [新设] 首发档，缺省回落 [skill] 表。
+#   - 转职红利取 01 号 §3 定稿值（一转 +15% / 二转累计 +25%）；
+#     注意 01 号 §4 表格内"一转完成奖励 +10% 经验"与 §3 不一致，本表按 §3/04 号定稿。
+
+# ===== 战士（原型 Dark Knight）=====
+[[class]]
+id = 1
+key = "warrior"
+name = "战士"
+mu_proto = "Dark Knight"
+appearance = "human"           # 01 号 §1 美术口径：战士为人类
+str = 28
+agi = 20
+vit = 25
+spi = 0                        # 文档为"—"（不投智力），契约存 0
+hp = 110
+mp = 20
+hp_per_lev = 2.0
+mp_per_lev = 0.5
+vit_to_hp = 3.0
+spi_to_mp = 1.0
+valid_axes = ["str", "agi", "vit"]   # 01 号 §1 注：战士有效轴 = 力/敏/体
+free_points_per_lev = 5              # D4-A 定稿
+agi_div = 15                     # P5 攻速：AS += 有效敏捷÷15（0.97k DEX/N：剑 15 / 法 20 / 弓 50，设定/03 §6）
+base_as = 0                        # P5 职业基准攻速（预留：转职/血脉加成走这里，首发 0）
+
+[[class.job_change]]
+stage = 1
+level = 80
+exp_bonus = 0.15               # 一转全局 +15%（01 号 §3）
+fee = 300000                   # 一转 30 万晶币 [直采]
+
+[[class.job_change]]
+stage = 2
+level = 140
+exp_bonus = 0.25               # 二转累计 +25%（01 号 §3）
+fee = 1000000                  # 二转 100 万晶币 [新设]
+
+[[class.skill]]
+key = "裂斩"
+mult = 1.30                    # 130%
+hits = 1
+mp = 8
+shape = "point"                # 单体
+cast = "instant"               # 瞬发
+tier = 1
+delay_ms = 0                   # B6-2：瞬发无公共硬直，只吃本槽 CD
+cd_ms = 900                    # 主力填充技，比平A（≈500ms）略长，逼玩家混用普攻
+
+[[class.skill]]
+key = "旋风扫"
+mult = 0.90                    # 90%×3 周围
+hits = 3
+mp = 18
+shape = "circle"               # "周围"→圆形；文档未给半径 #TODO 半径待补
+cast = "instant"
+tier = 2
+delay_ms = 240                 # 挥砍动作可见，240ms 内不能换槽出手
+cd_ms = 2600                   # 群技 CD 拉开，避免无限转圈刷小怪 [新设]
+
+[[class.skill]]
+key = "跃斩"
+mult = 1.60                    # 160% + 位移 2 格（突进）
+hits = 1
+mp = 22
+shape = "point"
+cast = "instant"
+tier = 3
+move_tiles_extra = 2           # 文档明载：位移 2 格
+delay_ms = 320
+cd_ms = 5000                   # 突进/追击手段，5s 一档（PvP 换血节奏锚点）
+
+[[class.skill]]
+key = "战吼"
+mult = 0.00                    # 非伤害技能（攻击 buff）
+hits = 0
+mp = 30
+shape = "circle"               # 组队光环简化；文档未给范围 #TODO
+cast = "instant"
+tier = 4                       # 二转技能
+buff_attack_pct_extra = 15     # 攻 buff +15%
+buff_duration_s_extra = 30     # 持续 30s
+delay_ms = 400
+cd_ms = 30000                  # 30s buff / 30s CD：理论不断档，实际操作有真空
+
+# C2-3：槽 5/6（skill_slot_cap=6 的内容侧落地，全部 tier=4 二转档 [新设]）
+[[class.skill]]
+key = "裂地斩"
+mult = 2.40                    # 240% 单体重击：二转后的处决档
+hits = 1
+mp = 45
+shape = "point"
+cast = "instant"
+tier = 4
+delay_ms = 360
+cd_ms = 10000
+
+[[class.skill]]
+key = "血怒"
+mult = 0.00                    # 自身攻增益 +30%（按面板攻均值折算加算点数，走 B6-4 通道）
+hits = 0
+mp = 50
+shape = "circle"
+cast = "instant"
+tier = 4
+buff_attack_pct_extra = 30
+buff_duration_s_extra = 20
+delay_ms = 300
+cd_ms = 45000                  # 比战吼更猛也更长真空：两档攻 buff 错轴用
+
+# ===== 法师（原型 Dark Wizard）=====
+[[class]]
+id = 2
+key = "mage"
+name = "法师"
+mu_proto = "Dark Wizard"
+appearance = "human"
+str = 18
+agi = 18
+vit = 15
+spi = 30
+hp = 60
+mp = 60
+hp_per_lev = 1.0
+mp_per_lev = 2.0
+vit_to_hp = 2.0
+spi_to_mp = 2.0
+valid_axes = ["spi", "agi", "vit"]   # 法师有效轴 = 智/敏/体（01 号 §1 注）
+free_points_per_lev = 5
+agi_div = 20                     # P5 攻速：AS += 有效敏捷÷20（0.97k DEX/N：剑 15 / 法 20 / 弓 50，设定/03 §6）
+base_as = 0                        # P5 职业基准攻速（预留：转职/血脉加成走这里，首发 0）
+
+[[class.job_change]]
+stage = 1
+level = 80
+exp_bonus = 0.15
+fee = 300000
+
+[[class.job_change]]
+stage = 2
+level = 140
+exp_bonus = 0.25
+fee = 1000000
+
+[[class.skill]]
+key = "火球"
+mult = 1.40                    # 140% 直线（开号自带）
+hits = 1
+mp = 12
+shape = "line"
+cast = "instant"
+tier = 1
+delay_ms = 0                   # 法师起手技，瞬发保持连点手感
+cd_ms = 1000
+
+[[class.skill]]
+key = "雷爆"
+mult = 1.20                    # 120%×AoE 半径 2
+hits = 1
+mp = 26
+shape = "circle"
+cast = "instant"
+tier = 2
+radius_tiles_extra = 2         # 文档明载：半径 2
+delay_ms = 300
+cd_ms = 3500                   # 近身 AoE，短于流星的清场位
+
+[[class.skill]]
+key = "流星"
+mult = 2.00                    # 200%×AoE 半径 3（二转过渡主力）
+hits = 1
+mp = 55
+shape = "circle"
+cast = "instant"
+tier = 3
+radius_tiles_extra = 3         # 文档明载：半径 3
+delay_ms = 520                 # 大法术的抬手硬直，掌机端同样吃这段
+cd_ms = 9000                   # MP 55 × 9s ≈ 每秒 6 MP 的可持续上限 [新设]
+
+[[class.skill]]
+key = "冰陨"
+mult = 1.80                    # 180% + 减速 30%（二转）
+hits = 1
+mp = 60
+shape = "point"                # 文档未给作用形状 #TODO 形状待 01 号补
+cast = "instant"
+tier = 4
+slow_pct_extra = 30            # 减速 30%
+delay_ms = 480
+cd_ms = 12000                  # 控制技最长档，PvP 里是"12s 一次窗口"
+
+# C2-3：槽 5/6（skill_slot_cap=6 的内容侧落地，全部 tier=4 二转档 [新设]）
+[[class.skill]]
+key = "烈焰风暴"
+mult = 1.20                    # 120%×2 火焰 AoE：流星（半径3 单段）的双段版
+hits = 2
+mp = 65
+shape = "circle"
+cast = "instant"
+tier = 4
+radius_tiles_extra = 3
+delay_ms = 500
+cd_ms = 14000
+
+[[class.skill]]
+key = "霜之新星"
+mult = 0.80                    # 80% 冰环 + 减速 40%：近身脱控档
+hits = 1
+mp = 55
+shape = "circle"
+cast = "instant"
+tier = 4
+radius_tiles_extra = 2
+slow_pct_extra = 40
+delay_ms = 420
+cd_ms = 16000
+
+# ===== 弓箭手（原型 Fairy Elf）=====
+[[class]]
+id = 3
+key = "archer"
+name = "弓箭手"
+mu_proto = "Fairy Elf"
+appearance = "female_elf"      # 美术口径 2026-12-11：女性精灵（银金长发/尖耳/绿斗篷）
+str = 22
+agi = 25
+vit = 15
+spi = 20
+hp = 80
+mp = 30
+hp_per_lev = 1.0
+mp_per_lev = 1.5
+vit_to_hp = 2.0
+spi_to_mp = 1.5
+valid_axes = ["agi", "spi", "vit"]   # 弓手有效轴 = 敏/智/体（01 号 §1 注）
+free_points_per_lev = 5
+agi_div = 50                     # P5 攻速：AS += 有效敏捷÷50（0.97k DEX/N：剑 15 / 法 20 / 弓 50，设定/03 §6）
+base_as = 0                        # P5 职业基准攻速（预留：转职/血脉加成走这里，首发 0）
+
+[[class.job_change]]
+stage = 1
+level = 80
+exp_bonus = 0.15
+fee = 300000
+
+[[class.job_change]]
+stage = 2
+level = 140
+exp_bonus = 0.25
+fee = 1000000
+
+[[class.skill]]
+key = "穿云箭"
+mult = 1.50                    # 150% 直线贯穿（开号自带）
+hits = 1
+mp = 10
+shape = "line"
+cast = "instant"
+tier = 1
+delay_ms = 0                   # 弓手平A 式填充技
+cd_ms = 900
+
+[[class.skill]]
+key = "箭雨"
+mult = 0.80                    # 80%×4 随机扇区
+hits = 4
+mp = 30
+shape = "sector8"
+cast = "instant"
+tier = 2
+delay_ms = 260
+cd_ms = 3200
+
+[[class.skill]]
+key = "凝神射击"
+mult = 2.60                    # 260% 蓄力 1.2s（掌机端蓄力=长按 B）
+hits = 1
+mp = 28
+shape = "point"
+cast = "held_release"
+tier = 3
+charge_s_extra = 1.2           # 文档明载：蓄力 1.2s
+delay_ms = 1200                # 蓄力即硬直：与文档 1.2s 同值，15 §5 直采
+cd_ms = 6000                   # 蓄力 1.2s + 冷却 6s，一箭的机会成本足够高 [新设]
+
+[[class.skill]]
+key = "风之步"
+mult = 0.00                    # 位移 + 短暂无敌 0.4s（二转；掌机端 CD 加长 50%）
+hits = 0
+mp = 40
+shape = "point"                # 位移技能，文档未给形状 #TODO
+cast = "instant"
+tier = 4
+invuln_s_extra = 0.4           # 无敌 0.4s
+move_tiles_extra = 2           # C2-3：文档明载"位移"——落成真行为：无目标朝面向冲 2 格，有目标朝目标冲
+# 掌机端 CD ×1.5 → 22.5s，走 [skill].low_tier_cd_pct，不在表里重复写死
+delay_ms = 200
+cd_ms = 15000                  # 文档 #TODO 的基准 CD，本批定稿首发档 [新设]
+
+# C2-3：槽 5/6（skill_slot_cap=6 的内容侧落地，全部 tier=4 二转档 [新设]）
+[[class.skill]]
+key = "贯心箭"
+mult = 3.00                    # 300% 狙击单发：全表最高单发倍率，配最长抬手
+hits = 1
+mp = 50
+shape = "point"
+cast = "instant"
+tier = 4
+delay_ms = 400
+cd_ms = 12000
+
+[[class.skill]]
+key = "疾风连射"
+mult = 0.70                    # 70%×6 扇形连射：箭雨（80%×4）的二转加量档
+hits = 6
+mp = 60
+shape = "sector8"
+cast = "instant"
+tier = 4
+delay_ms = 300
+cd_ms = 16000

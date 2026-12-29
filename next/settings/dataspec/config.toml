@@ -1,0 +1,157 @@
+# config.toml — 全局配置
+# 来源：数值\00_数值设计总纲.md（D1 上限 200）
+#       04_怪物经验与爆率.md §1（经验公式参数）、§2（新手 buff）、§1（精英/Boss 经验倍率）
+#       01_三职业数值.md §3（组队、加点）、§5（技能槽上限）
+#       02_强化与掉落.md §5（拾取保护）、§7（死亡惩罚 D6 定稿）
+#       03_地图框架.md §2（图系数/视野）
+
+level_cap = 200                # D1 定稿
+tick_hz = 20
+season = 1                     # P1 起：赛季闸门（+12~15/霜羽等 season≥2 内容按此关闭）
+
+# ===== 04 号 §1 经验公式参数 =====
+# base = (L + base_add) × L ÷ base_div                    // 整除 [直采]
+# 玩家等级 > L + damage_threshold 时 base 按 (L+阈值)/玩家等级 压缩 [调整 10→15]
+# L ≥ high_comp_level 时追加 (L−49)×(L÷4) 高等级补偿 [调整 阈值 65→50]
+# EXP = (base + base÷4) × global_mult                    // 全局 +20% [调整]
+[exp_formula]
+base_div = 3
+base_add = 25
+damage_threshold = 15
+high_comp_level = 50
+global_mult = 1.2
+newbie_buff_mult = 2.0         # 前 40 级全局经验 ×2 新手 buff（04 号 §2 定稿注，首发开启）
+newbie_buff_level = 40         # 关闭走 mult=0（与本表其他开关同式：0=不乘，不另设 enabled 死键）
+
+# ===== 怪物经验倍率（04 号 §1）=====
+[exp_mult]
+elite = 1.8                    # 精英怪 EXP ×1.8
+world_boss_party = 2.5         # 世界 Boss 参与组 ×2.5（按伤害份额）
+# 注意：01 号 §3 写"精英 1.5× / Boss 2.0×"，04 号 v1.0 定稿为 1.8/2.5，取 04 号。
+# 另 04 号 §4 表内精英怪 EXP 未体现 ×1.8（如 Lv15 头领=300 与普通同档），存疑 #TODO。
+
+# ===== 死亡惩罚（02 号 §7 D6 定稿 / 01 号 §3）=====
+[death_penalty]
+white = 0.02                   # 白名掉当前级需求经验 2%（原推荐 5%，定稿再降）
+red = 0.05                     # 红名 5% + 概率爆 1 件非强化装备
+black_drops_enhanced = true    # 黑名（深红）才可能爆强化装
+afk_mode_mult = 0.5            # 掌机挂机模式下以上再减半 [新设]
+disconnect_guard_s = 60        # 断线服务器托管 60s 保护 [直采 DESIGN 4.3]
+
+# ===== 最小 PK（P6 B6 / 决策 D6=A）=====
+# 口径：能不能打（图裁决 + 等级窗）→ 打了涨多少（命中/击杀）→ 代价是什么（红名掉装 + 洗白耗时）。
+# 三档惩罚里本批落地白名/红名；黑名（深红才爆强化装）留待公测，字段已在 [death_penalty]。
+[pk]
+enabled = true                   # 关 = 全服玩家互不可伤（P5 行为；老测试/掌机链路靠这条回归）
+red_on_kill = false              # false=按 pk_value_kill 累加过阈值才红名；true=一次击杀即红名
+level_window = 10                # 非 open_pvp 图：|等级差|>10 打不动（防大号屠小号，03 号 §2 注）
+pk_value_kill = 60               # 击杀一名玩家 +60 → 正好一次到红名阈值（红名门槛=60）
+pk_value_hit = 2                 # 命中一名玩家 +2：持续施压也涨，不靠补刀定名
+red_threshold = 60               # pk ≥ 60 = 红名（名字描红 + 惩罚走 red 档 + 可爆装）
+decay_s = 60                     # 每 60s 无 PK 行为 -1：红名自然洗白约 1 小时
+red_drop_chance = 30             # 红名被杀：30% 爆 1 件**非强化**装备（强化装需黑名，本批不爆）
+pvp_hit_option = 100             # PvP 命中全局系数 %（设定/15 §1.2 g_fSuccessAttackRateOption）：
+                                 # 玩家互殴走"攻防比×等级比"，不复用对怪式（同段位怪式仅 ~5% 命中）
+
+# ===== 组队（01 号 §3）=====
+party_exp_bonus_per_member = 0.1   # 经验 = 均分基础 ×(1 + 0.1×人数)
+party_member_cap = 3               # 上限 3 人队生效 [调整]
+
+# ===== 拾取保护（02 号 §5 [直采]）=====
+pickup_protect_s = 5               # 首拾 5s（契约字段，与 group.first_s 同值）
+[group]
+first_s = 5                        # 首拾保护
+party_s = 10                       # 队伍保护
+
+# ===== 加点与技能槽（01 号 §1/§5）=====
+free_points_per_lev = 5            # D4-A 定稿（全局默认，职业表内同值）
+respec_item = "逆衡露水"           # 洗点道具，商城限购 [新设]
+respec_shop_monthly_limit = 2      # 2 次/月
+skill_slot_cap = 6                 # 每职业主动技能上限 6 [新设，输入纪律驱动]（B6-2 起真解析：超限直接载入失败）
+
+# ===== 地图全局系数（03 号 §2 [直采 0.97k]）=====
+[map_global]
+# 原 experience_rate / item_drop_rate（=100 no-op）已删（C3 死键裁决 / TODO line 187）：MapGlobal 只读 view_range
+# （dataspec.go:427 → AoiRadiusTile），两个全局倍率从来没被消费（全图无差异系数）；需要时再随消费者加回。
+view_range = 15                    # 视野格数，三端一致
+teleport_fee_source = "0.97k Move.txt 曲线 [直采]"   # 具体档位 #TODO 待 12 号平移
+
+# ===== P5 B5 AOI 订阅裁剪上限（服务端详细设计 §3.2，与固件实体池同源） =====
+# 每玩家订阅集 = 视野(aoi_radius_tile/view_range=15 格) ∩ 优先级前 N
+# 优先级：Boss > 玩家（含我的锁定/正在打我的怪）> 精英 > 普通怪 > NPC/传送口 > 掉落，同级按距离近优先
+[tier_max]
+high = 200                         # tier 0 PC（Godot 客户端）
+mid  = 120                         # tier 1 中配（预留：手机原生/低配 PC）
+low  = 24                          # tier 2 掌机 ESP32（firmware/core/entity_pool.h POOL_CAP）
+
+# ===== 世界 Boss（03 号 §1 注 / 04 号 §3.1）=====
+# B6-6 起这三个键有消费者（server/internal/world/boss.go）：respawn_hours 是世界 Boss 重生秒的
+# **唯一口径**（spawns.toml 的 world 行不许写 respawn_s），loot_rank_top 决定伤害榜发盒人数，
+# count 与 spawns 里 world=true 的行数对账（载入期 fatal）。
+# C2-1 枯焰荒原开图：区域混沌领主进场（world 行在 spawns.toml），count 1→2。
+# 03 号"混沌领主 ×4 分驻 4/6/7/8 号图"的其余分驻位留给后续赛季图。
+[world_boss]
+count = 2                          # 本 build 在场实例数（= spawns 的 world 行数）
+respawn_hours = 2                  # 2 小时刷新
+loot_rank_top = 10                 # 伤害前 10 名各 1 盒（04 号 §3.1）
+per_map = 1                        # 单图最多几尊（同图两尊会互抢输出与人气）
+
+# ===== P5 攻速→出手间隔（设定/03 §6 + 设定/15 §1.4 的原创首发档） =====
+# AS = base_as + 有效敏捷 ÷ 职业 agi_div + 武器 spd + Σ装备 bonus_spd（封顶 as_cap）
+# delay_ms = clamp(base_ms − as_coef × AS, min_ms, max_ms)；atkDelay(tick) = round(delay_ms ÷ 50)
+# 口径：0.97k 判定线是 800 − 5.33·AS（下限 200ms），本表把基准下移到 520ms，
+#       使 Lv1 轻装 ≈6 tick（与 P0~P4 手感连续），高敏/快武器才压到下限。[调整]
+[atk]
+base_ms = 520
+as_coef = 5.33
+min_ms = 180
+max_ms = 900
+as_cap = 80
+
+# ===== P6 B6-2 逐技能节奏（替掉旧全局 cdSkillTick=10 tick）=====
+# 每技能在 classes.toml 写 delay_ms（施法公共硬直，挡平A 与其他槽）+ cd_ms（该槽再施冷却）；
+# 这里只放**兜底与全局规则**，客户端不复制判定、只按 skill_cd 0x108e 播遮罩。
+[skill]
+default_cd_ms = 500                # 表未写 cd_ms 的回落档 = 旧全局 10 tick 的等价（手感零变化）
+low_tier_cd_pct = 150              # 掌机（low tier）CD ×1.5，01 号 §5"风之步 掌机端 CD 加长 50%" [直采]
+max_delay_ms = 3000                # 蓄力/硬直上限：表写飞了也不会把玩家钉死在原地
+
+# ===== P6 B6-3 耐久与修理（数值/02 §8 定稿；实现唯一处 = server/internal/dataspec/durability.go）=====
+# 磨损只在**有效命中**上 roll（miss 不掉耐久）：技能 AoE 每命中一名目标各 roll 一次，
+# 所以范围技更费武器——这是"技能磨损快"的 0.97k 直觉的表驱动版。
+# 归零后果：该件属性完全退出面板（zero_stat_off），不销毁、不掉级（02 号 §7 D6 基调=降惩罚）。
+[durability]
+weapon_wan = 60                  # 万分比：一次命中武器 -1（0.6%）→ 战士 30min 挂机 ≈ -18 点 / t1 上限 60
+armor_wan = 250                  # 万分比：被一次命中随机一件已穿防具 -1（2.5%）→ 30min 挨打 ≈ -25 点分摊
+zero_stat_off = true             # 归零即失效（false=只掉耐久不失效，留给赛季调；当前无此玩法路径）
+repair_full_pct = 18             # 整件修满收费 = items.price × 18%，按损耗比例线性折算
+repair_min_gold = 20             # 单件地板价（低级件不该白修，也不该修一次比买新的还贵）
+# 强化追加耐久：从 plus 起每 +1 级追加 gain 点（0.97k Item_CalculateMaxDurability 阶梯 [直采结构]）
+[[durability.plus_tier]]
+plus = 1
+gain = 1                         # +1~+4 每级 +1
+[[durability.plus_tier]]
+plus = 5
+gain = 2                         # +5~+8 每级 +2
+[[durability.plus_tier]]
+plus = 9
+gain = 3                         # +9 +3
+[[durability.plus_tier]]
+plus = 10
+gain = 4                         # +10~+15 每级 +4（满级共 +39，与 dur≤255 的 u8 线上限一同校验）
+
+# ===== P6 B6-4 消耗品与临时增益（数值/01 §2 战吼档；实现唯一处 = server/internal/dataspec/buff.go）=====
+# 增益是**加算**（atk/def/spd 各一档），面板要能在 F1 里被玩家口算验证；乘区一上就说不清"我攻怎么对不上"。
+# 物品表只声明"这颗药给什么"，规则集中在本段——节奏（冷却/位上限/时长）要能整体调，不逐件写。
+[buff]
+max_slots = 4                    # 同时生效的增益条数（不同来源各占一格；满则新增益回 err39）。0 = 不接受任何增益（关玩法用这条）
+potion_cd_ms = 1200              # 所有消耗品共用的使用冷却（防连饮回满，也挡脚本秒喝 20 瓶；0=不判）
+max_dur_s = 600                  # 单条增益时长上限（防表写出"永久 buff"把 recalc 变成第二套面板）。
+                                 # 护栏不是开关：写 0 = 任何 buff 都上不了，载入期直接拒表——要关玩法用 max_slots
+max_val = 2000                   # 单条增益数值上限（spd 另有 atk.as_cap 夹）。同 max_dur_s：0 视为表笔误，拒表
+
+# ===== P2 会话（服务端详细设计 §2：SUSPENDED 托管 / 多图路由） =====
+[session]
+suspend_ttl_s = 60                 # 断线挂起秒数（实体保留+免 AOI 行动；超时离场存盘）
+town_map = "royalia"               # 回城卷轴/新号默认归属镇
+#start_map 由启动参数 -map 决定（竖切兼容：测试仍单图 elfwood 起）

@@ -1,0 +1,193 @@
+# npcs.toml — P1 NPC 布点（功能三件套：商店/强化台/书商）
+# 纪律：位置在服务端出生点 ≤3 格（进场 AOI 立即可见、E 键直接可交互）；
+#       id 永不复用；model = 客户端外观占位 id（3101 商店 / 3102 强化台 / 3103 书商）。
+# 64/96 尺寸图（登衡塔/试炼场/虚影战场/王都戍卫）暂不布点（P2 多图接线时补）。
+
+# ===== 罗兰斯王都 royalia (128,128) =====
+[[npc]]
+id = 1101
+key = "ry_shop"
+name = "王都杂货商·琳达"
+map = "royalia"
+x = 130
+y = 128
+func = "shop"
+model = 3101
+
+[[npc]]
+id = 1102
+key = "ry_enhance"
+name = "王都锻造师·布洛克"
+map = "royalia"
+x = 130
+y = 126
+func = "enhance"
+model = 3102
+
+[[npc]]
+id = 1103
+key = "ry_book"
+name = "王都书商·艾登"
+map = "royalia"
+x = 126
+y = 128
+func = "book"
+model = 3103
+
+# ===== 翠风草原 grassland (128,128) =====
+[[npc]]
+id = 1201
+key = "gr_shop"
+name = "草原行商·托姆"
+map = "grassland"
+x = 130
+y = 127
+func = "shop"
+model = 3101
+
+[[npc]]
+id = 1202
+key = "gr_enhance"
+name = "草原铁匠·格伦"
+map = "grassland"
+x = 126
+y = 129
+func = "enhance"
+model = 3102
+
+[[npc]]
+id = 1203
+key = "gr_book"
+name = "草原游学者·薇拉"
+map = "grassland"
+x = 129
+y = 130
+func = "book"
+model = 3103
+
+# ===== 地鸣洞窟 cave (128,128) =====
+[[npc]]
+id = 1301
+key = "cv_shop"
+name = "洞窟矿商·巴洛"
+map = "cave"
+x = 130
+y = 128
+func = "shop"
+model = 3101
+
+[[npc]]
+id = 1302
+key = "cv_enhance"
+name = "洞窟铸工·哈根"
+map = "cave"
+x = 126
+y = 128
+func = "enhance"
+model = 3102
+
+# ===== 霜鸣谷 frostvalley (128,128) =====
+[[npc]]
+id = 1401
+key = "fv_shop"
+name = "霜谷补给商·希雅"
+map = "frostvalley"
+x = 130
+y = 128
+func = "shop"
+model = 3101
+
+[[npc]]
+id = 1402
+key = "fv_enhance"
+name = "霜谷寒铁匠·沃尔"
+map = "frostvalley"
+x = 126
+y = 128
+func = "enhance"
+model = 3102
+
+[[npc]]
+id = 1403
+key = "fv_book"
+name = "霜谷抄书人·艾拉"
+map = "frostvalley"
+x = 128
+y = 131
+func = "book"
+model = 3103
+
+# ===== 风语林 elfwood (128,128)（M1 主战图，三件套齐全）=====
+[[npc]]
+id = 1501
+key = "ew_shop"
+name = "林间猎商·菲恩"
+map = "elfwood"
+x = 130
+y = 128
+func = "shop"
+model = 3101
+
+[[npc]]
+id = 1502
+key = "ew_enhance"
+name = "林间秘锻·铎兰"
+map = "elfwood"
+x = 126
+y = 128
+func = "enhance"
+model = 3102
+
+[[npc]]
+id = 1503
+key = "ew_book"
+name = "林语典籍官·赛尔"
+map = "elfwood"
+x = 128
+y = 131
+func = "book"
+model = 3103
+
+# ===== P2 转职导师（func=job，model 3104；数值/01 §4：一转在风语林枢纽，导师分身驻王都） =====
+[[npc]]
+id = 1104
+key = "ry_job"
+name = "命运祭司·维罗"
+map = "royalia"
+x = 126
+y = 125
+func = "job"
+model = 3104
+
+[[npc]]
+id = 1504
+key = "ew_job"
+name = "精灵长老·泰拉"
+map = "elfwood"
+x = 126
+y = 125
+func = "job"
+model = 3104
+
+# ===== P6 B6-5 翅膀合成师（func=mix，model 3106；3105 已被传送口光环占用。数值/02 §3：翅膀只能合成）=====
+# 只布两图：王都（一转前的大后方）+ 风语林（枢纽，隼羽刷线 78 级+ 最近的前进基地）。
+# 有意不进商店图清单——"能买到的就不是身份象征"，与 enhance.toml §3 的不上货架同一条纪律。
+[[npc]]
+id = 1105
+key = "ry_mix"
+name = "王都羽翼匠·赛琳"
+map = "royalia"
+x = 125
+y = 128
+func = "mix"
+model = 3106
+
+[[npc]]
+id = 1505
+key = "ew_mix"
+name = "风语林织翼师·莉安"
+map = "elfwood"
+x = 125
+y = 128
+func = "mix"
+model = 3106

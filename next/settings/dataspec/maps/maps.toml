@@ -1,0 +1,12 @@
+# M0 仅开放迈锡尼（键仍用 royalia，展示名独立）
+[[map]]
+id = 1
+key = "royalia"
+name = "迈锡尼"
+w = 96
+h = 64
+biome = "town"
+safe = true
+birth_x = 48
+birth_y = 28
+pack = "core"

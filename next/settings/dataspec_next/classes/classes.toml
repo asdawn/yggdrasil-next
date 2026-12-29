@@ -1,0 +1,36 @@
+# next 五职。名称按 next/03 与 C03：1 战士、2 法师、3 弓手、4 神官、5 刺客。
+# 常规创角开放五职。人类剑士是英灵模板 16、战斗键 90，不在这张表里。
+[[class]]
+id = 1
+key = "warrior"
+name = "战士"
+open = true
+pack = "core"
+
+[[class]]
+id = 2
+key = "mage"
+name = "法师"
+open = true
+pack = "core"
+
+[[class]]
+id = 3
+key = "archer"
+name = "弓手"
+open = true
+pack = "core"
+
+[[class]]
+id = 4
+key = "priest"
+name = "神官"
+open = true
+pack = "core"
+
+[[class]]
+id = 5
+key = "nightblade"
+name = "刺客"
+open = true
+pack = "core"

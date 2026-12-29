@@ -1,0 +1,597 @@
+diff --git a/next/settings/dataspec/maps.toml b/next/settings/dataspec/maps.toml
+index 0be1efa..aa9d712 100644
+--- a/next/settings/dataspec/maps.toml
++++ b/next/settings/dataspec/maps.toml
+@@ -27,7 +27,7 @@
+ [[map]]
+ id = 1
+ key = "royalia"
+-name = "罗兰斯王都"
++name = "迈锡尼"
+ w = 256
+ h = 256
+ biome = "town"                 # 主城：拍卖行/铁匠/混沌台/佣兵工会；卫兵免战
+@@ -39,7 +39,7 @@ birth_y = 128
+ [[map]]
+ id = 2
+ key = "grassland"
+-name = "翠风草原"
++name = "阿尔戈斯平原"
+ w = 256
+ h = 256
+ biome = "grassland"            # 首个练级区/挂机教学区，Lv8~25；精英·岩角牛
+@@ -51,10 +51,10 @@ birth_y = 128
+ [[map]]
+ id = 3
+ key = "cave"
+-name = "地鸣洞窟"
++name = "克诺索斯迷宫"
+ w = 256
+ h = 256
+-biome = "cave"                 # 洞窟走廊，Lv20~45，怪密度高；洞窟蛛后
++biome = "cave"                 # 克诺索斯迷宫。一层西井（cave.well）是低层首领区，不是整座迷宫的终点
+ floors = 3                     # 256×256（3 层线性）；C2-5：多层机制首发未做，按单层跑
+ safe = false
+ open_season = 1                # 首发
+@@ -64,7 +64,7 @@ birth_y = 128
+ [[map]]
+ id = 4
+ key = "frostvalley"
+-name = "霜鸣谷"
++name = "帕尔纳索斯山"
+ w = 256
+ h = 256
+ biome = "snow"                 # 雪原，Lv40~70，暴风雪段落限视野；冰晶女王
+@@ -77,7 +77,7 @@ birth_y = 128
+ [[map]]
+ id = 5
+ key = "elfwood"
+-name = "风语林"
++name = "阿卡狄亚森林"
+ w = 256
+ h = 256
+ biome = "forest"               # 精灵城镇+森林，Lv55~85，一转 80 枢纽，混沌台分机；古树人
+@@ -89,7 +89,7 @@ birth_y = 128
+ [[map]]
+ id = 6
+ key = "tower"
+-name = "登衡塔"
++name = "德尔斐高塔"
+ w = 128                        # 每层 128×128
+ h = 128
+ biome = "tower"                # 垂直塔，Lv75~110，层间电梯门；顶层=二转过渡场；塔卫·魔像
+@@ -102,7 +102,7 @@ birth_y = 64
+ [[map]]
+ id = 7
+ key = "sands"
+-name = "沉沙海窟"
++name = "亚特兰蒂斯"
+ w = 256
+ h = 256
+ biome = "sunken_ruins"         # 水没遗迹，Lv100~140（弓箭手风筝区）；涡渊海魔
+@@ -114,7 +114,7 @@ birth_y = 128
+ [[map]]
+ id = 8
+ key = "wasteland"
+-name = "枯焰荒原"
++name = "塔尔塔罗斯"
+ w = 256
+ h = 256
+ biome = "desert"               # 沙漠开放 PK 区，Lv130~165；区域混沌领主
+diff --git a/next/settings/dataspec/maps/zones.toml b/next/settings/dataspec/maps/zones.toml
+index 50435b6..ea9ac88 100644
+--- a/next/settings/dataspec/maps/zones.toml
++++ b/next/settings/dataspec/maps/zones.toml
+@@ -1,10 +1,322 @@
+-# M0 王都单区
++# 31 区目录。M0 只开放迈锡尼中心；其余 open=false，不发地形、不刷怪。
+ [[zone]]
+ id = 1
+ key = "royalia.center"
++name = "迈锡尼"
+ parent = "royalia"
+ slot = 0
++open = true
+ audit_no = 1
+ shape = "rect"
+ feature = "hub"
+ pack = "core"
++
++[[zone]]
++id = 101
++key = "grassland.farm"
++name = "农田"
++parent = "grassland"
++slot = 0
++open = false
++lo = 1
++hi = 10
++
++[[zone]]
++id = 102
++key = "grassland.ravine"
++name = "狼谷"
++parent = "grassland"
++slot = 1
++open = false
++lo = 8
++hi = 18
++
++[[zone]]
++id = 103
++key = "grassland.quarry"
++name = "废矿场"
++parent = "grassland"
++slot = 2
++open = false
++lo = 16
++hi = 25
++
++[[zone]]
++id = 104
++key = "cave.well"
++name = "西井"
++parent = "cave"
++slot = 0
++open = false
++lo = 20
++hi = 35
++
++[[zone]]
++id = 105
++key = "cave.gallery"
++name = "回廊"
++parent = "cave"
++slot = 1
++open = false
++lo = 30
++hi = 43
++
++[[zone]]
++id = 106
++key = "cave.horn"
++name = "牛首厅"
++parent = "cave"
++slot = 2
++open = false
++lo = 40
++hi = 50
++
++[[zone]]
++id = 107
++key = "frostvalley.foot"
++name = "山脚"
++parent = "frostvalley"
++slot = 0
++open = false
++lo = 40
++hi = 55
++
++[[zone]]
++id = 108
++key = "frostvalley.drift"
++name = "雪原"
++parent = "frostvalley"
++slot = 1
++open = false
++lo = 50
++hi = 67
++
++[[zone]]
++id = 109
++key = "frostvalley.grotto"
++name = "冰窟"
++parent = "frostvalley"
++slot = 2
++open = false
++lo = 62
++hi = 75
++
++[[zone]]
++id = 110
++key = "elfwood.post"
++name = "哨所外围"
++parent = "elfwood"
++slot = 0
++open = false
++lo = 65
++hi = 80
++
++[[zone]]
++id = 111
++key = "elfwood.grove"
++name = "古树林"
++parent = "elfwood"
++slot = 1
++open = false
++lo = 72
++hi = 85
++
++[[zone]]
++id = 112
++key = "elfwood.blight"
++name = "腐化林地"
++parent = "elfwood"
++slot = 2
++open = false
++lo = 80
++hi = 90
++
++[[zone]]
++id = 113
++key = "tower.f01"
++name = "断桥"
++parent = "tower"
++slot = 1
++open = false
++lo = 85
++hi = 90
++
++[[zone]]
++id = 114
++key = "tower.f02"
++name = "回廊"
++parent = "tower"
++slot = 2
++open = false
++lo = 88
++hi = 94
++
++[[zone]]
++id = 115
++key = "tower.f03"
++name = "双卫"
++parent = "tower"
++slot = 3
++open = false
++lo = 90
++hi = 96
++
++[[zone]]
++id = 116
++key = "tower.f04"
++name = "镜室"
++parent = "tower"
++slot = 4
++open = false
++lo = 93
++hi = 99
++
++[[zone]]
++id = 117
++key = "tower.f05"
++name = "浮阶"
++parent = "tower"
++slot = 5
++open = false
++lo = 96
++hi = 102
++
++[[zone]]
++id = 118
++key = "tower.f06"
++name = "石阵"
++parent = "tower"
++slot = 6
++open = false
++lo = 99
++hi = 105
++
++[[zone]]
++id = 119
++key = "tower.f07"
++name = "风廊"
++parent = "tower"
++slot = 7
++open = false
++lo = 102
++hi = 109
++
++[[zone]]
++id = 120
++key = "tower.f08"
++name = "断援"
++parent = "tower"
++slot = 8
++open = false
++lo = 105
++hi = 112
++
++[[zone]]
++id = 121
++key = "tower.f09"
++name = "熔炉"
++parent = "tower"
++slot = 9
++open = false
++lo = 108
++hi = 116
++
++[[zone]]
++id = 122
++key = "tower.f10"
++name = "塔心"
++parent = "tower"
++slot = 10
++open = false
++lo = 112
++hi = 120
++
++[[zone]]
++id = 123
++key = "sands.shoal"
++name = "浅海遗迹"
++parent = "sands"
++slot = 0
++open = false
++lo = 110
++hi = 120
++
++[[zone]]
++id = 124
++key = "sands.coral"
++name = "珊瑚城区"
++parent = "sands"
++slot = 1
++open = false
++lo = 118
++hi = 130
++
++[[zone]]
++id = 125
++key = "sands.rift"
++name = "深海裂谷"
++parent = "sands"
++slot = 2
++open = false
++lo = 125
++hi = 140
++
++[[zone]]
++id = 126
++key = "sands.temple"
++name = "沉没神殿"
++parent = "sands"
++slot = 3
++open = false
++lo = 135
++hi = 145
++
++[[zone]]
++id = 127
++key = "wasteland.camp"
++name = "外营"
++parent = "wasteland"
++slot = 0
++open = false
++lo = 140
++hi = 155
++
++[[zone]]
++id = 128
++key = "wasteland.lava"
++name = "熔岩区"
++parent = "wasteland"
++slot = 1
++open = false
++lo = 155
++hi = 165
++
++[[zone]]
++id = 129
++key = "wasteland.prison"
++name = "地下监牢"
++parent = "wasteland"
++slot = 2
++open = false
++lo = 165
++hi = 180
++
++[[zone]]
++id = 130
++key = "wasteland.citadel"
++name = "中央要塞"
++parent = "wasteland"
++slot = 3
++open = false
++lo = 180
++hi = 195
++
++[[zone]]
++id = 131
++key = "wasteland.throne"
++name = "王座厅"
++parent = "wasteland"
++slot = 4
++open = false
++lo = 195
++hi = 200
+diff --git a/next/settings/dataspec/portals.toml b/next/settings/dataspec/portals.toml
+index 4f243a3..b8e05d1 100644
+--- a/next/settings/dataspec/portals.toml
++++ b/next/settings/dataspec/portals.toml
+@@ -6,7 +6,7 @@
+ [[portal]]
+ id = 1
+ key = "ry_gr"
+-name = "翠风草原"
++name = "阿尔戈斯平原"
+ map = "royalia"
+ x = 128
+ y = 131
+@@ -18,7 +18,7 @@ level = 1
+ [[portal]]
+ id = 2
+ key = "gr_ry"
+-name = "罗兰斯王都"
++name = "迈锡尼"
+ map = "grassland"
+ x = 131
+ y = 128
+@@ -30,7 +30,7 @@ level = 0
+ [[portal]]
+ id = 3
+ key = "gr_cv"
+-name = "地鸣洞窟"
++name = "克诺索斯迷宫"
+ map = "grassland"
+ x = 125
+ y = 128
+@@ -42,7 +42,7 @@ level = 15
+ [[portal]]
+ id = 4
+ key = "cv_gr"
+-name = "翠风草原"
++name = "阿尔戈斯平原"
+ map = "cave"
+ x = 131
+ y = 128
+@@ -54,7 +54,7 @@ level = 0
+ [[portal]]
+ id = 5
+ key = "cv_fv"
+-name = "霜鸣谷"
++name = "帕尔纳索斯山"
+ map = "cave"
+ x = 128
+ y = 131
+@@ -66,7 +66,7 @@ level = 35
+ [[portal]]
+ id = 6
+ key = "fv_cv"
+-name = "地鸣洞窟"
++name = "克诺索斯迷宫"
+ map = "frostvalley"
+ x = 131
+ y = 128
+@@ -78,7 +78,7 @@ level = 15
+ [[portal]]
+ id = 7
+ key = "fv_ew"
+-name = "风语林"
++name = "阿卡狄亚森林"
+ map = "frostvalley"
+ x = 125
+ y = 128
+@@ -90,7 +90,7 @@ level = 50
+ [[portal]]
+ id = 8
+ key = "ew_fv"
+-name = "霜鸣谷"
++name = "帕尔纳索斯山"
+ map = "elfwood"
+ x = 131
+ y = 131
+@@ -104,7 +104,7 @@ level = 35
+ [[portal]]
+ id = 9
+ key = "ew_tw"
+-name = "登衡塔"
++name = "德尔斐高塔"
+ map = "elfwood"
+ x = 125
+ y = 125
+@@ -116,7 +116,7 @@ level = 85
+ [[portal]]
+ id = 10
+ key = "tw_ew"
+-name = "风语林"
++name = "阿卡狄亚森林"
+ map = "tower"
+ x = 61
+ y = 64
+@@ -128,7 +128,7 @@ level = 50
+ [[portal]]
+ id = 11
+ key = "tw_sd"
+-name = "沉沙海窟"
++name = "亚特兰蒂斯"
+ map = "tower"
+ x = 67
+ y = 64
+@@ -140,7 +140,7 @@ level = 110
+ [[portal]]
+ id = 12
+ key = "sd_tw"
+-name = "登衡塔"
++name = "德尔斐高塔"
+ map = "sands"
+ x = 125
+ y = 128
+@@ -152,7 +152,7 @@ level = 85
+ [[portal]]
+ id = 13
+ key = "sd_wl"
+-name = "枯焰荒原"
++name = "塔尔塔罗斯"
+ map = "sands"
+ x = 131
+ y = 128
+@@ -164,7 +164,7 @@ level = 140
+ [[portal]]
+ id = 14
+ key = "wl_sd"
+-name = "沉沙海窟"
++name = "亚特兰蒂斯"
+ map = "wasteland"
+ x = 125
+ y = 128
+diff --git a/next/src/godot/ui_data.gd b/next/src/godot/ui_data.gd
+index 664749e..6b78bb6 100644
+--- a/next/src/godot/ui_data.gd
++++ b/next/src/godot/ui_data.gd
+@@ -68,32 +68,32 @@ const SKILLS := {
+ 
+ # 传送口（portals.toml；map=所在图 key，name=目标图名）
+ const PORTALS := [
+-  {key="ry_gr", name="翠风草原", map="royalia", to="grassland", level=1},
+-  {key="gr_ry", name="罗兰斯王都", map="grassland", to="royalia", level=0},
+-  {key="gr_cv", name="地鸣洞窟", map="grassland", to="cave", level=15},
+-  {key="cv_gr", name="翠风草原", map="cave", to="grassland", level=0},
+-  {key="cv_fv", name="霜鸣谷", map="cave", to="frostvalley", level=35},
+-  {key="fv_cv", name="地鸣洞窟", map="frostvalley", to="cave", level=15},
+-  {key="fv_ew", name="风语林", map="frostvalley", to="elfwood", level=50},
+-  {key="ew_fv", name="霜鸣谷", map="elfwood", to="frostvalley", level=35},
+-  {key="ew_tw", name="登衡塔", map="elfwood", to="tower", level=85},
+-  {key="tw_ew", name="风语林", map="tower", to="elfwood", level=50},
+-  {key="tw_sd", name="沉沙海窟", map="tower", to="sands", level=110},
+-  {key="sd_tw", name="登衡塔", map="sands", to="tower", level=85},
+-  {key="sd_wl", name="枯焰荒原", map="sands", to="wasteland", level=140},
+-  {key="wl_sd", name="沉沙海窟", map="wasteland", to="sands", level=110},
++  {key="ry_gr", name="阿尔戈斯平原", map="royalia", to="grassland", level=1},
++  {key="gr_ry", name="迈锡尼", map="grassland", to="royalia", level=0},
++  {key="gr_cv", name="克诺索斯迷宫", map="grassland", to="cave", level=15},
++  {key="cv_gr", name="阿尔戈斯平原", map="cave", to="grassland", level=0},
++  {key="cv_fv", name="帕尔纳索斯山", map="cave", to="frostvalley", level=35},
++  {key="fv_cv", name="克诺索斯迷宫", map="frostvalley", to="cave", level=15},
++  {key="fv_ew", name="阿卡狄亚森林", map="frostvalley", to="elfwood", level=50},
++  {key="ew_fv", name="帕尔纳索斯山", map="elfwood", to="frostvalley", level=35},
++  {key="ew_tw", name="德尔斐高塔", map="elfwood", to="tower", level=85},
++  {key="tw_ew", name="阿卡狄亚森林", map="tower", to="elfwood", level=50},
++  {key="tw_sd", name="亚特兰蒂斯", map="tower", to="sands", level=110},
++  {key="sd_tw", name="德尔斐高塔", map="sands", to="tower", level=85},
++  {key="sd_wl", name="塔尔塔罗斯", map="sands", to="wasteland", level=140},
++  {key="wl_sd", name="亚特兰蒂斯", map="wasteland", to="sands", level=110},
+ ]
+ 
+ # 地图 id -> 元信息（maps.toml）
+ const MAPS := {
+-  1: {key="royalia", name="罗兰斯王都", biome="town", safe=1, w=256, h=256},
+-  2: {key="grassland", name="翠风草原", biome="grassland", safe=0, w=256, h=256},
+-  3: {key="cave", name="地鸣洞窟", biome="cave", safe=0, w=256, h=256},
+-  4: {key="frostvalley", name="霜鸣谷", biome="snow", safe=0, w=256, h=256},
+-  5: {key="elfwood", name="风语林", biome="forest", safe=0, w=256, h=256},
+-  6: {key="tower", name="登衡塔", biome="tower", safe=0, w=128, h=128},
+-  7: {key="sands", name="沉沙海窟", biome="sunken_ruins", safe=0, w=256, h=256},
+-  8: {key="wasteland", name="枯焰荒原", biome="desert", safe=0, w=256, h=256},
++  1: {key="royalia", name="迈锡尼", biome="town", safe=1, w=256, h=256},
++  2: {key="grassland", name="阿尔戈斯平原", biome="grassland", safe=0, w=256, h=256},
++  3: {key="cave", name="克诺索斯迷宫", biome="cave", safe=0, w=256, h=256},
++  4: {key="frostvalley", name="帕尔纳索斯山", biome="snow", safe=0, w=256, h=256},
++  5: {key="elfwood", name="阿卡狄亚森林", biome="forest", safe=0, w=256, h=256},
++  6: {key="tower", name="德尔斐高塔", biome="tower", safe=0, w=128, h=128},
++  7: {key="sands", name="亚特兰蒂斯", biome="sunken_ruins", safe=0, w=256, h=256},
++  8: {key="wasteland", name="塔尔塔罗斯", biome="desert", safe=0, w=256, h=256},
+   9: {key="trial", name="启印试炼场", biome="trial", safe=0, w=128, h=128},
+   10: {key="event_ds", name="虚影战场", biome="event", safe=0, w=192, h=192},
+   11: {key="event_bc", name="王都戍卫", biome="event", safe=0, w=128, h=128},

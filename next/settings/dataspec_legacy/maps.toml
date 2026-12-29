@@ -1,0 +1,179 @@
+# maps.toml — 地图清单（8 张首发开放 + trial/2 活动/1 彩蛋 赛季锁定）
+# 来源：数值\03_地图框架.md（v0.2 全局 2× 放大定稿）§1 首发地图清单
+# 口径说明：
+#   - 尺寸均为 v0.2 放大后值（256×256 等）；塔/王都戍卫为"每层"尺寸，层数存 floors。
+#   - biome 取 03 号"定位"列地貌描述英文化（ town/trial/grassland/cave/snow/forest/
+#     tower/sunken_ruins/desert/event/sand_island ），中文原词见行注。
+#   - 03 号未给出任何具体出生点/门坐标（仅有"坐标 ×2 换算规则"，明文数据待 12 号平移），
+#     故 birth_x/birth_y 契约默认 128,128 并标 #TODO；128/192 尺寸的图按契约默认会越界，
+#     暂取图中心 (w/2, h/2)，同样待细化。
+#   - safe：仅王都为主城安全区（03 号 §2"安全区仅王都/分镇 pk_free 区 + 活动图安全笼"）。
+#
+# ===== C2-5 赛季开关表（open_season）=====
+#   open_season = 当前赛季(config.toml [config].season，缺省 1)可开放的最低赛季号。
+#     · 缺省/未写 = 1（首发图）；载入期 validateMapSeasons 回填并强制：
+#         open_season<=season 的图**必须有 terrain/ 文件**（否则开成全可走空图＝看起来像 bug）；
+#         open_season>season 的图**不许被任何传送口指向**（锁定图不留"能敲的门"）。
+#     · 首发（season 1）开放 8 张：royalia grassland cave frostvalley elfwood tower sands wasteland
+#         —— 覆盖 1→165 等级阶梯与 Lv140 二转（C2-1/C2-3 已落地 terrain/spawns/portals 并端到端实测）。
+#     · 首发**不做**、锁到 season 2+（无 terrain，进场只给"赛季 X 开放"文案，不是 bug）：
+#         trial    启印试炼场——教学图；首发引导已走 grassland + 任务链(C2-2)，试炼场未做地表。
+#         event_ds 虚影战场 / event_bc 王都戍卫——定时活动图，**时刻表(波次/护塔/计分)未实现**。
+#         secret   流沙岛——隐藏彩蛋图(NPC 密传)，首发未做。
+#   注：tower.floors=10 / cave.floors=3 / event_bc.floors=6 只是**层数声明**，多层机制
+#       （层间电梯门、逐层刷怪、护塔 6 层）首发未实现——tower/cave 首发按**单层**跑，别当
+#       "塔有 10 层可爬"的承诺（Floors 字段 Go 侧只解析不消费，见 dataspec.go Map.Floors 注）。
+
+[[map]]
+id = 1
+key = "royalia"
+name = "罗兰斯王都"
+w = 256
+h = 256
+biome = "town"                 # 主城：拍卖行/铁匠/混沌台/佣兵工会；卫兵免战
+safe = true
+open_season = 1                # 首发：新号出生图（-maps 首项须为本图，见 config town_map）
+birth_x = 128                  # #TODO 坐标待 03 号细化（战士/法师出生图，01 号 §1）
+birth_y = 128
+
+[[map]]
+id = 2
+key = "grassland"
+name = "翠风草原"
+w = 256
+h = 256
+biome = "grassland"            # 首个练级区/挂机教学区，Lv8~25；精英·岩角牛
+safe = false
+open_season = 1                # 首发：q1「reach grassland」目标图——新号须从王都走出来才交付
+birth_x = 128                  # #TODO 坐标待 03 号细化
+birth_y = 128
+
+[[map]]
+id = 3
+key = "cave"
+name = "地鸣洞窟"
+w = 256
+h = 256
+biome = "cave"                 # 洞窟走廊，Lv20~45，怪密度高；洞窟蛛后
+floors = 3                     # 256×256（3 层线性）；C2-5：多层机制首发未做，按单层跑
+safe = false
+open_season = 1                # 首发
+birth_x = 128                  # #TODO 坐标待 03 号细化
+birth_y = 128
+
+[[map]]
+id = 4
+key = "frostvalley"
+name = "霜鸣谷"
+w = 256
+h = 256
+biome = "snow"                 # 雪原，Lv40~70，暴风雪段落限视野；冰晶女王
+safe = false
+open_season = 1                # 首发
+birth_x = 128                  # #TODO 坐标待 03 号细化
+birth_y = 128
+# 世界 Boss 混沌领主 ×4 分驻 4/6/7/8 号图，2 小时刷新（03 号 §1 注）
+
+[[map]]
+id = 5
+key = "elfwood"
+name = "风语林"
+w = 256
+h = 256
+biome = "forest"               # 精灵城镇+森林，Lv55~85，一转 80 枢纽，混沌台分机；古树人
+safe = false
+open_season = 1                # 首发
+birth_x = 128                  # #TODO 坐标待 03 号细化（弓手出生图，01 号 §1）
+birth_y = 128
+
+[[map]]
+id = 6
+key = "tower"
+name = "登衡塔"
+w = 128                        # 每层 128×128
+h = 128
+biome = "tower"                # 垂直塔，Lv75~110，层间电梯门；顶层=二转过渡场；塔卫·魔像
+floors = 10                    # C2-5：层数仅声明，层间电梯/逐层刷怪首发未做——按单层跑，非"10 层可爬"
+safe = false
+open_season = 1                # 首发（C2-1 落地 terrain/spawns/portals，Lv75~110 阶梯 + 二转过渡）
+birth_x = 64                   # 契约默认 128 越界，暂取本层中心 #TODO 坐标待 03 号细化
+birth_y = 64
+
+[[map]]
+id = 7
+key = "sands"
+name = "沉沙海窟"
+w = 256
+h = 256
+biome = "sunken_ruins"         # 水没遗迹，Lv100~140（弓箭手风筝区）；涡渊海魔
+safe = false
+open_season = 1                # 首发（C2-1，Lv100~140）
+birth_x = 128                  # #TODO 坐标待 03 号细化
+birth_y = 128
+
+[[map]]
+id = 8
+key = "wasteland"
+name = "枯焰荒原"
+w = 256
+h = 256
+biome = "desert"               # 沙漠开放 PK 区，Lv130~165；区域混沌领主
+safe = false
+open_pvp = true                # 03 号定位"开放 PK 区"
+open_season = 1                # 首发（C2-1，Lv130~165 顶段 + 世界 Boss chaoslord）
+birth_x = 128                  # #TODO 坐标待 03 号细化
+birth_y = 128
+
+[[map]]
+id = 9
+key = "trial"
+name = "启印试炼场"
+w = 128
+h = 128
+biome = "trial"                # 教学，Lv1~8，三职业出口各异；无 Boss
+safe = false                   # 文档未标注安全区 #TODO 是否免战待 03 号确认
+open_season = 2                # C2-5 首发不做：教学图，首发引导走 grassland+任务链(C2-2)；无 terrain，锁 season 2+
+birth_x = 64                   # 暂取中心 #TODO 坐标待 03 号细化
+birth_y = 64
+
+[[map]]
+id = 10
+key = "event_ds"
+name = "虚影战场"
+w = 192
+h = 192
+biome = "event"                # 定时活动：波次生存计分，7 等级组；各波精英
+safe = false                   # 活动图内有安全笼（03 号 §2），非全图免战
+open_season = 2                # C2-5 首发不做：活动**时刻表**(波次/计分/等级组)未实现；无 terrain，锁 season 2+
+birth_x = 96                   # 暂取中心 #TODO 坐标待 03 号细化
+birth_y = 96
+
+[[map]]
+id = 11
+key = "event_bc"
+name = "王都戍卫"
+w = 128                        # 每层 128×128
+h = 128
+biome = "event"                # 定时活动：护塔拆屏障，分组 6 层；血将
+floors = 6                     # C2-5：护塔 6 层机制首发未做（连同活动时刻表一起锁）
+safe = false                   # 活动图内有安全笼（Arena 12 笼结构），非全图免战
+open_season = 2                # C2-5 首发不做：活动**时刻表**(护塔/拆屏障/分组)未实现；无 terrain，锁 season 2+
+birth_x = 64                   # 暂取本层中心 #TODO 坐标待 03 号细化
+birth_y = 64
+
+[[map]]
+id = 12
+key = "secret"
+name = "流沙岛"
+w = 128
+h = 128
+biome = "sand_island"          # 隐藏彩蛋图，≥Lv50，NPC 密传 [直采 0.97k 残留设定]；淘金头目
+safe = false
+open_season = 2                # C2-5 首发不做：彩蛋图(NPC 密传入口)未实现；无 terrain，锁 season 2+
+birth_x = 64                   # 暂取中心 #TODO 坐标待 03 号细化
+birth_y = 64
+
+# ===== 全局图参数（03 号 §2，仅备注，正式值存 config.toml）=====
+[map_meta]
+# 原 experience_rate / item_drop_rate 已删（C3 死键裁决，同 config.toml [map_global]）：本表仅备注，正式值/消费在 config.toml。
+view_range = 15                # 视野 15 格三端一致

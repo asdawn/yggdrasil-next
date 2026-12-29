@@ -1,0 +1,120 @@
+# mob_skills.toml — 怪技能表 v1.0（C2-4：04 号 §4 行动列的裁决落地）
+# 纪律：这里只写"何时放、放多狠"，结算全复用 C2-3 原语（dashToward/setSlow/pendingHit/applyHit），
+#       不新造伤害通道；kind 六行为，载入期 validateMobSkills 拒坏行。
+# kind:
+#   charge  冲撞：朝目标突进 tiles 格后补一击（×mult）——04 号"近战冲撞/群猎突进"
+#   poison  毒近战：普通一击命中后挂 DoT（dps×dur_s）——"毒近战/召唤+毒"的毒半边
+#   summon  召唤：场上存活召唤物 < count 时补齐（minion 怪，随主人仇恨）——"召唤+毒/冰环+召唤"的召唤半边
+#   ring    环形 AoE：半径内每个玩家吃 ×mult 一击，pct>0 时附带减速——"冰环/AoE 水爆/横扫"
+#   root    根缚：目标强减速 pct%（dur_s 秒）——"横扫+根缚"的根缚半边
+#   phases  阶段亢奋（被动）：HP 跌破 at_hp_pct 抬攻/抬速，血线递降、一阶一触发——"三阶段"
+# 未列行动的怪 = 普攻+速度档（04 号"近战/高速近战/重击/高防慢/骑乘高速"由 ai 枚举承载，非技能）。
+# 远程弹道（魔法弹/水弹/穿墙魔法/固定射程）由 ai=ranged/magic 的 pendingHit 弹道承载，不进本表。
+
+# ===== 翠风草原：岩角牛 近战冲撞（新手第一次被"贴脸"的教案） =====
+[[mob_skill]]
+monster = "rockhorn"
+kind = "charge"
+cd_s = 6
+tiles = 3
+mult = 1.2
+
+# ===== 地鸣洞窟：穴织者 毒近战（第一次教玩家"掉血不止于挨打那一下"） =====
+[[mob_skill]]
+monster = "webweaver"
+kind = "poison"
+cd_s = 5
+dps = 14
+dur_s = 4
+
+# ===== 地鸣洞窟：穴蛛女王 召唤+毒（区域 Boss 双行为） =====
+[[mob_skill]]
+monster = "spiderqueen"
+kind = "summon"
+cd_s = 20
+minion = "webweaver"
+count = 2
+
+[[mob_skill]]
+monster = "spiderqueen"
+kind = "poison"
+cd_s = 6
+dps = 40
+dur_s = 5
+
+# ===== 霜鸣谷：霜狼 群猎突进 =====
+[[mob_skill]]
+monster = "frostwolf"
+kind = "charge"
+cd_s = 5
+tiles = 4
+mult = 1.1
+
+# ===== 霜鸣谷：冰晶女王 冰环+召唤（环带减速=风筝窗口被没收） =====
+[[mob_skill]]
+monster = "icequeen"
+kind = "ring"
+cd_s = 8
+radius = 5
+mult = 1.3
+pct = 40
+
+[[mob_skill]]
+monster = "icequeen"
+kind = "summon"
+cd_s = 25
+minion = "frostcrawler"
+count = 2
+
+# ===== 风语林：古树人 横扫+根缚（根缚 85% = 站桩吃横扫，必须交位移/无敌） =====
+[[mob_skill]]
+monster = "eldertreant"
+kind = "ring"
+cd_s = 7
+radius = 4
+mult = 1.4
+
+[[mob_skill]]
+monster = "eldertreant"
+kind = "root"
+cd_s = 10
+pct = 85
+dur_s = 3
+
+# ===== 登衡塔：守层统领 技能组（冲撞+近身环，精英的双节奏） =====
+[[mob_skill]]
+monster = "floorlord"
+kind = "charge"
+cd_s = 7
+tiles = 3
+mult = 1.3
+
+[[mob_skill]]
+monster = "floorlord"
+kind = "ring"
+cd_s = 9
+radius = 3.5
+mult = 1.2
+
+# ===== 沉沙海窟：涡渊海魔 AoE 水爆 =====
+[[mob_skill]]
+monster = "vortexmanta"
+kind = "ring"
+cd_s = 8
+radius = 6
+mult = 1.5
+
+# ===== 枯焰荒原：区域混沌领主 三阶段（66%/33% 血线递降，攻速双抬） =====
+[[mob_skill]]
+monster = "chaoslord"
+kind = "phases"
+at_hp_pct = 66
+dmg_mult = 1.25
+speed_mult = 1.15
+
+[[mob_skill]]
+monster = "chaoslord"
+kind = "phases"
+at_hp_pct = 33
+dmg_mult = 1.5
+speed_mult = 1.3

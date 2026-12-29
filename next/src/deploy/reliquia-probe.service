@@ -1,0 +1,15 @@
+# P6 C0-3：每分钟探活一轮（连续 3 次失败 → 事故文件 + webhook）。
+# 装法同 reliquia-backup.service；FailureAction 留给后面接 systemd 告警时用，
+# 现在通知在 reliquia-admin -probe 内部完成，所以这里只 Type=oneshot 跑一轮。
+[Unit]
+Description=Reliquia 探活一轮（deploy/probe.sh）
+After=reliquia-server.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/reliquia
+WorkingDirectory=/opt/reliquia
+ExecStart=/opt/reliquia/src/deploy/probe.sh
+# 探活失败退出码 1 是"业务结论"，不该被 systemd 当成单元失败反复重试
+SuccessExitStatus=0 1
+TimeoutStartSec=60

@@ -1,0 +1,11 @@
+[
+  {"rect":[41,32,56,39], "surface":"terrace", "height":1.0},
+  {"rect":[46,30,51,32], "surface":"ramp", "height":0.0, "slope":[0,0.5]},
+  {"rect":[46,39,51,41], "surface":"ramp", "height":1.0, "slope":[0,-0.5]},
+  {"rect":[53,24,59,26], "surface":"water", "height":-0.28},
+  {"rect":[38,24,45,28], "surface":"grass", "height":0.0},
+  {"rect":[52,26,59,28], "surface":"grass", "height":0.0},
+  {"rect":[39,45,44,48], "surface":"ramp", "height":0, "slope":[0.5,0]},
+  {"rect":[44,45,53,48], "surface":"deck", "height":2.5, "layer":1},
+  {"rect":[53,45,58,48], "surface":"ramp", "height":2.5, "slope":[-0.5,0]}
+]

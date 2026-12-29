@@ -1,0 +1,1944 @@
+# structures.toml — P5 建筑与障碍（世界实体感第一支柱）
+# 来源：数值/03_地图框架.md §1（图的定位/功能分区）+ 设定/12 §1（0.97k 逐格阻挡的结构语义）。
+# 口径（P5 D1 改判后）：本表是建筑**外观层**——贴图键/占地/遮挡高度/雷达描边，随 map_struct 下发；
+#       **可走性权威是 dataspec/terrain/<map>.terrain 的逐格表**（map_cells 下发阻挡 run）。
+#       仅在 terrain/ 目录缺失时，world/terrain.go 才回退用本表矩形栅格化（老数据目录兼容）。
+#       矩形覆盖格集合的定义（左下闭、右上开）两表仍必须一致，由 tools/terraingen -check 校。
+# 纪律：
+#   - id 全局唯一且永不复用（按图分段：royalia 1000+ / grassland 2000+ / cave 3000+ /
+#     frostvalley 4000+ / elfwood 5000+ / tower 6000+ / sands 7000+ / wasteland 8000+）。
+#   - x/y = 矩形**左下角** tile 坐标（y 北正，与服务端 entity 坐标同系）；w/h = 占地格数。
+#     覆盖格集合 = [x, x+w) × [y, y+h)（左下闭、右上开），三端必须一致实现。
+#   - kind = 客户端占位绘制风格（决定色板与轮廓）；key = 贴图键（assets/buildings/<key>.png，
+#     缺图自动退占位，A 线补图后无需改本表）。
+#   - block=true 参与可走性裁决；false 仅装饰（本轮全部 true，装饰留给素材阶段）。
+#   - height = 客户端绘制高度 px（占位色块/遮挡判定用），不参与服务端逻辑。
+#   - **中央广场与各图出生圈（x124..132 × y124..132）必须留空**：NPC/传送口/落点都在这里，
+#     加载期会校验"功能点不得落在阻挡格"（dataspec 校验 + world 启动 fatal）。
+# 地名/建筑名已原创化（对照 0.97k 的 Lorencia/Noria 功能分区，非原名）[新设]。
+
+# ===== 罗兰斯王都 royalia（256×256，safe 主城；03 号 §1"拍卖行/铁匠/混沌台/佣兵工会"分区） =====
+# 城环：内城 60×60（x98..157, y98..157），城墙厚 2 格，南北各留 4 格门洞（南=往草原方向，北=往郊野）。
+[[structure]]
+id = 1001
+map = "royalia"
+kind = "wall"
+key = "roy_wall_w"
+name = "王都西垣"
+x = 96
+y = 96
+w = 2
+h = 64
+block = true
+height = 56
+
+[[structure]]
+id = 1002
+map = "royalia"
+kind = "wall"
+key = "roy_wall_e"
+name = "王都东垣"
+x = 158
+y = 96
+w = 2
+h = 64
+block = true
+height = 56
+
+[[structure]]
+id = 1003
+map = "royalia"
+kind = "wall"
+key = "roy_wall_s1"
+name = "王都南垣·左"
+x = 98
+y = 96
+w = 28
+h = 2
+block = true
+height = 56
+
+[[structure]]
+id = 1004
+map = "royalia"
+kind = "wall"
+key = "roy_wall_s2"
+name = "王都南垣·右"
+x = 130
+y = 96
+w = 28
+h = 2
+block = true
+height = 56
+
+[[structure]]
+id = 1005
+map = "royalia"
+kind = "wall"
+key = "roy_wall_n1"
+name = "王都北垣·左"
+x = 98
+y = 158
+w = 28
+h = 2
+block = true
+height = 56
+
+[[structure]]
+id = 1006
+map = "royalia"
+kind = "wall"
+key = "roy_wall_n2"
+name = "王都北垣·右"
+x = 130
+y = 158
+w = 28
+h = 2
+block = true
+height = 56
+
+[[structure]]
+id = 1007
+map = "royalia"
+kind = "house"
+key = "roy_hall"
+name = "王座大厅"
+x = 112
+y = 140
+w = 14
+h = 10
+block = true
+height = 112
+
+[[structure]]
+id = 1008
+map = "royalia"
+kind = "house"
+key = "roy_auction"
+name = "衡光拍卖行"
+x = 136
+y = 140
+w = 10
+h = 8
+block = true
+height = 92
+
+[[structure]]
+id = 1009
+map = "royalia"
+kind = "house"
+key = "roy_forge"
+name = "锻火工坊"
+x = 104
+y = 118
+w = 8
+h = 7
+block = true
+height = 76
+
+[[structure]]
+id = 1010
+map = "royalia"
+kind = "altar"
+key = "roy_chaos"
+name = "混沌祭台"
+x = 144
+y = 118
+w = 8
+h = 8
+block = true
+height = 64
+
+[[structure]]
+id = 1011
+map = "royalia"
+kind = "house"
+key = "roy_guild"
+name = "佣兵团会馆"
+x = 112
+y = 104
+w = 12
+h = 8
+block = true
+height = 88
+
+[[structure]]
+id = 1012
+map = "royalia"
+kind = "house"
+key = "roy_vault"
+name = "王库仓廪"
+x = 130
+y = 104
+w = 8
+h = 6
+block = true
+height = 72
+
+[[structure]]
+id = 1013
+map = "royalia"
+kind = "fountain"
+key = "roy_fountain"
+name = "启印喷泉"
+x = 118
+y = 128
+w = 3
+h = 3
+block = true
+height = 34
+
+[[structure]]
+id = 1014
+map = "royalia"
+kind = "statue"
+key = "roy_statue"
+name = "立国者石像"
+x = 137
+y = 128
+w = 2
+h = 2
+block = true
+height = 58
+
+[[structure]]
+id = 1015
+map = "royalia"
+kind = "house"
+key = "roy_house_a"
+name = "民居·西巷"
+x = 104
+y = 146
+w = 6
+h = 6
+block = true
+height = 64
+
+[[structure]]
+id = 1016
+map = "royalia"
+kind = "house"
+key = "roy_house_b"
+name = "民居·东巷"
+x = 148
+y = 146
+w = 6
+h = 6
+block = true
+height = 64
+
+[[structure]]
+id = 1017
+map = "royalia"
+kind = "house"
+key = "roy_house_c"
+name = "民居·南仓"
+x = 148
+y = 104
+w = 6
+h = 6
+block = true
+height = 64
+
+[[structure]]
+id = 1018
+map = "royalia"
+kind = "house"
+key = "roy_house_d"
+name = "民居·西仓"
+x = 104
+y = 132
+w = 5
+h = 5
+block = true
+height = 64
+
+[[structure]]
+id = 1019
+map = "royalia"
+kind = "arch"
+key = "roy_arch_s"
+name = "南门左柱"
+x = 124
+y = 100
+w = 1
+h = 1
+block = true
+height = 60
+
+[[structure]]
+id = 1020
+map = "royalia"
+kind = "arch"
+key = "roy_arch_s2"
+name = "南门右柱"
+x = 131
+y = 100
+w = 1
+h = 1
+block = true
+height = 60
+
+[[structure]]
+id = 1021
+map = "royalia"
+kind = "tent"
+key = "roy_market"
+name = "市集棚屋"
+x = 140
+y = 132
+w = 3
+h = 2
+block = true
+height = 44
+
+# ===== 翠风草原 grassland（256×256，Lv8~25 练级区；农庄+废墟+散石，给"可以绕"的世界） =====
+[[structure]]
+id = 2001
+map = "grassland"
+kind = "house"
+key = "gr_farm"
+name = "翠风农庄"
+x = 140
+y = 140
+w = 9
+h = 7
+block = true
+height = 72
+
+[[structure]]
+id = 2002
+map = "grassland"
+kind = "house"
+key = "gr_barn"
+name = "草料仓"
+x = 152
+y = 142
+w = 6
+h = 5
+block = true
+height = 60
+
+[[structure]]
+id = 2003
+map = "grassland"
+kind = "tower"
+key = "gr_ruin"
+name = "废弃哨塔"
+x = 108
+y = 138
+w = 4
+h = 4
+block = true
+height = 96
+
+[[structure]]
+id = 2004
+map = "grassland"
+kind = "well"
+key = "gr_well"
+name = "老井"
+x = 136
+y = 134
+w = 2
+h = 2
+block = true
+height = 26
+
+[[structure]]
+id = 2005
+map = "grassland"
+kind = "rock"
+key = "gr_rock_a"
+name = "风蚀巨石"
+x = 118
+y = 118
+w = 2
+h = 2
+block = true
+height = 40
+
+[[structure]]
+id = 2006
+map = "grassland"
+kind = "rock"
+key = "gr_rock_b"
+name = "裂角岩"
+x = 138
+y = 120
+w = 2
+h = 2
+block = true
+height = 36
+
+[[structure]]
+id = 2007
+map = "grassland"
+kind = "rock"
+key = "gr_rock_c"
+name = "牧羊人石堆"
+x = 144
+y = 124
+w = 2
+h = 2
+block = true
+height = 30
+
+[[structure]]
+id = 2008
+map = "grassland"
+kind = "rock"
+key = "gr_rock_d"
+name = "西坡乱石"
+x = 112
+y = 126
+w = 2
+h = 2
+block = true
+height = 30
+
+[[structure]]
+id = 2009
+map = "grassland"
+kind = "rock"
+key = "gr_rock_e"
+name = "北岗石阵"
+x = 128
+y = 140
+w = 3
+h = 2
+block = true
+height = 34
+
+[[structure]]
+id = 2010
+map = "grassland"
+kind = "tree"
+key = "gr_tree_a"
+name = "孤栎"
+x = 100
+y = 112
+w = 1
+h = 1
+block = true
+height = 84
+
+[[structure]]
+id = 2011
+map = "grassland"
+kind = "tree"
+key = "gr_tree_b"
+name = "双栎"
+x = 104
+y = 116
+w = 1
+h = 1
+block = true
+height = 84
+
+[[structure]]
+id = 2012
+map = "grassland"
+kind = "tree"
+key = "gr_tree_c"
+name = "东缘老树"
+x = 160
+y = 128
+w = 1
+h = 1
+block = true
+height = 92
+
+[[structure]]
+id = 2013
+map = "grassland"
+kind = "tree"
+key = "gr_tree_d"
+name = "南坡枯树"
+x = 116
+y = 144
+w = 1
+h = 1
+block = true
+height = 76
+
+[[structure]]
+id = 2014
+map = "grassland"
+kind = "fence"
+key = "gr_fence_1"
+name = "田界木栅"
+x = 132
+y = 152
+w = 14
+h = 1
+block = true
+height = 28
+
+[[structure]]
+id = 2015
+map = "grassland"
+kind = "fence"
+key = "gr_fence_2"
+name = "畜栏西栅"
+x = 146
+y = 140
+w = 1
+h = 7
+block = true
+height = 28
+
+# ===== 地鸣洞窟 cave（256×256，3 层线性/走廊感；岩柱群切出通道，怪密度高的法师区） =====
+[[structure]]
+id = 3001
+map = "cave"
+kind = "rock"
+key = "cv_pillar_nw"
+name = "北西岩柱"
+x = 112
+y = 118
+w = 6
+h = 6
+block = true
+height = 104
+
+[[structure]]
+id = 3002
+map = "cave"
+kind = "rock"
+key = "cv_pillar_ne"
+name = "北东岩柱"
+x = 138
+y = 118
+w = 6
+h = 6
+block = true
+height = 104
+
+[[structure]]
+id = 3003
+map = "cave"
+kind = "rock"
+key = "cv_pillar_sw"
+name = "南西岩柱"
+x = 112
+y = 136
+w = 6
+h = 6
+block = true
+height = 104
+
+[[structure]]
+id = 3004
+map = "cave"
+kind = "rock"
+key = "cv_pillar_se"
+name = "南东岩柱"
+x = 138
+y = 136
+w = 6
+h = 6
+block = true
+height = 104
+
+[[structure]]
+id = 3005
+map = "cave"
+kind = "rock"
+key = "cv_wall_n"
+name = "北侧横岩"
+x = 124
+y = 116
+w = 4
+h = 2
+block = true
+height = 96
+
+[[structure]]
+id = 3006
+map = "cave"
+kind = "rock"
+key = "cv_wall_s"
+name = "南侧横岩"
+x = 124
+y = 140
+w = 8
+h = 4
+block = true
+height = 96
+
+[[structure]]
+id = 3007
+map = "cave"
+kind = "rock"
+key = "cv_wall_w"
+name = "西壁凸岩"
+x = 104
+y = 128
+w = 4
+h = 4
+block = true
+height = 96
+
+[[structure]]
+id = 3008
+map = "cave"
+kind = "rock"
+key = "cv_wall_e"
+name = "东壁凸岩"
+x = 148
+y = 128
+w = 4
+h = 4
+block = true
+height = 96
+
+[[structure]]
+id = 3009
+map = "cave"
+kind = "rock"
+key = "cv_stal_a"
+name = "石笋·西"
+x = 120
+y = 110
+w = 3
+h = 3
+block = true
+height = 66
+
+[[structure]]
+id = 3010
+map = "cave"
+kind = "rock"
+key = "cv_stal_b"
+name = "石笋·东"
+x = 134
+y = 110
+w = 3
+h = 3
+block = true
+height = 66
+
+[[structure]]
+id = 3011
+map = "cave"
+kind = "rock"
+key = "cv_nest"
+name = "蛛后巢岩"
+x = 126
+y = 150
+w = 6
+h = 4
+block = true
+height = 72
+
+# ===== 霜鸣谷 frostvalley（256×256，雪原 Lv40~70；冰晶柱+断墙，暴风雪限视野的预告区） =====
+[[structure]]
+id = 4001
+map = "frostvalley"
+kind = "crystal"
+key = "fv_cr_a"
+name = "北冰晶柱"
+x = 124
+y = 140
+w = 2
+h = 3
+block = true
+height = 108
+
+[[structure]]
+id = 4002
+map = "frostvalley"
+kind = "crystal"
+key = "fv_cr_b"
+name = "西冰晶柱"
+x = 118
+y = 118
+w = 2
+h = 3
+block = true
+height = 100
+
+[[structure]]
+id = 4003
+map = "frostvalley"
+kind = "crystal"
+key = "fv_cr_c"
+name = "东冰晶柱"
+x = 138
+y = 122
+w = 2
+h = 3
+block = true
+height = 96
+
+[[structure]]
+id = 4004
+map = "frostvalley"
+kind = "crystal"
+key = "fv_cr_d"
+name = "南冰晶群"
+x = 132
+y = 112
+w = 2
+h = 3
+block = true
+height = 88
+
+[[structure]]
+id = 4005
+map = "frostvalley"
+kind = "wall"
+key = "fv_ruin_w1"
+name = "冰原断墙·西"
+x = 110
+y = 130
+w = 10
+h = 2
+block = true
+height = 52
+
+[[structure]]
+id = 4006
+map = "frostvalley"
+kind = "wall"
+key = "fv_ruin_w2"
+name = "冰原断墙·东"
+x = 140
+y = 134
+w = 12
+h = 2
+block = true
+height = 52
+
+[[structure]]
+id = 4007
+map = "frostvalley"
+kind = "wall"
+key = "fv_ruin_w3"
+name = "冰原断墙·纵"
+x = 116
+y = 146
+w = 2
+h = 10
+block = true
+height = 52
+
+[[structure]]
+id = 4008
+map = "frostvalley"
+kind = "tower"
+key = "fv_outpost"
+name = "霜哨塔残基"
+x = 148
+y = 148
+w = 5
+h = 5
+block = true
+height = 92
+
+[[structure]]
+id = 4009
+map = "frostvalley"
+kind = "altar"
+key = "fv_altar"
+name = "冰封祭坛"
+x = 126
+y = 160
+w = 8
+h = 6
+block = true
+height = 70
+
+[[structure]]
+id = 4010
+map = "frostvalley"
+kind = "rock"
+key = "fv_rock_w"
+name = "西岭冰岩"
+x = 100
+y = 112
+w = 3
+h = 3
+block = true
+height = 44
+
+[[structure]]
+id = 4011
+map = "frostvalley"
+kind = "rock"
+key = "fv_rock_e"
+name = "东岭冰岩"
+x = 156
+y = 120
+w = 3
+h = 3
+block = true
+height = 44
+
+# ===== 风语林 elfwood（256×256，精灵城镇+森林 Lv55~85，一转 80 枢纽；M1 主战图） =====
+[[structure]]
+id = 5001
+map = "elfwood"
+kind = "house"
+key = "ew_hall_a"
+name = "长歌议事厅"
+x = 112
+y = 138
+w = 8
+h = 6
+block = true
+height = 86
+
+[[structure]]
+id = 5002
+map = "elfwood"
+kind = "house"
+key = "ew_hall_b"
+name = "典籍阁"
+x = 136
+y = 138
+w = 8
+h = 6
+block = true
+height = 86
+
+[[structure]]
+id = 5003
+map = "elfwood"
+kind = "house"
+key = "ew_nest_a"
+name = "栖枝屋·西"
+x = 108
+y = 118
+w = 7
+h = 6
+block = true
+height = 92
+
+[[structure]]
+id = 5004
+map = "elfwood"
+kind = "house"
+key = "ew_nest_b"
+name = "栖枝屋·东"
+x = 140
+y = 118
+w = 7
+h = 6
+block = true
+height = 92
+
+[[structure]]
+id = 5005
+map = "elfwood"
+kind = "tree"
+key = "ew_worldtree"
+name = "风语世界树"
+x = 122
+y = 150
+w = 12
+h = 10
+block = true
+height = 180
+
+[[structure]]
+id = 5006
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_a"
+name = "古橡·西"
+x = 116
+y = 130
+w = 2
+h = 2
+block = true
+height = 128
+
+[[structure]]
+id = 5007
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_b"
+name = "古橡·东"
+x = 136
+y = 126
+w = 2
+h = 2
+block = true
+height = 128
+
+[[structure]]
+id = 5008
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_c"
+name = "环丘树列·1"
+x = 124
+y = 144
+w = 2
+h = 2
+block = true
+height = 120
+
+[[structure]]
+id = 5009
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_d"
+name = "环丘树列·2"
+x = 130
+y = 146
+w = 2
+h = 2
+block = true
+height = 120
+
+[[structure]]
+id = 5010
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_e"
+name = "南林柱"
+x = 118
+y = 110
+w = 2
+h = 2
+block = true
+height = 116
+
+[[structure]]
+id = 5011
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_f"
+name = "东南林柱"
+x = 142
+y = 142
+w = 2
+h = 2
+block = true
+height = 116
+
+[[structure]]
+id = 5012
+map = "elfwood"
+kind = "tree"
+key = "ew_trunk_g"
+name = "西南林柱"
+x = 110
+y = 146
+w = 2
+h = 2
+block = true
+height = 116
+
+[[structure]]
+id = 5013
+map = "elfwood"
+kind = "fountain"
+key = "ew_pool"
+name = "月镜池"
+x = 128
+y = 136
+w = 3
+h = 3
+block = true
+height = 22
+
+[[structure]]
+id = 5014
+map = "elfwood"
+kind = "arch"
+key = "ew_arch_l"
+name = "议事厅拱门·左柱"
+x = 125
+y = 134
+w = 1
+h = 1
+block = true
+height = 66
+
+[[structure]]
+id = 5015
+map = "elfwood"
+kind = "arch"
+key = "ew_arch_r"
+name = "议事厅拱门·右柱"
+x = 131
+y = 134
+w = 1
+h = 1
+block = true
+height = 66
+
+# ===== 登衡塔 tower（128×128，Lv75~110；C2-1 开图，原创摆位：双环塔壁 + 角楼 + 符文柱） =====
+# 塔心 birth(64,64) 与传送口 (61,64)/(67,64)、落点 (64,61)/(64,66) 全留空（x58..70 × y58..70）。
+# 内环（r≈22）四向留 8 格门洞，外环（r≈44）四向留 12 格门洞：练级动线 = 出生 → 内环 → 外环深处。
+[[structure]]
+id = 6001
+map = "tower"
+kind = "wall"
+key = "tw_wall_w1"
+name = "塔壁内环·西下"
+x = 42
+y = 42
+w = 2
+h = 18
+block = true
+height = 72
+
+[[structure]]
+id = 6002
+map = "tower"
+kind = "wall"
+key = "tw_wall_w2"
+name = "塔壁内环·西上"
+x = 42
+y = 68
+w = 2
+h = 18
+block = true
+height = 72
+
+[[structure]]
+id = 6003
+map = "tower"
+kind = "wall"
+key = "tw_wall_e1"
+name = "塔壁内环·东下"
+x = 84
+y = 42
+w = 2
+h = 18
+block = true
+height = 72
+
+[[structure]]
+id = 6004
+map = "tower"
+kind = "wall"
+key = "tw_wall_e2"
+name = "塔壁内环·东上"
+x = 84
+y = 68
+w = 2
+h = 18
+block = true
+height = 72
+
+[[structure]]
+id = 6005
+map = "tower"
+kind = "wall"
+key = "tw_wall_s1"
+name = "塔壁内环·南左"
+x = 42
+y = 42
+w = 18
+h = 2
+block = true
+height = 72
+
+[[structure]]
+id = 6006
+map = "tower"
+kind = "wall"
+key = "tw_wall_s2"
+name = "塔壁内环·南右"
+x = 68
+y = 42
+w = 18
+h = 2
+block = true
+height = 72
+
+[[structure]]
+id = 6007
+map = "tower"
+kind = "wall"
+key = "tw_wall_n1"
+name = "塔壁内环·北左"
+x = 42
+y = 84
+w = 18
+h = 2
+block = true
+height = 72
+
+[[structure]]
+id = 6008
+map = "tower"
+kind = "wall"
+key = "tw_wall_n2"
+name = "塔壁内环·北右"
+x = 68
+y = 84
+w = 18
+h = 2
+block = true
+height = 72
+
+[[structure]]
+id = 6009
+map = "tower"
+kind = "tower"
+key = "tw_corner_sw"
+name = "内环角楼·西南"
+x = 40
+y = 40
+w = 4
+h = 4
+block = true
+height = 110
+
+[[structure]]
+id = 6010
+map = "tower"
+kind = "tower"
+key = "tw_corner_se"
+name = "内环角楼·东南"
+x = 84
+y = 40
+w = 4
+h = 4
+block = true
+height = 110
+
+[[structure]]
+id = 6011
+map = "tower"
+kind = "tower"
+key = "tw_corner_nw"
+name = "内环角楼·西北"
+x = 40
+y = 84
+w = 4
+h = 4
+block = true
+height = 110
+
+[[structure]]
+id = 6012
+map = "tower"
+kind = "tower"
+key = "tw_corner_ne"
+name = "内环角楼·东北"
+x = 84
+y = 84
+w = 4
+h = 4
+block = true
+height = 110
+
+[[structure]]
+id = 6013
+map = "tower"
+kind = "crystal"
+key = "tw_rune_sw"
+name = "符文晶柱·西南"
+x = 52
+y = 52
+w = 2
+h = 2
+block = true
+height = 54
+
+[[structure]]
+id = 6014
+map = "tower"
+kind = "crystal"
+key = "tw_rune_se"
+name = "符文晶柱·东南"
+x = 74
+y = 52
+w = 2
+h = 2
+block = true
+height = 54
+
+[[structure]]
+id = 6015
+map = "tower"
+kind = "crystal"
+key = "tw_rune_nw"
+name = "符文晶柱·西北"
+x = 52
+y = 74
+w = 2
+h = 2
+block = true
+height = 54
+
+[[structure]]
+id = 6016
+map = "tower"
+kind = "crystal"
+key = "tw_rune_ne"
+name = "符文晶柱·东北"
+x = 74
+y = 74
+w = 2
+h = 2
+block = true
+height = 54
+
+[[structure]]
+id = 6017
+map = "tower"
+kind = "wall"
+key = "tw_owall_w1"
+name = "塔壁外环·西下"
+x = 20
+y = 30
+w = 2
+h = 28
+block = true
+height = 64
+
+[[structure]]
+id = 6018
+map = "tower"
+kind = "wall"
+key = "tw_owall_w2"
+name = "塔壁外环·西上"
+x = 20
+y = 70
+w = 2
+h = 28
+block = true
+height = 64
+
+[[structure]]
+id = 6019
+map = "tower"
+kind = "wall"
+key = "tw_owall_e1"
+name = "塔壁外环·东下"
+x = 106
+y = 30
+w = 2
+h = 28
+block = true
+height = 64
+
+[[structure]]
+id = 6020
+map = "tower"
+kind = "wall"
+key = "tw_owall_e2"
+name = "塔壁外环·东上"
+x = 106
+y = 70
+w = 2
+h = 28
+block = true
+height = 64
+
+[[structure]]
+id = 6021
+map = "tower"
+kind = "wall"
+key = "tw_owall_s1"
+name = "塔壁外环·南左"
+x = 30
+y = 20
+w = 28
+h = 2
+block = true
+height = 64
+
+[[structure]]
+id = 6022
+map = "tower"
+kind = "wall"
+key = "tw_owall_s2"
+name = "塔壁外环·南右"
+x = 70
+y = 20
+w = 28
+h = 2
+block = true
+height = 64
+
+[[structure]]
+id = 6023
+map = "tower"
+kind = "wall"
+key = "tw_owall_n1"
+name = "塔壁外环·北左"
+x = 30
+y = 106
+w = 28
+h = 2
+block = true
+height = 64
+
+[[structure]]
+id = 6024
+map = "tower"
+kind = "wall"
+key = "tw_owall_n2"
+name = "塔壁外环·北右"
+x = 70
+y = 106
+w = 28
+h = 2
+block = true
+height = 64
+
+[[structure]]
+id = 6025
+map = "tower"
+kind = "statue"
+key = "tw_statue_sw"
+name = "守望石像·西南"
+x = 24
+y = 24
+w = 2
+h = 2
+block = true
+height = 60
+
+[[structure]]
+id = 6026
+map = "tower"
+kind = "statue"
+key = "tw_statue_se"
+name = "守望石像·东南"
+x = 102
+y = 24
+w = 2
+h = 2
+block = true
+height = 60
+
+[[structure]]
+id = 6027
+map = "tower"
+kind = "statue"
+key = "tw_statue_nw"
+name = "守望石像·西北"
+x = 24
+y = 102
+w = 2
+h = 2
+block = true
+height = 60
+
+[[structure]]
+id = 6028
+map = "tower"
+kind = "statue"
+key = "tw_statue_ne"
+name = "守望石像·东北"
+x = 102
+y = 102
+w = 2
+h = 2
+block = true
+height = 60
+
+[[structure]]
+id = 6029
+map = "tower"
+kind = "altar"
+key = "tw_altar_n"
+name = "衡祭坛·北"
+x = 62
+y = 98
+w = 4
+h = 3
+block = true
+height = 40
+
+[[structure]]
+id = 6030
+map = "tower"
+kind = "altar"
+key = "tw_altar_s"
+name = "衡祭坛·南"
+x = 62
+y = 26
+w = 4
+h = 3
+block = true
+height = 40
+
+# ===== 沉沙海窟 sands（256×256，Lv100~140；C2-1 开图，原创摆位：水没遗迹断墙 + 拱柱 + 深窟阶梯坛） =====
+# birth(128,128) 圈 x124..132 × y124..132 与传送口 (125,128)/(131,128)、落点 (128,126)/(128,131) 全留空。
+# 断墙群 r≈26 → 列柱残廊 r≈55 → 深窟巨像与阶梯坛 r≈90+：越深越硬，Boss 涡渊海魔压外圈。
+[[structure]]
+id = 7001
+map = "sands"
+kind = "wall"
+key = "sd_ruin_sw"
+name = "沉沙断墙·西南"
+x = 102
+y = 112
+w = 14
+h = 2
+block = true
+height = 34
+
+[[structure]]
+id = 7002
+map = "sands"
+kind = "wall"
+key = "sd_ruin_se"
+name = "沉沙断墙·东南"
+x = 140
+y = 112
+w = 14
+h = 2
+block = true
+height = 34
+
+[[structure]]
+id = 7003
+map = "sands"
+kind = "wall"
+key = "sd_ruin_nw"
+name = "沉沙断墙·西北"
+x = 102
+y = 142
+w = 14
+h = 2
+block = true
+height = 34
+
+[[structure]]
+id = 7004
+map = "sands"
+kind = "wall"
+key = "sd_ruin_ne"
+name = "沉沙断墙·东北"
+x = 140
+y = 142
+w = 14
+h = 2
+block = true
+height = 34
+
+[[structure]]
+id = 7005
+map = "sands"
+kind = "wall"
+key = "sd_ruin_w1"
+name = "沉沙断墙·西下"
+x = 112
+y = 102
+w = 2
+h = 14
+block = true
+height = 34
+
+[[structure]]
+id = 7006
+map = "sands"
+kind = "wall"
+key = "sd_ruin_w2"
+name = "沉沙断墙·西上"
+x = 112
+y = 140
+w = 2
+h = 14
+block = true
+height = 34
+
+[[structure]]
+id = 7007
+map = "sands"
+kind = "wall"
+key = "sd_ruin_e1"
+name = "沉沙断墙·东下"
+x = 142
+y = 102
+w = 2
+h = 14
+block = true
+height = 34
+
+[[structure]]
+id = 7008
+map = "sands"
+kind = "wall"
+key = "sd_ruin_e2"
+name = "沉沙断墙·东上"
+x = 142
+y = 140
+w = 2
+h = 14
+block = true
+height = 34
+
+[[structure]]
+id = 7009
+map = "sands"
+kind = "arch"
+key = "sd_arch_sw"
+name = "遗迹拱柱·西南"
+x = 118
+y = 118
+w = 1
+h = 1
+block = true
+height = 66
+
+[[structure]]
+id = 7010
+map = "sands"
+kind = "arch"
+key = "sd_arch_se"
+name = "遗迹拱柱·东南"
+x = 137
+y = 118
+w = 1
+h = 1
+block = true
+height = 66
+
+[[structure]]
+id = 7011
+map = "sands"
+kind = "arch"
+key = "sd_arch_nw"
+name = "遗迹拱柱·西北"
+x = 118
+y = 137
+w = 1
+h = 1
+block = true
+height = 66
+
+[[structure]]
+id = 7012
+map = "sands"
+kind = "arch"
+key = "sd_arch_ne"
+name = "遗迹拱柱·东北"
+x = 137
+y = 137
+w = 1
+h = 1
+block = true
+height = 66
+
+[[structure]]
+id = 7013
+map = "sands"
+kind = "wall"
+key = "sd_colon_w"
+name = "列柱残廊·西"
+x = 73
+y = 126
+w = 26
+h = 3
+block = true
+height = 44
+
+[[structure]]
+id = 7014
+map = "sands"
+kind = "wall"
+key = "sd_colon_e"
+name = "列柱残廊·东"
+x = 157
+y = 126
+w = 26
+h = 3
+block = true
+height = 44
+
+[[structure]]
+id = 7015
+map = "sands"
+kind = "wall"
+key = "sd_colon_s"
+name = "列柱残廊·南"
+x = 126
+y = 73
+w = 3
+h = 26
+block = true
+height = 44
+
+[[structure]]
+id = 7016
+map = "sands"
+kind = "wall"
+key = "sd_colon_n"
+name = "列柱残廊·北"
+x = 126
+y = 157
+w = 3
+h = 26
+block = true
+height = 44
+
+[[structure]]
+id = 7017
+map = "sands"
+kind = "statue"
+key = "sd_idol_sw"
+name = "渊守望像·西南"
+x = 96
+y = 96
+w = 2
+h = 2
+block = true
+height = 70
+
+[[structure]]
+id = 7018
+map = "sands"
+kind = "statue"
+key = "sd_idol_se"
+name = "渊守望像·东南"
+x = 158
+y = 96
+w = 2
+h = 2
+block = true
+height = 70
+
+[[structure]]
+id = 7019
+map = "sands"
+kind = "statue"
+key = "sd_idol_nw"
+name = "渊守望像·西北"
+x = 96
+y = 158
+w = 2
+h = 2
+block = true
+height = 70
+
+[[structure]]
+id = 7020
+map = "sands"
+kind = "statue"
+key = "sd_idol_ne"
+name = "渊守望像·东北"
+x = 158
+y = 158
+w = 2
+h = 2
+block = true
+height = 70
+
+[[structure]]
+id = 7021
+map = "sands"
+kind = "wall"
+key = "sd_deep_sw"
+name = "深窟垒壁·西南"
+x = 60
+y = 60
+w = 10
+h = 3
+block = true
+height = 40
+
+[[structure]]
+id = 7022
+map = "sands"
+kind = "wall"
+key = "sd_deep_se"
+name = "深窟垒壁·东南"
+x = 186
+y = 60
+w = 10
+h = 3
+block = true
+height = 40
+
+[[structure]]
+id = 7023
+map = "sands"
+kind = "wall"
+key = "sd_deep_nw"
+name = "深窟垒壁·西北"
+x = 60
+y = 193
+w = 10
+h = 3
+block = true
+height = 40
+
+[[structure]]
+id = 7024
+map = "sands"
+kind = "wall"
+key = "sd_deep_ne"
+name = "深窟垒壁·东北"
+x = 186
+y = 193
+w = 10
+h = 3
+block = true
+height = 40
+
+[[structure]]
+id = 7025
+map = "sands"
+kind = "crystal"
+key = "sd_vent_w"
+name = "涡晶穴·西"
+x = 40
+y = 126
+w = 3
+h = 4
+block = true
+height = 50
+
+[[structure]]
+id = 7026
+map = "sands"
+kind = "crystal"
+key = "sd_vent_e"
+name = "涡晶穴·东"
+x = 213
+y = 126
+w = 3
+h = 4
+block = true
+height = 50
+
+[[structure]]
+id = 7027
+map = "sands"
+kind = "altar"
+key = "sd_ziggurat"
+name = "深窟阶梯坛"
+x = 124
+y = 212
+w = 9
+h = 8
+block = true
+height = 48
+
+# ===== 枯焰荒原 wasteland（256×256，Lv130~165，开放 PK；C2-1 开图，原创摆位：风蚀岩群 + 峡谷壁 + 领主火坛） =====
+# birth(128,128) 圈 x124..132 × y124..132 与传送口 (125,128)、落点 (128,126) 全留空。
+# 开放 PK 区的摆位原则：掩体多、视线断点多（岩群），逃跑路线不唯一（峡谷壁留双口）。
+[[structure]]
+id = 8001
+map = "wasteland"
+kind = "rock"
+key = "wl_rock_sw"
+name = "风蚀岩群·西南"
+x = 104
+y = 110
+w = 3
+h = 3
+block = true
+height = 30
+
+[[structure]]
+id = 8002
+map = "wasteland"
+kind = "rock"
+key = "wl_rock_se"
+name = "风蚀岩群·东南"
+x = 149
+y = 110
+w = 3
+h = 3
+block = true
+height = 30
+
+[[structure]]
+id = 8003
+map = "wasteland"
+kind = "rock"
+key = "wl_rock_nw"
+name = "风蚀岩群·西北"
+x = 104
+y = 145
+w = 4
+h = 3
+block = true
+height = 30
+
+[[structure]]
+id = 8004
+map = "wasteland"
+kind = "rock"
+key = "wl_rock_ne"
+name = "风蚀岩群·东北"
+x = 148
+y = 146
+w = 3
+h = 3
+block = true
+height = 30
+
+[[structure]]
+id = 8005
+map = "wasteland"
+kind = "wall"
+key = "wl_canyon_w"
+name = "峡谷壁·西"
+x = 70
+y = 126
+w = 36
+h = 3
+block = true
+height = 52
+
+[[structure]]
+id = 8006
+map = "wasteland"
+kind = "wall"
+key = "wl_canyon_e"
+name = "峡谷壁·东"
+x = 150
+y = 126
+w = 36
+h = 3
+block = true
+height = 52
+
+[[structure]]
+id = 8007
+map = "wasteland"
+kind = "wall"
+key = "wl_canyon_s"
+name = "峡谷壁·南"
+x = 126
+y = 70
+w = 3
+h = 36
+block = true
+height = 52
+
+[[structure]]
+id = 8008
+map = "wasteland"
+kind = "wall"
+key = "wl_canyon_n"
+name = "峡谷壁·北"
+x = 126
+y = 150
+w = 3
+h = 36
+block = true
+height = 52
+
+[[structure]]
+id = 8009
+map = "wasteland"
+kind = "rock"
+key = "wl_monolith_sw"
+name = "焦土巨岩·西南"
+x = 90
+y = 90
+w = 4
+h = 4
+block = true
+height = 36
+
+[[structure]]
+id = 8010
+map = "wasteland"
+kind = "rock"
+key = "wl_monolith_se"
+name = "焦土巨岩·东南"
+x = 162
+y = 90
+w = 4
+h = 4
+block = true
+height = 36
+
+[[structure]]
+id = 8011
+map = "wasteland"
+kind = "rock"
+key = "wl_monolith_nw"
+name = "焦土巨岩·西北"
+x = 90
+y = 162
+w = 4
+h = 4
+block = true
+height = 36
+
+[[structure]]
+id = 8012
+map = "wasteland"
+kind = "rock"
+key = "wl_monolith_ne"
+name = "焦土巨岩·东北"
+x = 162
+y = 162
+w = 4
+h = 4
+block = true
+height = 36
+
+[[structure]]
+id = 8013
+map = "wasteland"
+kind = "rock"
+key = "wl_arena_n"
+name = "领主火坛·北脊岩"
+x = 122
+y = 216
+w = 12
+h = 4
+block = true
+height = 40
+
+[[structure]]
+id = 8014
+map = "wasteland"
+kind = "rock"
+key = "wl_arena_s"
+name = "领主火坛·南脊岩"
+x = 122
+y = 36
+w = 12
+h = 4
+block = true
+height = 40
+
+[[structure]]
+id = 8015
+map = "wasteland"
+kind = "altar"
+key = "wl_fire_altar"
+name = "混沌火坛"
+x = 126
+y = 224
+w = 5
+h = 5
+block = true
+height = 44
+
+[[structure]]
+id = 8016
+map = "wasteland"
+kind = "fence"
+key = "wl_palisade_w"
+name = "枯骨栅栏·西"
+x = 52
+y = 118
+w = 2
+h = 20
+block = true
+height = 18
+
+[[structure]]
+id = 8017
+map = "wasteland"
+kind = "fence"
+key = "wl_palisade_e"
+name = "枯骨栅栏·东"
+x = 202
+y = 118
+w = 2
+h = 20
+block = true
+height = 18

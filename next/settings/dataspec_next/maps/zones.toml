@@ -1,0 +1,375 @@
+# 公共区域按块开放。塔内十层仍为私场。
+
+[[zone]]
+id = 1
+key = "royalia.center"
+name = "迈锡尼"
+parent = "royalia"
+slot = 0
+open = true
+audit_no = 1
+shape = "rect"
+feature = "hub"
+pack = "core"
+
+[[zone]]
+id = 101
+key = "grassland.farm"
+name = "阿尔戈斯·农田"
+parent = "grassland"
+slot = 0
+open = true
+lo = 1
+hi = 10
+
+[[zone]]
+id = 102
+key = "grassland.ravine"
+name = "阿尔戈斯·狼谷"
+parent = "grassland"
+slot = 1
+open = true
+lo = 8
+hi = 18
+
+[[zone]]
+id = 103
+key = "grassland.quarry"
+name = "阿尔戈斯·废矿场"
+parent = "grassland"
+slot = 2
+open = true
+lo = 16
+hi = 25
+
+[[zone]]
+id = 104
+key = "cave.well"
+name = "西井"
+parent = "cave"
+slot = 0
+open = true
+lo = 20
+hi = 35
+
+[[zone]]
+id = 105
+key = "cave.gallery"
+name = "克诺索斯·回廊"
+parent = "cave"
+slot = 1
+open = true
+lo = 30
+hi = 43
+
+[[zone]]
+id = 106
+key = "cave.horn"
+name = "克诺索斯·牛首厅"
+parent = "cave"
+slot = 2
+open = true
+lo = 40
+hi = 50
+
+[[zone]]
+id = 107
+key = "frostvalley.foot"
+name = "帕尔纳索斯·山脚"
+parent = "frostvalley"
+slot = 0
+open = true
+lo = 40
+hi = 55
+
+[[zone]]
+id = 108
+key = "frostvalley.drift"
+name = "帕尔纳索斯·雪原"
+parent = "frostvalley"
+slot = 1
+open = true
+lo = 50
+hi = 67
+
+[[zone]]
+id = 109
+key = "frostvalley.grotto"
+name = "帕尔纳索斯·冰窟"
+parent = "frostvalley"
+slot = 2
+open = true
+lo = 62
+hi = 75
+
+[[zone]]
+id = 110
+key = "elfwood.post"
+name = "阿卡狄亚·哨所外围"
+parent = "elfwood"
+slot = 0
+open = true
+lo = 65
+hi = 80
+
+[[zone]]
+id = 111
+key = "elfwood.grove"
+name = "阿卡狄亚·古树林"
+parent = "elfwood"
+slot = 1
+open = true
+lo = 72
+hi = 85
+
+[[zone]]
+id = 112
+key = "elfwood.blight"
+name = "阿卡狄亚·腐化林地"
+parent = "elfwood"
+slot = 2
+open = true
+lo = 80
+hi = 90
+
+[[zone]]
+id = 113
+key = "tower.f01"
+name = "德尔斐·断桥"
+parent = "tower"
+slot = 1
+open = false
+special = true
+lo = 85
+hi = 90
+
+[[zone]]
+id = 114
+key = "tower.f02"
+name = "德尔斐·回廊"
+parent = "tower"
+slot = 2
+open = false
+special = true
+lo = 88
+hi = 94
+
+[[zone]]
+id = 115
+key = "tower.f03"
+name = "德尔斐·双卫"
+parent = "tower"
+slot = 3
+open = false
+special = true
+lo = 90
+hi = 96
+
+[[zone]]
+id = 116
+key = "tower.f04"
+name = "德尔斐·镜室"
+parent = "tower"
+slot = 4
+open = false
+special = true
+lo = 93
+hi = 99
+
+[[zone]]
+id = 117
+key = "tower.f05"
+name = "德尔斐·浮阶"
+parent = "tower"
+slot = 5
+open = false
+special = true
+lo = 96
+hi = 102
+
+[[zone]]
+id = 118
+key = "tower.f06"
+name = "德尔斐·石阵"
+parent = "tower"
+slot = 6
+open = false
+special = true
+lo = 99
+hi = 105
+
+[[zone]]
+id = 119
+key = "tower.f07"
+name = "德尔斐·风廊"
+parent = "tower"
+slot = 7
+open = false
+special = true
+lo = 102
+hi = 109
+
+[[zone]]
+id = 120
+key = "tower.f08"
+name = "德尔斐·断援"
+parent = "tower"
+slot = 8
+open = false
+special = true
+lo = 105
+hi = 112
+
+[[zone]]
+id = 121
+key = "tower.f09"
+name = "德尔斐·熔炉"
+parent = "tower"
+slot = 9
+open = false
+special = true
+lo = 108
+hi = 116
+
+[[zone]]
+id = 122
+key = "tower.f10"
+name = "德尔斐·塔心"
+parent = "tower"
+slot = 10
+open = false
+special = true
+lo = 112
+hi = 120
+
+[[zone]]
+id = 123
+key = "sands.shoal"
+name = "亚特兰蒂斯·浅海遗迹"
+parent = "sands"
+slot = 0
+open = true
+lo = 110
+hi = 120
+
+[[zone]]
+id = 124
+key = "sands.coral"
+name = "亚特兰蒂斯·珊瑚城区"
+parent = "sands"
+slot = 1
+open = true
+lo = 118
+hi = 130
+
+[[zone]]
+id = 125
+key = "sands.rift"
+name = "亚特兰蒂斯·深海裂谷"
+parent = "sands"
+slot = 2
+open = true
+lo = 125
+hi = 140
+
+[[zone]]
+id = 126
+key = "sands.temple"
+name = "亚特兰蒂斯·沉没神殿"
+parent = "sands"
+slot = 3
+open = true
+lo = 135
+hi = 145
+
+[[zone]]
+id = 127
+key = "wasteland.camp"
+name = "塔尔塔罗斯·外营"
+parent = "wasteland"
+slot = 0
+open = true
+lo = 140
+hi = 155
+
+[[zone]]
+id = 128
+key = "wasteland.lava"
+name = "塔尔塔罗斯·熔岩区"
+parent = "wasteland"
+slot = 1
+open = true
+lo = 155
+hi = 165
+
+[[zone]]
+id = 129
+key = "wasteland.prison"
+name = "塔尔塔罗斯·地下监牢"
+parent = "wasteland"
+slot = 2
+open = true
+lo = 165
+hi = 180
+
+[[zone]]
+id = 130
+key = "wasteland.citadel"
+name = "塔尔塔罗斯·中央要塞"
+parent = "wasteland"
+slot = 3
+open = true
+lo = 180
+hi = 195
+
+[[zone]]
+id = 131
+key = "wasteland.throne"
+name = "塔尔塔罗斯·王座厅"
+parent = "wasteland"
+slot = 4
+open = true
+lo = 195
+hi = 200
+
+[[zone]]
+id = 140
+key = "sylvan.center"
+name = "艾露森"
+parent = "sylvan"
+slot = 0
+open = true
+shape = "rect"
+feature = "hub"
+pack = "core"
+
+[[zone]]
+id = 141
+key = "greenmarch.trail"
+name = "荆棘林地"
+parent = "greenmarch"
+slot = 0
+open = true
+lo = 1
+hi = 20
+
+[[zone]]
+id = 142
+key = "arcana.center"
+name = "奥瑟兰"
+parent = "arcana"
+slot = 0
+open = true
+shape = "rect"
+feature = "hub"
+pack = "core"
+
+[[zone]]
+id = 143
+key = "shadowmoor.trail"
+name = "暮影荒原"
+parent = "shadowmoor"
+slot = 0
+open = true
+lo = 1
+hi = 20

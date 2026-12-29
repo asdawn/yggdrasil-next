@@ -1,0 +1,901 @@
+package gate
+
+import (
+	"strings"
+	"time"
+
+	"reliquia/server/internal/contract"
+	"reliquia/server/internal/dataspec"
+	"reliquia/server/internal/next/night"
+	"reliquia/server/internal/next/progress"
+	"reliquia/server/internal/nxstore"
+	"reliquia/server/internal/wire"
+)
+
+func zoneAt(mapKey string, x, y int) string {
+	if mazeKey(mapKey) {
+		if x >= 0 && y >= 0 && x < dataspec.MazeWidth && y < dataspec.MazeHeight {
+			return mapKey + ".hall"
+		}
+		return ""
+	}
+	w, h, ok := dataspec.PublicMapSize(mapKey)
+	if !ok || x < 0 || y < 0 || x >= w || y >= h {
+		return ""
+	}
+	if dataspec.Town(mapKey) {
+		return mapKey + ".center"
+	}
+	if mapKey == "tower" {
+		return "tower.camp"
+	}
+	return night.FieldZone(mapKey, x/dataspec.FieldWidth)
+}
+
+func parentOf(zone string) string {
+	if i := strings.IndexByte(zone, '.'); i > 0 {
+		return zone[:i]
+	}
+	return zone
+}
+
+func (s *NxServer) terrain(mapKey string) *dataspec.TerrainGrid {
+	if s.pack == nil {
+		return nil
+	}
+	if mapKey == noaMap {
+		return s.pack.Temple.Grid
+	}
+	if mazeKey(mapKey) {
+		return s.pack.Mazes[mapKey[4]-'0'].Grid
+	}
+	return s.pack.Terrain[mapKey]
+}
+
+func (s *NxServer) walkable(mapKey string, x, y int) bool {
+	if zoneAt(mapKey, x, y) == "" {
+		return false
+	}
+	if s.elevation != nil && mapKey == "royalia" {
+		_, ok := s.elevation.edges[position3{x, y, 0}]
+		return ok
+	}
+	g := s.terrain(mapKey)
+	return g != nil && !g.BlockedAt(x, y)
+}
+
+// An older save can be under a new fixture. Keep the player in the same zone.
+func (s *NxServer) landing(key string, x, y int) (int, int) {
+	if s.walkable(key, x, y) {
+		return x, y
+	}
+	zone := zoneAt(key, x, y)
+	for r := 1; r <= 8; r++ {
+		for dx := -r; dx <= r; dx++ {
+			dy := r - max(dx, -dx)
+			for _, ny := range [...]int{y - dy, y + dy} {
+				if zoneAt(key, x+dx, ny) == zone && s.walkable(key, x+dx, ny) {
+					return x + dx, ny
+				}
+			}
+		}
+	}
+	if dataspec.Town(key) {
+		return birthX, birthY
+	}
+	return (x/dataspec.FieldWidth)*dataspec.FieldWidth + 8, 32
+}
+
+func (s *NxServer) zoneID(key string) uint32 {
+	if s.pack == nil {
+		return 0
+	}
+	for _, z := range s.pack.Zones {
+		if z.Key == key {
+			return uint32(z.ID)
+		}
+	}
+	return 0
+}
+
+func campAt(mapKey string, x, y int) bool {
+	if mazeKey(mapKey) {
+		return cheb(x, y, mazeStartX, mazeStartY) <= 2
+	}
+	if dataspec.Town(mapKey) || mapKey == "tower" {
+		return true
+	}
+	if zoneAt(mapKey, x, y) == "" {
+		return false
+	}
+	ox := (x / dataspec.FieldWidth) * dataspec.FieldWidth
+	return cheb(x, y, ox+8, 32) <= 5 || cheb(x, y, ox+dataspec.EastCamp, 32) <= 5
+}
+
+type gateLink struct {
+	toMap    string
+	toX, toY int
+}
+
+type crossing struct {
+	from string
+	x, y int
+	dest gateLink
+}
+
+var crossings = func() []crossing {
+	out := []crossing{
+		{"royalia", 3, 28, gateLink{"sylvan", 48, 28}},
+		{"royalia", 92, 28, gateLink{"arcana", 48, 28}},
+		{"sylvan", 48, 3, gateLink{"royalia", 48, 28}},
+		{"arcana", 48, 3, gateLink{"royalia", 48, 28}},
+		{"greenmarch", 188, 32, gateLink{"sands", 8, 32}},
+		{"greenmarch", 183, 37, gateLink{"grassland", 200, 32}},
+		{"grassland", 200, 37, gateLink{"greenmarch", 183, 32}},
+		{"sands", 8, 27, gateLink{"greenmarch", 183, 32}},
+		{"shadowmoor", 188, 32, gateLink{"cave", 8, 32}},
+		{"cave", 8, 27, gateLink{"shadowmoor", 183, 32}},
+	}
+	for _, pair := range [][2]string{{"royalia", "grassland"}, {"arcana", "shadowmoor"}, {"sylvan", "greenmarch"}} {
+		out = append(out, crossing{pair[0], 48, 57, gateLink{pair[1], 8, 32}}, crossing{pair[1], 3, 32, gateLink{pair[0], 48, 52}})
+	}
+	chain := []string{"grassland", "cave", "frostvalley", "elfwood", "tower", "sands", "wasteland"}
+	for i, k := range chain[1:] {
+		w, _, _ := dataspec.PublicMapSize(chain[i])
+		out = append(out, crossing{chain[i], w - 4, 32, gateLink{k, 8, 32}}, crossing{k, 3, 32, gateLink{chain[i], w - 9, 32}})
+	}
+	return out
+}()
+
+func walkExit(mapKey string, x, y int) (gateLink, bool) {
+	for _, g := range crossings {
+		if g.from == mapKey && g.x == x && (g.y == y || g.y == 32 && y >= 30 && y <= 34) {
+			return g.dest, true
+		}
+	}
+	return gateLink{}, false
+}
+
+func gateTo(mapKey string, x, y int) (gateLink, bool) {
+	for _, g := range crossings {
+		if g.from != mapKey {
+			continue
+		}
+		cx, cy := g.x, g.y
+		if cy == 57 {
+			cy -= 2
+		}
+		if cy == 32 {
+			if cx == 3 {
+				cx += 2
+			} else {
+				cx -= 2
+			}
+		}
+		if cheb(x, y, cx, cy) <= 2 {
+			return g.dest, true
+		}
+	}
+	return gateLink{}, false
+}
+
+func (n *nxConn) travel(to gateLink) {
+	if !n.s.walkable(to.toMap, to.toX, to.toY) {
+		n.write(wire.MsgReject, rejectBody(n.act.seq, nil, contract.CodeRange, 0, 0))
+		return
+	}
+
+	// Don't publish a destination which a reconnect cannot recover.
+	if err := n.s.dir.SavePlace(n.act.cid, to.toMap, to.toX, to.toY, n.act.board, n.act.hp, 0); err != nil {
+		n.write(wire.MsgReject, rejectBody(n.act.seq, nil, contract.CodeBusy, 0, 0))
+		return
+	}
+	from := n.act.mapKey
+	n.relocate(to)
+	if n.offered&contract.BitFieldUI == 0 {
+		return
+	}
+	a := n.act
+	switch {
+	case dataspec.Town(a.mapKey) && !dataspec.Town(from):
+		n.notifyHuntBoard()
+	case from == "greenmarch" && a.mapKey == "sands" && a.level < night.ReefCrabLevel && progress.FieldXP(a.level, night.ReefCrabLevel, false) == 0:
+		n.write(wire.MsgText, textBody(a.scene, 0, "浅海", "等级偏低，单独击杀无经验。走到(8,27)回林地。"))
+	case from == "sands" && a.mapKey == "greenmarch" && a.level <= 20:
+		n.write(wire.MsgText, textBody(a.scene, 0, "林地", "沿林地走到(183,37)可去狼谷。"))
+	}
+}
+func (n *nxConn) relocate(to gateLink) {
+	n.cancelEscort()
+	n.act.resetFieldMotion()
+	n.act.layer = 0
+	n.act.mapKey = to.toMap
+	n.act.x, n.act.y = to.toX, to.toY
+	n.act.zoneKey = zoneAt(to.toMap, to.toX, to.toY)
+	n.noteLocked()
+	n.writeSnapshot()
+}
+
+func (a *actor) fieldPlace(hp int) nxstore.FieldPlace {
+	p := nxstore.FieldPlace{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: hp, Layer: a.layer}
+	if a.maze.ID != 0 {
+		site := a.maze.Site
+		p.MapKey, p.X, p.Y, p.Layer = site.Map, site.X, site.Y, 0
+	} else if a.climb != nil {
+		p.MapKey, p.X, p.Y, p.Layer = "tower", 48, 32, 0
+	}
+	return p
+}
+
+func (n *nxConn) savePlace() {
+	if n.act == nil {
+		return
+	}
+	p := n.act.fieldPlace(n.act.hp)
+	_ = n.s.dir.SavePlace(n.act.cid, p.MapKey, p.X, p.Y, p.Board, p.HP, p.Layer)
+}
+
+func (n *nxConn) saveTrail() {
+	if n.act == nil {
+		return
+	}
+	kit := 0
+	if n.act.hunt.Book2 {
+		kit = 1
+		if n.act.hunt.Choice == "move" {
+			kit = 2
+		}
+	}
+	if n.act.hunt.Book3 {
+		kit |= 4
+	}
+	if n.act.hunt.Book4 {
+		kit |= 8
+	}
+	_ = n.s.dir.SaveTrail(n.act.cid, n.act.hunt.Beasts, n.act.hunt.Fangs, kit|n.act.advances)
+}
+
+func (n *nxConn) loadTrail() {
+	hp, beasts, fangs, kit, err := n.s.dir.Trail(n.act.cid)
+	if err != nil {
+		return
+	}
+	if hp > 0 && hp <= n.act.maxHP {
+		n.act.hp = hp
+	}
+	n.act.hunt.Beasts = beasts
+	n.act.hunt.Fangs = fangs
+	n.act.advances = kit & (496 | honoursMask<<honoursShift | pendingLessons)
+	base := kit & 3
+	if base == 1 || base == 2 {
+		n.act.hunt.Book2 = true
+		n.act.hunt.Choice = "stand"
+		if base == 2 {
+			n.act.hunt.Choice = "move"
+		}
+	}
+	n.act.hunt.Book3 = kit&4 != 0
+	n.act.hunt.Book4 = kit&8 != 0
+}
+
+func (s *NxServer) primeMobs() {
+	s.windTarget = make(map[int]int64)
+	for _, m := range night.Populate() {
+		if zoneAt(parentOf(m.Zone), m.X, m.Y) == m.Zone {
+			// 留出狮门到农田的第一段练级路，第三只乳狼从北侧单独接敌。
+			if m.Zone == "grassland.farm" && m.Level == 1 && m.Slot == 2 && s.walkable("grassland", 28, 36) {
+				m.X, m.Y, m.BornX, m.BornY, m.HomeX, m.HomeY = 28, 36, 28, 36, 28, 36
+			}
+			s.mobs = append(s.mobs, m)
+			if m.Slot == 0 && !m.Elite && night.OpenHunt(m.Zone) {
+				s.practiceSpots = append(s.practiceSpots, practiceSpot{m.Zone, m.Name, m.Level, m.X, m.Y})
+			}
+		}
+	}
+	for _, boss := range atlas.Bosses {
+		if s.walkable(parentOf(boss.Zone), boss.X, boss.Y) {
+			s.mobs = append(s.mobs, boss.spawnWild())
+		}
+	}
+	s.freezeMobsLocked()
+}
+
+func (s *NxServer) runMobs(stop <-chan struct{}) {
+	t := time.NewTicker(time.Second / contract.TickHz)
+	defer t.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+			s.stepRoads()
+			s.stepMobs()
+		}
+	}
+}
+
+type mobSnap struct {
+	c                *nxConn
+	cid              int64
+	scene, returns   uint32
+	x, y, arm, level int
+	zone             string
+	safe             bool
+}
+
+// A connection may move to another scene or respawn after the monster
+// simulation releases fieldMu. Call while holding the connection lock.
+func (sn mobSnap) canTakeHit() bool {
+	a := sn.c.act
+	return sn.c.roadID == 0 && a != nil && a.hp > 0 && a.climb == nil && a.cid == sn.cid &&
+		a.scene == sn.scene && a.returns == sn.returns && a.zoneKey == sn.zone && !campAt(a.mapKey, a.x, a.y)
+}
+
+// Use the same circular distances as the AI. Only check sight lines for
+// contested pulls. A committed single-target attack never switches victims.
+func mobFocus(m *night.MobActor, snaps []mobSnap, locked int64, marked bool, blocked func(int, int) bool, threat threatWindow) (mobSnap, bool) {
+	var best mobSnap
+	distance := func(sn mobSnap) int {
+		dx, dy := sn.x-m.X, sn.y-m.Y
+		return dx*dx + dy*dy
+	}
+	closer := func(a, b mobSnap) bool {
+		if m.Wind == 0 && len(threat) > 0 {
+			if left, right := threat.tauntedBy(a.cid), threat.tauntedBy(b.cid); left != right {
+				return left
+			}
+			if left, right := threat.damage(a.cid), threat.damage(b.cid); left != right {
+				return left > right
+			}
+		}
+		da, db := distance(a), distance(b)
+		return da < db || da == db && a.cid < b.cid
+	}
+	contested := false
+	for _, sn := range snaps {
+		if sn.zone != m.Zone || sn.safe {
+			continue
+		}
+		if m.Wind > 0 && !marked {
+			if sn.cid == locked {
+				return sn, true
+			}
+			continue
+		}
+		if best.cid == 0 {
+			best = sn
+			continue
+		}
+		contested = true
+		if closer(sn, best) {
+			best = sn
+		}
+	}
+	if m.Wind == 0 && contested && !m.CanFocus(best.x, best.y, blocked) {
+		var alternative mobSnap
+		for _, sn := range snaps {
+			if sn.zone != m.Zone || sn.safe || sn.cid == best.cid || (alternative.cid != 0 && !closer(sn, alternative)) {
+				continue
+			}
+			if m.CanFocus(sn.x, sn.y, blocked) {
+				alternative = sn
+			}
+		}
+		if alternative.cid != 0 {
+			return alternative, true
+		}
+	}
+	return best, best.cid != 0
+}
+
+// Resolve every occupant from the same final windup tick. Commit one
+// successful impact so each web, wave and recovery starts only once.
+// Empty markers fall back to the normal miss and recovery logic.
+func hitAreaMarker(m *night.MobActor, marker mobLock, now int, snaps []mobSnap, blocked func(int, int) bool, hurts map[int64]int) bool {
+	attack := *m
+	var struck int64
+	for _, sn := range snaps {
+		if sn.zone != attack.Zone || sn.safe || !marker.covers(sn.x, sn.y) {
+			continue
+		}
+		impact := attack
+		if dmg := impact.Tick(now, sn.x, sn.y, sn.arm, false, blocked); dmg > 0 {
+			hurts[sn.cid] += levelDamage(dmg, sn.level, attack.Level)
+			if struck == 0 || sn.cid < struck {
+				*m, struck = impact, sn.cid
+			}
+		}
+	}
+	return struck != 0
+}
+
+func (s *NxServer) stepMobs() {
+	s.sweepGround()
+	s.mu.Lock()
+	conns := make([]*nxConn, 0, len(s.conns))
+	for _, c := range s.conns {
+		conns = append(conns, c)
+	}
+	s.mu.Unlock()
+	var snaps []mobSnap
+	for _, c := range conns {
+		// 在场连接的网络写已移出锁。略过目标会误清怪物的攻击前摇。
+		c.mu.Lock()
+		if c.act != nil && c.act.hp > 0 && c.roadID == 0 && c.act.climb == nil {
+			snaps = append(snaps, mobSnap{
+				scene: c.act.scene, returns: c.act.returns,
+				c: c, cid: c.act.cid, x: c.act.x, y: c.act.y, arm: c.act.arm, level: c.act.level,
+				zone: c.act.zoneKey, safe: campAt(c.act.mapKey, c.act.x, c.act.y),
+			})
+		}
+		c.mu.Unlock()
+	}
+	now := int(s.cap.Tick())
+	hurts := map[int64]int{}
+	wall := time.Now().Unix()
+	s.fieldMu.Lock()
+	s.expireEvents(wall)
+	s.advanceRescue(wall, snaps)
+	round := s.rescue.current
+	for i := range s.mobs {
+		m := &s.mobs[i]
+		if m.Zone == "" || m.HP <= 0 && m.Elite && mazeKey(m.Zone) && m.Zone != noaZone {
+			delete(s.windTarget, i)
+			continue
+		}
+		if c, _ := s.rescue.convoy(i); c != nil && (m.HP <= 0 || c.Phase != nxstore.RescueStopped && c.Phase != nxstore.RescuePortal) {
+			delete(s.windTarget, i)
+			continue
+		}
+		if m.HP <= 0 {
+			// 以出生点附近的所有玩家判定保护区，不能只看离尸体最近的一人。
+			protected := false
+			for _, sn := range snaps {
+				if sn.zone == m.Zone && blocksRespawn(sn.x, sn.y, m.BornX, m.BornY) {
+					protected = true
+					break
+				}
+			}
+			if !protected {
+				m.Tick(now, -100, -100, 0, true, nil)
+			}
+			delete(s.windTarget, i)
+			continue
+		}
+		parent := parentOf(m.Zone)
+		// A ground warning survives a retreat while other players remain.
+		var marker mobLock
+		var marked bool
+		if m.Wind > 0 {
+			marker, marked = areaMarker(m)
+		}
+		blocked := func(x, y int) bool {
+			return zoneAt(parent, x, y) != m.Zone || !s.walkable(parent, x, y) || mazeKey(parent) && campAt(parent, x, y)
+		}
+		threat := s.recentThreat(i, uint64(now), m.Zone, snaps)
+		target, found := mobFocus(m, snaps, s.windTarget[i], marked, blocked, threat)
+		if !found {
+			m.Disengage(blocked)
+			delete(s.windTarget, i)
+			continue
+		}
+		px, py, arm, level, cid := target.x, target.y, target.arm, target.level, target.cid
+		if marked && m.Wind == 1 {
+			// Stones and venom apply all damage via After below. Finish
+			// the cast at its original aim, then check each occupant.
+			if m.Tactic == night.Stones || m.Tactic == night.Hydra {
+				px, py = marker.x, marker.y
+			} else if hitAreaMarker(m, marker, now, snaps, blocked, hurts) {
+				delete(s.windTarget, i)
+				continue
+			}
+		}
+		m.PlanRing(px, py, s.mobs, blocked)
+		if m.Tactic == night.Flank {
+			m.PlanFlank(px, py, s.mobs, blocked)
+		}
+		dmg := m.Tick(now, px, py, arm, false, blocked)
+		if m.Wind > 0 {
+			s.windTarget[i] = cid
+		} else {
+			delete(s.windTarget, i)
+		}
+		if (m.Tactic == night.Stones || m.Tactic == night.Pillar) && m.After > 0 {
+			for _, sn := range snaps {
+				if sn.zone == m.Zone && !sn.safe {
+					hurts[sn.cid] += levelDamage(m.Rockfall(sn.x, sn.y, sn.arm)+m.PillarWave(sn.x, sn.y, sn.arm), sn.level, m.Level)
+				}
+			}
+		}
+		if m.Tactic == night.Hydra && m.After == night.VenomImpact {
+			for _, sn := range snaps {
+				if sn.zone == m.Zone && !sn.safe && cheb(sn.x, sn.y, m.AimX, m.AimY) <= 1 &&
+					clearRay(m.X, m.Y, sn.x, sn.y, func(x, y int) bool { return s.walkable(parent, x, y) }) {
+					hit := night.Strike(m.Atk, 16000, sn.arm, m.Level, night.B, false, false, false)
+					hurts[sn.cid] += levelDamage(hit, sn.level, m.Level)
+				}
+			}
+		}
+		if dmg > 0 && m.Tactic == night.Flank && m.Flanked(px, py, s.mobs) {
+			dmg *= 2
+		}
+		if dmg > 0 && (m.Tactic == night.Silk || mazeKey(parent)) && !clearRay(m.X, m.Y, px, py, func(x, y int) bool { return s.walkable(parent, x, y) }) {
+			dmg = 0
+		}
+		if dmg > 0 {
+			hurts[cid] += levelDamage(dmg, level, m.Level)
+		}
+	}
+	s.freezeMobsAtLocked(now)
+	s.fieldMu.Unlock()
+	s.publishRescue(round, wall)
+	for _, sn := range snaps {
+		dmg := hurts[sn.cid]
+		if dmg <= 0 {
+			continue
+		}
+		sn.c.mu.Lock()
+		if sn.canTakeHit() {
+			sn.c.hurt(dmg)
+		}
+		sn.c.mu.Unlock()
+	}
+}
+
+// Trivial hunts do not restore HP/MP. Ease incoming hits when revisiting
+// them, without restoring XP, rune drops or on-kill healing.
+func levelDamage(hit, level, mob int) int {
+	if hit <= 0 || level-mob <= 20 {
+		return hit
+	}
+	return max(1, hit*(100-min(75, 4*(level-mob-20)))/100)
+}
+
+// Front-line characters take more simultaneous strikes at melee range.
+func (a *actor) fieldDamage(dmg, now int) int {
+	switch a.job {
+	case 1:
+		dmg = max(1, dmg*60/100)
+	case 90:
+		dmg = max(1, dmg*(63-min(10, max(0, 70-a.level)/2))/100)
+	case 5:
+		dmg = max(1, dmg*(74-min(12, max(0, 70-a.level)/2))/100)
+	case 2, 6:
+		dmg = max(1, dmg*90/100)
+	case 4:
+		// Help a new priest finish the first few wolves. Halve the
+		// reduction at level 4 and retire it at the first farm checkpoint.
+		if dmg > 0 && a.level < 5 && night.OpenHunt(a.zoneKey) && a.climb == nil && a.maze.ID == 0 {
+			reduction := min(2, 5-a.level) * 10
+			dmg = max(1, dmg*(100-reduction)/100)
+		}
+	}
+	// Protect beginners while they learn to kite. Only public hunts use
+	// the stronger mage curve. Private encounters keep their old values.
+	if (a.job == 2 || a.job == 3) && a.level < 40 && night.OpenHunt(a.zoneKey) && a.climb == nil && a.maze.ID == 0 {
+		cut := min(5, (40-a.level)/4)
+		if a.job == 2 {
+			cut = min(10, (40-a.level)/2)
+		}
+		dmg = max(1, dmg*(100-cut)/100)
+	}
+	return a.runicHit(dmg, now)
+}
+
+func (n *nxConn) hurt(dmg int) {
+	if dmg <= 0 {
+		return
+	}
+	a := n.act
+	now := int(n.s.cap.Tick())
+	dmg = a.fieldDamage(dmg, now)
+	if dmg == 0 {
+		n.writeSnapshot()
+		return
+	}
+	down := a.hp <= dmg
+	hit := nxstore.FieldImpact{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: a.hp - dmg, Layer: a.layer, CampPenalty: down && a.level > 20 && a.job != 90}
+	if a.climb != nil {
+		hit.X, hit.Y = 48, 32
+	}
+	if down {
+		hit.HP, hit.Layer = a.maxHP, 0
+		if dataspec.Town(a.mapKey) {
+			hit.X, hit.Y = birthX, birthY
+		} else {
+			if a.climb == nil {
+				hit.X, hit.Y = (a.x/dataspec.FieldWidth)*dataspec.FieldWidth+8, 32
+			}
+		}
+	}
+	if a.maze.ID != 0 {
+		p := a.maze.Site
+		hit.MapKey, hit.X, hit.Y = p.Map, p.X, p.Y
+	}
+	var rev int64
+	var err error
+	if hit.CampPenalty || (a.job != 90 && a.wearableArmour) {
+		hit.Roll = night.Basis(a.cid, 0, int(n.s.cap.Tick()), "item.wear")
+		rev, err = n.s.dir.SaveImpact(a.cid, hit)
+	} else {
+		err = n.s.dir.SavePlace(a.cid, hit.MapKey, hit.X, hit.Y, hit.Board, hit.HP, hit.Layer)
+	}
+	if err != nil {
+		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeMissing, 0, 0))
+		return
+	}
+	if rev > 0 {
+		a.bagRev = rev
+	}
+	if a.climb != nil {
+		if down {
+			a.changeFloor(0)
+		} else {
+			hit.X, hit.Y = a.x, a.y
+		}
+	} else if down {
+		a.resetLifeMotion()
+	}
+	if a.maze.ID != 0 {
+		hit.X, hit.Y = a.x, a.y
+		if down {
+			hit.X, hit.Y = mazeStartX, mazeStartY
+		}
+	}
+	a.restReady = 0
+	a.hp, a.x, a.y, a.layer = hit.HP, hit.X, hit.Y, hit.Layer
+	if down {
+		n.cancelEscort()
+		a.returns++
+		a.swing = night.Swing{}
+		a.zoneKey = zoneAt(a.mapKey, a.x, a.y)
+	}
+	n.noteLocked()
+	n.writeSnapshot()
+	if down && a.returns == 1 && a.maze.ID == 0 && n.offered&contract.BitFieldUI != 0 {
+		var hint string
+		switch {
+		case a.job == 4 && a.level < 5 && (a.zoneKey == "grassland.farm" || a.zoneKey == "grassland.ravine"):
+			hint = "先去农田(24,32)打乳狼。遇狼群，锁定一只打到底。"
+		case a.level >= 40 && a.shortDose && now < a.pots.HPUntil && night.OpenHunt(a.zoneKey):
+			hint = "中生命药回800点，和小瓶共用冷却。"
+		}
+		if hint != "" {
+			n.write(wire.MsgText, textBody(a.scene, 0, "营地", hint))
+		}
+	}
+}
+
+// C03 §2.3. Freeze offensive stats at commitment. Geometry, armour, facing
+// and the individual target's critical roll still belong to each impact.
+type strikePower struct {
+	attack, level, critBonus int
+	mastery                  jobMastery
+	spent                    int // points paid at commitment, shared by all finisher segments
+	hands                    nxstore.CastHands
+}
+
+// Previews are side-effect free. Pay once after validation at the end of
+// windup, even if every later segment misses. An empty finisher still works.
+func (a *actor) previewCoeff(id, base int) int {
+	switch id {
+	case night.PiercingShot:
+		return a.focus.Coeff(base)
+	case 406, 505, 506:
+		return base * (100 + 6*a.charge) / 100
+	}
+	return base
+}
+
+func (a *actor) commitStrike(id, base int) (int, strikePower) {
+	coeff, power := a.previewCoeff(id, base), a.skillPower(id)
+	switch id {
+	case night.PiercingShot:
+		a.focus.Reset()
+	case 406, 505, 506:
+		power.spent = a.charge
+		a.charge, a.lastSkill = 0, 0
+	}
+	return coeff, power
+}
+
+// The beta schools use direct skills and whole stacks. A job tier never
+// adds stacks, modifies the listed skill coefficient or applies twice to
+// derived hits. The jobless path still uses its original learned skills.
+type jobMastery int
+
+func (m jobMastery) apply(base int) int { return base * (100 + int(m)) / 100 }
+
+func (a *actor) skillPower(id int) strikePower {
+	power := a.strikePower()
+	if id > 0 && id/100 == a.job {
+		power.mastery = jobMastery(progress.MasteryTier("job", a.training.Job, a.level))
+		// One temporary rank on the matching skill only. Snapshot it
+		// with the job bonus at commitment, including shields and heals.
+		if id == a.offhand.skill {
+			power.mastery += 8
+		}
+	}
+	return power
+}
+
+func (a *actor) strikePower() strikePower {
+	attack, valid := a.attack()
+	if !valid {
+		attack = 0
+	}
+	return strikePower{attack: attack, level: a.level, critBonus: a.runes.hit + a.offhand.crit, hands: a.hands}
+}
+
+func (p strikePower) damage(a *actor, m *night.MobActor, eid uint32, coeff int) (int, bool) {
+	crit := eid != 0 && a.cid != 0 && night.Basis(a.cid, eid, a.critTick, "crit") < 1000+p.critBonus
+	direct := p.mastery.apply(night.Raw(p.attack, coeff))
+	raw := night.ResolveStrike(direct, m.Armor, p.level, night.B, crit, false, false)
+	return m.Incoming(a.x, a.y, raw), crit
+}
+
+// strike 优先锁定明确目标，仅 target=0 自动选择最近的可及目标。reach 为 0 时用普攻距离。
+// useSwing 为真时使用起手时主手武器的普攻间隔；技能冷却由调用方另记。
+// 没有目标，或普攻还在间隔里时，dmg 为 0，也不开始普攻冷却。
+func (s *NxServer) strike(a *actor, coeff, reach int, useSwing bool, target uint32) (dmg int, eid uint32, killed, elite bool, level, mx, my int) {
+	h := s.strikeOne(a, coeff, reach, useSwing, target)
+	return h.dmg, h.eid, h.killed, h.elite, h.level, h.mx, h.my
+}
+
+func (s *NxServer) strikeOne(a *actor, coeff, reach int, useSwing bool, target uint32) landHit {
+	return s.strikePoint(a, pendSeg{coeff: coeff, reach: reach, target: target}, useSwing)
+}
+
+func (s *NxServer) strikePoint(a *actor, seg pendSeg, useSwing bool) landHit {
+	s.fieldMu.Lock()
+	defer s.fieldMu.Unlock()
+	coeff, reach, target := seg.coeff, seg.reach, seg.target
+	mobs := a.foes(s)
+	if coeff <= 0 {
+		coeff = night.B
+	}
+	best := s.pointTarget(a, mobs, target, reach)
+	if best < 0 {
+		return landHit{}
+	}
+	ticks, _ := night.BasicProfile(a.mainTemplate)
+	if useSwing && !a.swing.BeginWeapon(int(s.cap.Tick()), ticks) {
+		return landHit{}
+	}
+	m := &mobs[best]
+	power := seg.powerFor(a)
+	if power.attack <= 0 {
+		return landHit{}
+	}
+	dealt, crit := power.damage(a, m, uint32(best+1), coeff)
+	if useSwing {
+		dealt = night.BasicDamage(dealt, ticks)
+	}
+	hit := s.resolveHit(a, m, best, dealt)
+	hit.critical = crit
+	if seg.skill == night.Fireball && hit.dmg > 0 && !hit.killed {
+		a.ignite(m, hit.eid, seg, power)
+	}
+	return hit
+}
+
+func (a *actor) attack() (int, bool) {
+	naked, ok := a.naked(a.level)
+	if !ok {
+		return 0, false
+	}
+	eff, _, _ := progress.Effective(a.invested, a.level)
+	power, ok := progress.MainAttack(a.baseJob(), naked, eff, a.weaponBonus)
+	// Spellcasters lose more casts to windup against late mixed packs.
+	if a.job == 2 || a.job == 4 || a.job == 6 {
+		power = power * (100 + min(23, max(0, a.level-75)/2)) / 100
+	}
+	return power, ok
+}
+
+func inReach(job, dx, dy, reach int) bool {
+	if reach <= 0 {
+		return night.BasicReach(job, dx, dy)
+	}
+	return night.InReach(dx, dy, reach)
+}
+
+// landHit 是一次段结算对一个目标的落地结果。eid 为 0 表示空放未中。
+type landHit struct {
+	hits     attackers
+	first    *huntClaim
+	dmg      int
+	eid      uint32
+	critical bool
+	ember    bool
+	killed   bool
+	elite    bool
+	level    int
+	mx       int
+	my       int
+}
+
+// Reach checks the chosen centre at commit. The blast may extend beyond
+// casting range, but never around walls, across zones or onto dead mobs.
+// Resolve each selected target and its skill effect under one world lock.
+// No targets still produces a miss without refunding committed mana.
+func (s *NxServer) strikeArea(a *actor, seg pendSeg, sh night.Shape, locked bool) []landHit {
+	s.fieldMu.Lock()
+	defer s.fieldMu.Unlock()
+	return s.strikeAreaLocked(a, seg, sh, locked)
+}
+
+func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locked bool) []landHit {
+	coeff, reach, aim := seg.coeff, seg.reach, seg.aim
+	mobs := a.foes(s)
+	x, y := a.x, a.y
+	if locked {
+		x, y = aim.x, aim.y
+	}
+	if coeff <= 0 {
+		coeff = night.B
+	}
+	var cands []night.Cand
+	for i := range mobs {
+		m := &mobs[i]
+		if m.Zone != a.zoneKey || m.HP <= 0 {
+			continue
+		}
+		dx, dy := m.X-x, m.Y-y
+		if locked {
+			if !night.InReach(dx, dy, sh.R1) || !clearRay(x, y, m.X, m.Y, func(x, y int) bool { return a.canStand(s, x, y) }) {
+				continue
+			}
+		} else if !s.canHit(a, m, reach) {
+			continue
+		}
+		// A ground step ends at the selected cell, even on a short click.
+		// Clip by exact projection before the usual line width and cap.
+		if seg.skill == shadowSkill && a.castStep && (m.X-aim.x)*(aim.x-x)+(m.Y-aim.y)*(aim.y-y) > 0 {
+			continue
+		}
+		eid := uint32(i + 1)
+		cands = append(cands, night.Cand{Eid: eid, Selected: eid == seg.target, X: dx * 1000, Y: dy * 1000})
+	}
+	picked := aim.pick(sh, a.x, a.y, cands)
+	if len(picked) == 0 {
+		return []landHit{{}}
+	}
+	power := seg.powerFor(a)
+	if power.attack <= 0 {
+		return []landHit{{}}
+	}
+	out := make([]landHit, 0, len(picked))
+	for _, c := range picked {
+		m := &mobs[c.Eid-1]
+		dealt, crit := power.damage(a, m, c.Eid, coeff)
+		index := int(c.Eid) - 1
+		before := m.HP
+		hit := s.resolveHit(a, m, index, dealt)
+		hit.critical = crit
+		if seg.skill == 104 && a.job == 1 && a.climb == nil && !m.Elite && !m.WorldBoss && m.HP > 0 && m.HP < before {
+			s.threat[index].warCry(a.cid)
+		}
+		out = append(out, hit)
+	}
+	return out
+}
+
+func (s *NxServer) moveRate(a *actor) int {
+	speed := stepMilli
+	if a.walking {
+		speed = walkMilli
+	}
+	if a.zoneKey != "cave.well" || campAt(a.mapKey, a.x, a.y) {
+		return speed
+	}
+	s.fieldMu.Lock()
+	defer s.fieldMu.Unlock()
+	for i := range s.mobs {
+		m := &s.mobs[i]
+		if m.Zone == a.zoneKey && m.Webbed(a.x, a.y) {
+			return speed / 2
+		}
+	}
+	return speed
+}

@@ -1,0 +1,18 @@
+# M0 起装模板占位（实例化交 V04）
+[[template]]
+id = 1
+key = "warrior_t0"
+job = "warrior"
+pack = "core"
+
+[[template]]
+id = 2
+key = "mage_t0"
+job = "mage"
+pack = "core"
+
+[[template]]
+id = 3
+key = "archer_t0"
+job = "archer"
+pack = "core"

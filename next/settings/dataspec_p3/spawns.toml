@@ -1,0 +1,465 @@
+# spawns.toml — 刷怪布点表（04 号 §4 代表怪 → 每张开放图的常驻点）
+#
+# 契约（B6-6 起，校验在 server/internal/dataspec/spawn.go，判据写进载入期而不是"跑图看看"）：
+#   - monster 引用 monsters.toml 的 key，且该怪自己的 map 必须与本行 map 一致（串图=抄漏行）。
+#   - count = 常驻数（死亡不减少，重生后回到场上）；本图所有行之和必须落在
+#     [spawn_meta].map_min_mobs..map_max_mobs（40~60），少=挂机点空转，多=帧预算与AOI白烧。
+#   - band_min/band_max = 以**入图落点（birth）为心**的环形布点带（格）。
+#     设计口径"越深越硬"：低等级带贴门口，高等级带压图心外圈，玩家的练级路线
+#     就是从门口一路推到 110 格外。以前所有怪都撒在出生点 8~28 的一圈里
+#     （mob.go spawnPoint 写死），高等级图因此变成"门口一堆同级怪、深处空白"。
+#     band_max 上限 = 图内切半径 − edge_margin（256 图即 120）；band_min ≥ safe_radius。
+#   - respawn_s = 死后重生秒（0=取 [spawn_meta].respawn_default_s）；
+#     世界 Boss 行**不写 respawn_s**，刷新走 config [world_boss].respawn_hours 唯一口径。
+#   - world = true：本行是图上的世界 Boss 实例（怪行必须 boss+world_boss），
+#     每图最多 [world_boss].per_map 尊，全图实例数必须等于 [world_boss].count。
+#   - 布点资格 = 该图有 terrain/<map>.terrain（逐格权威在，才谈得上"落点可走"）。
+#     有 terrain 且非 safe 的图必须有布点；王都（safe=true）必须零布点。
+#   - 旧的 ring 键已删除：它只被 spawnPoint 拿去和 20 取min，实际不起作用（半死配置）。
+#
+# 等级阶梯（判据"新号 1→80 不断档"的可执行版；C2-1 抬到 1→160，二转前全程有同级怪）：
+# 1..160 每个玩家等级 L，
+# 都要在本表铺出的怪里存在 |怪级−L| ≤ [spawn_meta].ladder_tol(=6) 的对象；
+# 断档由载入期 fatal，不再靠人肉跑图发现。
+
+[spawn_meta]
+safe_radius = 8                # 出生/NPC 落点周围不许落怪的最小半径
+respawn_default_s = 15         # 行没写 respawn_s 时的缺省
+respawn_max_s = 7200           # 重生秒上限（区域 Boss 2h 档；世界 Boss 不吃这条）
+map_min_mobs = 40              # 单图常驻下限（04 号 §2 挂机锚：500~900 只/小时的产出前提）
+map_max_mobs = 60              # 单图常驻上限
+row_max_count = 12             # 单行上限：同一物种铺一排=视觉重复，不如加物种
+band_edge_margin = 8           # band_max ≤ min(w,h)/2 − 本值
+ladder_from = 1                # 不断档检查的玩家等级区间（C2-1 起判据口径 1→160）
+ladder_to = 160
+ladder_tol = 6                 # 允许的最大同级差：|怪级 − 玩家级| ≤ tol
+
+# ===== 翠风草原 grassland（Lv1~25 新手图，54 常驻） =====
+[[spawn]]
+map = "grassland"
+monster = "tuftkit"
+count = 8
+band_min = 10
+band_max = 24
+respawn_s = 10                 # 门口第一口：新手 1~5 级就在这圈里解决
+
+[[spawn]]
+map = "grassland"
+monster = "dunescarab"
+count = 7
+band_min = 12
+band_max = 28
+respawn_s = 10
+
+[[spawn]]
+map = "grassland"
+monster = "rockhorn"
+count = 8
+band_min = 16
+band_max = 36
+respawn_s = 12
+
+[[spawn]]
+map = "grassland"
+monster = "windlizard"
+count = 6
+band_min = 22
+band_max = 46
+respawn_s = 12
+
+[[spawn]]
+map = "grassland"
+monster = "galehound"
+count = 6
+band_min = 26
+band_max = 54
+respawn_s = 15
+
+[[spawn]]
+map = "grassland"
+monster = "rockhorn_chieftain"
+count = 1
+band_min = 30
+band_max = 60
+respawn_s = 120                # 精英：一转任务的计数怪，秒回=没赌注，太长=被抢点占坑
+
+[[spawn]]
+map = "grassland"
+monster = "azurebristle"
+count = 5
+band_min = 34
+band_max = 68
+respawn_s = 15
+
+[[spawn]]
+map = "grassland"
+monster = "duskcaster"
+count = 5
+band_min = 40
+band_max = 78
+respawn_s = 15
+
+[[spawn]]
+map = "grassland"
+monster = "greyplumed"
+count = 4
+band_min = 46
+band_max = 88
+respawn_s = 15
+
+[[spawn]]
+map = "grassland"
+monster = "bonesoldier"
+count = 4
+band_min = 52
+band_max = 98
+respawn_s = 18
+
+# ===== 地鸣洞窟 cave（Lv20~50，53 常驻） =====
+[[spawn]]
+map = "cave"
+monster = "webweaver"
+count = 9
+band_min = 10
+band_max = 28
+respawn_s = 12
+
+[[spawn]]
+map = "cave"
+monster = "gnawling"
+count = 7
+band_min = 14
+band_max = 34
+respawn_s = 12
+
+[[spawn]]
+map = "cave"
+monster = "stonebeetle"
+count = 7
+band_min = 18
+band_max = 42
+respawn_s = 12
+
+[[spawn]]
+map = "cave"
+monster = "gloomstabber"
+count = 6
+band_min = 24
+band_max = 52
+respawn_s = 15
+
+[[spawn]]
+map = "cave"
+monster = "rockarmguard"
+count = 6
+band_min = 30
+band_max = 62
+respawn_s = 15
+
+[[spawn]]
+map = "cave"
+monster = "cyclopsbrute"
+count = 5
+band_min = 36
+band_max = 72
+respawn_s = 15
+
+[[spawn]]
+map = "cave"
+monster = "bonearcher"
+count = 5
+band_min = 42
+band_max = 82
+respawn_s = 15
+
+[[spawn]]
+map = "cave"
+monster = "wailingshade"
+count = 5
+band_min = 48
+band_max = 96
+respawn_s = 18
+
+[[spawn]]
+map = "cave"
+monster = "cyclopsoverseer"
+count = 2
+band_min = 48
+band_max = 92
+respawn_s = 180
+
+[[spawn]]
+map = "cave"
+monster = "spiderqueen"
+count = 1
+band_min = 70
+band_max = 108
+respawn_s = 300                # 区域 Boss：5 分钟一轮，够"抢点"不够"刷"
+
+# ===== 霜鸣谷 frostvalley（Lv40~78，43 常驻 + 1 世界 Boss） =====
+[[spawn]]
+map = "frostvalley"
+monster = "frostcrawler"
+count = 8
+band_min = 10
+band_max = 28
+respawn_s = 12
+
+[[spawn]]
+map = "frostvalley"
+monster = "frostgolem"
+count = 7
+band_min = 16
+band_max = 38
+respawn_s = 15
+
+[[spawn]]
+map = "frostvalley"
+monster = "frostwolf"
+count = 7
+band_min = 22
+band_max = 46
+respawn_s = 12
+
+[[spawn]]
+map = "frostvalley"
+monster = "rimeterror"
+count = 6
+band_min = 28
+band_max = 58
+respawn_s = 15
+
+[[spawn]]
+map = "frostvalley"
+monster = "cryopriest"
+count = 6
+band_min = 34
+band_max = 68
+respawn_s = 15
+
+[[spawn]]
+map = "frostvalley"
+monster = "frostherald"
+count = 5
+band_min = 40
+band_max = 78
+respawn_s = 15
+
+[[spawn]]
+map = "frostvalley"
+monster = "rimehowler"
+count = 2
+band_min = 48
+band_max = 88
+respawn_s = 240
+
+[[spawn]]
+map = "frostvalley"
+monster = "icequeen"
+count = 1
+band_min = 60
+band_max = 100
+respawn_s = 600
+
+# 世界 Boss：刷新秒不写在行里（[world_boss].respawn_hours 是唯一口径，2h），
+# band 压到最外圈——"走到图角才看得见它"本身就是内测里那条社交线的成本。
+[[spawn]]
+map = "frostvalley"
+monster = "hoarcolossus"
+count = 1
+band_min = 84
+band_max = 112
+world = true
+
+# ===== 风语林 elfwood（Lv45~85，44 常驻；一转 80 枢纽图） =====
+[[spawn]]
+map = "elfwood"
+monster = "leafsprite"
+count = 9
+band_min = 10
+band_max = 26
+respawn_s = 12
+
+[[spawn]]
+map = "elfwood"
+monster = "thornsprite"
+count = 8
+band_min = 14
+band_max = 32
+respawn_s = 12
+
+[[spawn]]
+map = "elfwood"
+monster = "bramblefiend"
+count = 6
+band_min = 20
+band_max = 44
+respawn_s = 15
+
+[[spawn]]
+map = "elfwood"
+monster = "venomspore"
+count = 6
+band_min = 26
+band_max = 52
+respawn_s = 15
+
+[[spawn]]
+map = "elfwood"
+monster = "sporecaller"
+count = 5
+band_min = 34
+band_max = 66
+respawn_s = 15
+
+[[spawn]]
+map = "elfwood"
+monster = "thornelder"
+count = 2
+band_min = 40
+band_max = 74
+respawn_s = 180
+
+[[spawn]]
+map = "elfwood"
+monster = "mosscolossus"
+count = 5
+band_min = 48
+band_max = 86
+respawn_s = 18
+
+[[spawn]]
+map = "elfwood"
+monster = "thornmatriarch"
+count = 2
+band_min = 58
+band_max = 96
+respawn_s = 240
+
+[[spawn]]
+map = "elfwood"
+monster = "eldertreant"
+count = 1
+band_min = 72
+band_max = 108
+respawn_s = 7200               # 区域 Boss 2h 档（世界 Boss 才吃 [world_boss]，两者不同口径）
+
+# 试炼场/活动图：无 terrain/<map>.terrain（未开）→ 不布点。
+# 开图三步一起做：跑 terraingen 出逐格 → 本表铺 40~60 → 世界 Boss 图再 +1 行（[world_boss].count 同步抬）。
+
+# ===== 登衡塔 tower（Lv75~110，42 常驻；C2-1 开图。band_max ≤ 56=64−8） =====
+[[spawn]]
+map = "tower"
+monster = "towergolem"
+count = 12
+band_min = 10
+band_max = 28
+respawn_s = 18
+
+[[spawn]]
+map = "tower"
+monster = "runesentry"
+count = 12
+band_min = 16
+band_max = 36
+respawn_s = 15
+
+[[spawn]]
+map = "tower"
+monster = "runearchon"
+count = 12
+band_min = 24
+band_max = 44
+respawn_s = 18
+
+[[spawn]]
+map = "tower"
+monster = "floorlord"
+count = 6
+band_min = 34
+band_max = 54
+respawn_s = 180                # 精英档（同棘老/霜脊狼头领口径）
+
+# ===== 沉沙海窟 sands（Lv100~140，49 常驻；C2-1 开图。弓箭手风筝区：远程/法系密度高） =====
+[[spawn]]
+map = "sands"
+monster = "vortexdrifter"
+count = 12
+band_min = 10
+band_max = 34
+respawn_s = 18
+
+[[spawn]]
+map = "sands"
+monster = "brineshade"
+count = 12
+band_min = 18
+band_max = 46
+respawn_s = 12
+
+[[spawn]]
+map = "sands"
+monster = "deepwatcher"
+count = 12
+band_min = 28
+band_max = 62
+respawn_s = 18
+
+[[spawn]]
+map = "sands"
+monster = "drownedmaw"
+count = 12
+band_min = 40
+band_max = 80
+respawn_s = 20
+
+[[spawn]]
+map = "sands"
+monster = "vortexmanta"
+count = 1
+band_min = 70
+band_max = 110
+respawn_s = 7200               # 区域 Boss 2h 档（同古树人/冰后口径）
+
+# ===== 枯焰荒原 wasteland（Lv130~165，41 常驻；C2-1 开图。开放 PK 区 + 最终世界 Boss） =====
+[[spawn]]
+map = "wasteland"
+monster = "ashenreaver"
+count = 12
+band_min = 10
+band_max = 34
+respawn_s = 18
+
+[[spawn]]
+map = "wasteland"
+monster = "ashenworm"
+count = 12
+band_min = 18
+band_max = 46
+respawn_s = 15
+
+[[spawn]]
+map = "wasteland"
+monster = "ashenwarlord"
+count = 4
+band_min = 30
+band_max = 66
+respawn_s = 180                # 精英档（开放 PK 区的高价值哨点）
+
+[[spawn]]
+map = "wasteland"
+monster = "emberfiend"
+count = 12
+band_min = 40
+band_max = 84
+respawn_s = 20
+
+# 最终世界 Boss：与霜鸣谷衡霜巨像同口径（world=true，刷新秒走 [world_boss].respawn_hours，
+# count 已在 config.toml 抬到 2）。压最外圈火坛带——走到图北才看得见它。
+[[spawn]]
+map = "wasteland"
+monster = "chaoslord"
+count = 1
+band_min = 80
+band_max = 116
+world = true

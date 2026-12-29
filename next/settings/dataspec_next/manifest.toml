@@ -1,0 +1,235 @@
+profile = "next"
+schema = 1
+release = 1
+rule_abi = 1
+tick_hz = 20
+spawn_map = "royalia"
+enabled = ["core"]
+
+[[pack]]
+  id = "core"
+  requires = []
+
+[[file]]
+  path = "world/places.toml"
+  kind = "place_catalog"
+  schema = 1
+  pack = "core"
+  sha256 = "09bdc0beb2f27b94d19c0567d9327e223af03fa0076f40262d8c52f62a461848"
+  visibility = "display"
+
+[[file]]
+  path = "world/config.toml"
+  kind = "world_config"
+  schema = 1
+  pack = "core"
+  sha256 = "73a2bb8495d24e704bbd137634ffdd4bf17e1679fc7035b950eae5590d9b1d5f"
+  visibility = "server"
+
+[[file]]
+  path = "maps/maps.toml"
+  kind = "map_list"
+  schema = 1
+  pack = "core"
+  sha256 = "7276f00f7497196833fefa4600868dcd23dfb5eef64fc04823e0d156229c68e1"
+  visibility = "server"
+
+[[file]]
+  path = "maps/zones.toml"
+  kind = "zone_list"
+  schema = 1
+  pack = "core"
+  sha256 = "982ae8a1ee9d257db2743b882c2d3453457cb8c9c4251f13a6f7ebe77aff10a4"
+  visibility = "server"
+
+[[file]]
+  path = "maps/stations.toml"
+  kind = "station_list"
+  schema = 1
+  pack = "core"
+  sha256 = "2f3457e54814b5baf64e6e85c9a3758e58f60cd76491924a1f685fc3cacd810e"
+  visibility = "server"
+
+[[file]]
+  path = "maps/sites.toml"
+  kind = "site_list"
+  schema = 1
+  pack = "core"
+  sha256 = "a660f896e8a6e8bd75dd0552f8e00625dd9283f94216bc90277f1281ef71f3a5"
+  visibility = "server"
+
+[[file]]
+  path = "maps/fixtures.txt"
+  kind = "fixture_list"
+  schema = 1
+  pack = "core"
+  sha256 = "2d4e3638915fbe1033e14b3421fba81ee093280b12ff1c5d901b2d58bcfb5831"
+  visibility = "server"
+
+[[file]]
+  path = "classes/classes.toml"
+  kind = "class_list"
+  schema = 1
+  pack = "core"
+  sha256 = "db17ef0cd6845d1aa414ee7b95ae59b5e0871872fda2496b68ac6f5eb44ad35e"
+  visibility = "server"
+
+[[file]]
+  path = "looks/looks.toml"
+  kind = "look_list"
+  schema = 1
+  pack = "core"
+  sha256 = "83fd1d90c40a0a5d8165b51524c5bad7e971694be01574fc51b0e89ee6acc98e"
+  visibility = "display"
+
+[[file]]
+  path = "birth/schemes.toml"
+  kind = "birth_scheme"
+  schema = 1
+  pack = "core"
+  sha256 = "4b550389253b0dc18f31cff7ef7457079c2d60692b21ffa7ace980667f0a7b7e"
+  visibility = "server"
+
+[[file]]
+  path = "starter/templates.toml"
+  kind = "starter_template"
+  schema = 1
+  pack = "core"
+  sha256 = "62817c25b414538be13a3dc97770fe95806eddcd053dcdd296a1ba56567ecdd6"
+  visibility = "server"
+
+[[file]]
+  path = "items/items.toml"
+  kind = "item_list"
+  schema = 1
+  pack = "core"
+  sha256 = "9a5fab717c0f9a59bad31428a2edb73674181b61c3344b388d418b69bdd6463d"
+  visibility = "server"
+
+[[file]]
+  path = "runes/runes.toml"
+  kind = "rune_rules"
+  schema = 1
+  pack = "core"
+  sha256 = "07feec23f75e10095dcc6e3da055e969b5c3edfcc37870f718944b322da206e5"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/royalia.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "7f25d957c06168a835714a4a7a9afbfff131b77440dd75c726bc5f4dcff43807"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/grassland.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "b36a31c70d811b5dd49365dd6bc182e9835684deeabee3659f984e1a5187bb39"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/cave.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "fead655a2ba0c6daf3a7fb56a48b339d849be5f2483fce8965697671c255b595"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/frostvalley.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "8bf2cf567fc66670a32b49cda658a47292af89370ad9b8378892d9bb00254865"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/elfwood.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "20d2ff94408e88abcc270d0f65d0133d3862e0efd3136dc3650bab0267028d4e"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/tower.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "cbe37d914193fc398a328b7d61f0d9b86cb158e0ce7cf4939ae50bb2ab0b88ad"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/sands.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "114747856253f48bb897686850ca0552c3eb47ab9c97bdfbe3b03909fa7771a0"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/wasteland.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "47f16c3927174ed6f846c702765df9f367020791cf076f210cb9d773d3e2bbef"
+  visibility = "server"
+
+[[file]]
+  path = "ui/index.toml"
+  kind = "ui_index"
+  schema = 1
+  pack = "core"
+  sha256 = "2df48441ee0cce62a9d1cb9ac3d8027a76cad6570d41e31d5a5fbba781b50430"
+  visibility = "display"
+
+[[file]]
+  path = "assets/index.toml"
+  kind = "asset_index"
+  schema = 1
+  pack = "core"
+  sha256 = "87e1bc7331968a64a346b3944009e1a652e8828939dff18547b5bf6bb7aa0044"
+  visibility = "asset"
+
+[[file]]
+  path = "terrain/sylvan.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "f352a0f5411881c0ce527d28bfd5af25201092311c7e09361291db185b9b082a"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/greenmarch.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "5d5b48ae2fcecf90e420c9700607f1e6179ca2d2fffe8bb1c3bcf13ceff08ec2"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/arcana.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "b9abb00d36ec06650c945aa65be23cbb77681888610314ac052560fb68060a60"
+  visibility = "server"
+
+[[file]]
+  path = "terrain/shadowmoor.terrain"
+  kind = "terrain"
+  schema = 1
+  pack = "core"
+  sha256 = "c93c61f3cbd42c578fb2001100daf88a21752d7ebedee0ecb5150bf80de91b79"
+  visibility = "server"
+
+[[file]]
+  path = "maps/mazes.toml"
+  kind = "maze_list"
+  schema = 1
+  pack = "core"
+  sha256 = "ca9dadef3d538d8be119e6b838a1cdcc8f3b40033c9aa61c9c5937f7f4d2db85"
+  visibility = "server"

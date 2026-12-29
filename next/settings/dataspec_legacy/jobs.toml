@@ -1,0 +1,31 @@
+# jobs.toml — P2 转职试炼（数值/01 §4 三表流程：接受→计数→交付，断线可续）
+# 纪律：stage = 目标阶段（1=一阶初始）；level/fee = 门槛与转职费（01 号定稿 30万/100万）；
+#       kill_goal = 交付前累计击杀（简化自 01 号"三层洞窟 200 杀"，碎衡石/Boss 条件留 #TODO）；
+#       exp_bonus = 转职经验红利（01 号 §3 定稿：一转 +15%、二转 +25%，完成即累乘入面板）。
+# 文案按 job_dialog.state：0=条件不足 1=可接受 2=计数中 3=可交付 4=已三段。
+
+[[job]]
+stage = 2
+name = "一转"
+level = 80
+fee = 300000
+kill_goal = 200
+exp_bonus = 0.15
+text_lock = "你的力量还太稚嫩。达到 %L 级再来找我。"
+text_offer = "想成为真正的 %C 吗？完成试炼：讨伐 %G 只魔物，携 %F 晶币归来。"
+text_progress = "试炼进行中：%K / %G。别急，力量需要沉淀。"
+text_deliver = "很好，%K 击达成！缴纳 %F 晶币，我便为你烙印进阶纹章。"
+text_done = "你已站在更高的境界。去找下一位导师吧。"
+
+[[job]]
+stage = 3
+name = "二转"
+level = 140
+fee = 1000000
+kill_goal = 300
+exp_bonus = 0.25
+text_lock = "一转的荣耀还不够。达到 %L 级、精通二段技能再来。"
+text_offer = "真正的强者试炼：讨伐 %G 只魔物，携 %F 晶币归来。"
+text_progress = "大师之路：%K / %G。坚持下去。"
+text_deliver = "你的剑意已至化境！缴纳 %F 晶币，接受最终封号。"
+text_done = "三段之上，传说由你书写。（当前已达最高阶段）"

@@ -1,0 +1,36 @@
+# PC 六职起装
+[[template]]
+id = 4
+key = "priest_t0"
+job = "priest"
+pack = "core"
+
+[[template]]
+id = 5
+key = "nightblade_t0"
+job = "nightblade"
+pack = "core"
+
+[[template]]
+id = 6
+key = "warlock_t0"
+job = "warlock"
+pack = "core"
+
+[[template]]
+id = 1
+key = "warrior_t0"
+job = "warrior"
+pack = "core"
+
+[[template]]
+id = 2
+key = "mage_t0"
+job = "mage"
+pack = "core"
+
+[[template]]
+id = 3
+key = "archer_t0"
+job = "archer"
+pack = "core"

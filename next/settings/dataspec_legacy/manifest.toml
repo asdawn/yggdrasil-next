@@ -1,0 +1,101 @@
+# manifest.toml — dataspec 表清单与版本
+# 用途：服务端加载器按本清单校验 table_ver 与文件对应关系。
+# 生成日期：2026-12-12 数值文档 v0.2/v1.0 → dataspec 首轮转换。
+# 通用单位约定：
+#   - 概率类：ir_permil=千分比；*_wan=万分比；*_pct/percent=百分数（各表行内有注释）。
+#   - 费用类：晶币（zen/金币为文档口径，字段注释注明）。
+#   - "文档没有的不编造"：所有 #TODO 为文档缺失项，等待数值文档细化后回填。
+
+[[table]]
+name = "classes"
+file = "classes.toml"
+table_ver = 1
+note = "3 职业：初始属性/成长/转职(80/140)/各 4 技能；tier 按表内行序暂定，二转技=4（#TODO 文档未标阶）"
+
+[[table]]
+name = "monsters"
+file = "monsters.toml"
+table_ver = 1
+note = "04 号 §4 全录 47 只（B6-6 前 28 → 新增 19 铺满 1→80 级阶梯）；id 段 1000+/2000+/3000+；EXP 公式实时算，Boss 存 exp_mult。载入期闸门：ir_permil 普通 100~300（04 号 §3.1 实际取 160~220）、精英/Boss 400~1500、ai 必须命中 mobSpeed 枚举、id/key 唯一、dmg 区间不倒挂、HP>0、map 必须存在"
+
+[[table]]
+name = "spawns"
+file = "spawns.toml"
+table_ver = 1
+note = "P6 B6-6 刷怪布点：一行=一个以入图落点为心的环形带（4 开放图 38 行、单图常驻 43~54）。契约与判据在 server/internal/dataspec/spawn.go：密度 40~60、单行 ≤12、band ∈ [safe_radius, 内切−margin]、1→80 每级 |怪级−L| ≤6 无断档、布点资格=有 terrain、safe 图零布点、world 行数 == config [world_boss].count。旧 ring 键已删（半死配置）"
+
+[[table]]
+name = "npcs"
+file = "npcs.toml"
+table_ver = 1
+note = "NPC 布点与职能（func=shop/enhance/mix/…）；B6-5 起含两位 `func=\"mix\"` 羽翼匠（model 3106）。校验与商店图可达性在 shops/npcs 交叉闸"
+
+[[table]]
+name = "shops"
+file = "shops.toml"
+table_ver = 1
+note = "货架：NPC → 商品行（价/赛季锁/需求档）。翅膀等产出件被 validateWings 拦在货架之外"
+
+[[table]]
+name = "enhance"
+file = "enhance.toml"
+table_ver = 1
+note = "+1~+9 宝石直敲（bless_direct）9 条 + +10~+15 混沌合成（chaos_mix）6 条 + 翅膀 3 代配方；首发开 +11/1 代翅膀"
+
+[[table]]
+name = "drops"
+file = "drops.toml"
+table_ver = 1
+note = "IR 分层 4+1 条（普通 4 档 + 精英区间）、独立 roll 7 项（万分比）+ 金币独立段 [zen]、吉兆 5%、卓越条数 70/22/8、拾取保护"
+
+[[table]]
+name = "items"
+file = "items.toml"
+table_ver = 1
+note = "P0 装备主表：3 职业武器 T1~T4 各 4 把 + 通用防具 5 槽 ×4 档 = 32 件；slot 1~6（7=翅膀预留）；plus_atk/plus_def 为强化成长系数（P1 接线）；命名已原创化 [新设]"
+
+[[table]]
+name = "maps"
+file = "maps.toml"
+table_ver = 1
+note = "首发 12 图（9 主线 + 2 活动 + 1 彩蛋），03 号 v0.2 放大后尺寸；全部出生坐标缺失 #TODO 待 03 号细化"
+
+[[table]]
+name = "config"
+file = "config.toml"
+table_ver = 1
+note = "全局：等级上限 200、tick 20Hz、经验公式参数（04 号 §1）、死亡惩罚、组队、拾取、世界 Boss；P2 起含 [session]（SUSPENDED TTL/城镇图）"
+
+[[table]]
+name = "portals"
+file = "portals.toml"
+table_ver = 1
+note = "P2 传送口 8 点（王都↔草原↔洞窟↔霜鸣谷↔风语林 双向链）；level=进目标图门槛，取 03 号 §1 推荐 Lv 段下限留余量"
+
+[[table]]
+name = "jobs"
+file = "jobs.toml"
+table_ver = 1
+note = "P2 转职试炼（01 号 §4 三表：接受→计数→交付）：一转 Lv80/200 杀/30 万，二转 Lv140/300 杀/100 万；红利 +15%/+25%（§3 定稿）；碎衡石/Boss 子条件 #TODO"
+
+[[table]]
+name = "structures"
+file = "structures.toml"
+table_ver = 1
+note = "P5 建筑/障碍矩形（左下闭右上开）：王都城墙+门洞+8 类功能建筑、草原农庄/乱石/木栅、洞窟岩柱走廊、霜谷冰晶断墙、风语林精灵屋与世界树，共 5 图 58 块。**P5 决策修订后仅作外观层**（贴图键/遮挡高度/雷达描边），可走性由 terrain/ 裁决。"
+
+[[table]]
+name = "terrain"
+file = "terrain/<map>.terrain"
+table_ver = 1
+note = "P5 逐格可走性权威数据（原创摆位，非 0.97k TerrainNN.att 转换物）。文本 RLE：每行 `y len:state...`，state 0 可走/1 阻挡，未列出的 y 行=全可走。5 图共 182 行 / 2043 阻挡格 / 5.8KB（原版逐格 .att 是 64KB/图）。生成与漂移对账：server/cmd/terraingen -gen | -check | -dump <map>。"
+
+# ===== 已知文档疑点汇总 =====
+# 1) 01 号 §3 转职红利 +15%/+25% vs §4 表内"一转完成奖励 +10% 经验"不一致 → 采 §3 定稿值。
+# 2) 01 号 §3 精英/Boss 经验倍率 1.5×/2.0× vs 04 号 §1 的 1.8×/2.5× → 采 04 号（v1.0 较新），
+#    且 04 号 §4 表内精英怪 EXP 数值未体现 ×1.8，需复核。
+# 3) 04 号 §4 早期只 24 只代表怪（草原6/洞窟6/霜鸣4/风语2/塔2/沉沙2/枯焰2），未达"每图 6 只 × 开放图"
+#    的设计量 → B6-6 补到 47 只，把 1→80 级阶梯铺满（新增段的数值锚见 04 号 §4.1）。
+# 4) 03 号无任何门/NPC/出生点具体坐标（仅有 ×2 换算规则）→ maps 表 birth 全 #TODO。
+# 5) 01 号 §5 技能"阶→段"列未在表内分行标注 tier → classes 表按行序暂定。
+# 6) 旋风扫/冰陨/战吼/风之步的 AoE 半径、基准 CD 等文档未给 → 仅存已知字段并 #TODO。

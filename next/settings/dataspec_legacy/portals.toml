@@ -1,0 +1,174 @@
+# portals.toml — P2 传送口布点（服务端详细设计 §2 多图路由）
+# 纪律：id 永不复用；map/x/y = 传送口所在图与坐标（出生圈附近，E 键 3 格内可达）；
+#       to = 目标图 key；to_x/to_y = 落点；level = 进入目标图所需等级（0=不限）。
+# 链路：王都↔草原↔洞窟↔霜鸣谷↔风语林（03 号 §1 主线序）；塔/沉沙/枯焰待 P3 活动接线。
+
+[[portal]]
+id = 1
+key = "ry_gr"
+name = "翠风草原"
+map = "royalia"
+x = 128
+y = 131
+to = "grassland"
+to_x = 128
+to_y = 129
+level = 1
+
+[[portal]]
+id = 2
+key = "gr_ry"
+name = "罗兰斯王都"
+map = "grassland"
+x = 131
+y = 128
+to = "royalia"
+to_x = 128
+to_y = 128
+level = 0
+
+[[portal]]
+id = 3
+key = "gr_cv"
+name = "地鸣洞窟"
+map = "grassland"
+x = 125
+y = 128
+to = "cave"
+to_x = 128
+to_y = 129
+level = 15
+
+[[portal]]
+id = 4
+key = "cv_gr"
+name = "翠风草原"
+map = "cave"
+x = 131
+y = 128
+to = "grassland"
+to_x = 125
+to_y = 128
+level = 0
+
+[[portal]]
+id = 5
+key = "cv_fv"
+name = "霜鸣谷"
+map = "cave"
+x = 128
+y = 131
+to = "frostvalley"
+to_x = 128
+to_y = 129
+level = 35
+
+[[portal]]
+id = 6
+key = "fv_cv"
+name = "地鸣洞窟"
+map = "frostvalley"
+x = 131
+y = 128
+to = "cave"
+to_x = 128
+to_y = 125
+level = 15
+
+[[portal]]
+id = 7
+key = "fv_ew"
+name = "风语林"
+map = "frostvalley"
+x = 125
+y = 128
+to = "elfwood"
+to_x = 128
+to_y = 129
+level = 50
+
+[[portal]]
+id = 8
+key = "ew_fv"
+name = "霜鸣谷"
+map = "elfwood"
+x = 131
+y = 131
+to = "frostvalley"
+to_x = 125
+to_y = 128
+level = 35
+
+# ===== C2-1 高级三图链（elfwood→tower→sands→wasteland，门槛 85/110/140） =====
+# 回程腿按老口径收低一档（tw_ew=50 / sd_tw=85 / wl_sd=110）：回得去，才敢往前推。
+[[portal]]
+id = 9
+key = "ew_tw"
+name = "登衡塔"
+map = "elfwood"
+x = 125
+y = 125
+to = "tower"
+to_x = 64
+to_y = 61
+level = 85
+
+[[portal]]
+id = 10
+key = "tw_ew"
+name = "风语林"
+map = "tower"
+x = 61
+y = 64
+to = "elfwood"
+to_x = 128
+to_y = 126
+level = 50
+
+[[portal]]
+id = 11
+key = "tw_sd"
+name = "沉沙海窟"
+map = "tower"
+x = 67
+y = 64
+to = "sands"
+to_x = 128
+to_y = 126
+level = 110
+
+[[portal]]
+id = 12
+key = "sd_tw"
+name = "登衡塔"
+map = "sands"
+x = 125
+y = 128
+to = "tower"
+to_x = 64
+to_y = 66
+level = 85
+
+[[portal]]
+id = 13
+key = "sd_wl"
+name = "枯焰荒原"
+map = "sands"
+x = 131
+y = 128
+to = "wasteland"
+to_x = 128
+to_y = 126
+level = 140
+
+[[portal]]
+id = 14
+key = "wl_sd"
+name = "沉沙海窟"
+map = "wasteland"
+x = 125
+y = 128
+to = "sands"
+to_x = 128
+to_y = 131
+level = 110

@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "base": "directory containing this file",
+  "repositories": [
+    {
+      "id": "server",
+      "name": "yggdrasil-next",
+      "directory": "yggdrasil",
+      "scope": "设定、索引、协议与服务端",
+      "url": "https://github.com/asdawn/yggdrasil-next",
+      "clone": "https://github.com/asdawn/yggdrasil-next.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-next.git",
+      "branch": "master",
+      "path": ".",
+      "entry": "next/src/server",
+      "requires": [],
+      "legacyPaths": {
+        "next/settings/": "next/settings/",
+        "next/src/server/": "next/src/server/",
+        "next/src/proto/": "next/src/proto/",
+        "next/src/scripts/": "next/src/scripts/",
+        "next/src/deploy/": "next/src/deploy/",
+        "next/doc/world/": "next/doc/world/",
+        "next/doc/balance/": "next/doc/balance/",
+        "next/doc/careers/": "next/doc/careers/",
+        "next/开发指导/": "next/开发指导/",
+        "next/游戏树/": "next/游戏树/",
+        "next/执行记录/": "next/执行记录/"
+      },
+      "checks": [
+        "cd next/src/server && go test -mod=readonly -count=1 ./..."
+      ]
+    },
+    {
+      "id": "current",
+      "name": "yggdrasil-current",
+      "scope": "旧版 P6 独立工程",
+      "url": "https://github.com/asdawn/yggdrasil-current",
+      "clone": "https://github.com/asdawn/yggdrasil-current.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-current.git",
+      "branch": "master",
+      "path": "../yggdrasil-current",
+      "entry": "src/server",
+      "requires": [],
+      "legacyPaths": {
+        "current/": "."
+      },
+      "checks": [
+        "cd src/server && go test -mod=readonly -count=1 ./..."
+      ]
+    },
+    {
+      "id": "esp32",
+      "name": "yggdrasil-client-esp",
+      "scope": "ESP32 固件和桌面模拟器",
+      "url": "https://github.com/asdawn/yggdrasil-client-esp",
+      "clone": "https://github.com/asdawn/yggdrasil-client-esp.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-client-esp.git",
+      "branch": "master",
+      "path": "../yggdrasil-client-esp",
+      "entry": "platformio.ini",
+      "requires": [
+        "yggdrasil-next"
+      ],
+      "legacyPaths": {
+        "next/client/esp32/": ".",
+        "next/src/firmware/": "legacy/firmware/"
+      },
+      "checks": [
+        "python3 -B tools/pack.py --check",
+        "python3 -B sim/play.py --verify",
+        "pio run -e xiaomiao"
+      ]
+    },
+    {
+      "id": "cui",
+      "name": "yggdrasil-client-cui",
+      "scope": "终端客户端和截图",
+      "url": "https://github.com/asdawn/yggdrasil-client-cui",
+      "clone": "https://github.com/asdawn/yggdrasil-client-cui.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-client-cui.git",
+      "branch": "master",
+      "path": "../yggdrasil-client-cui",
+      "entry": "play.py",
+      "requires": [
+        "yggdrasil-next"
+      ],
+      "legacyPaths": {
+        "next/client/cui/": "."
+      },
+      "checks": [
+        "go test -mod=readonly ./...",
+        "python3 -B play.py --verify"
+      ]
+    },
+    {
+      "id": "3d",
+      "name": "yggdrasil-client-3d",
+      "scope": "Godot 3D、共用图形客户端、音画素材和模型",
+      "url": "https://github.com/asdawn/yggdrasil-client-3d",
+      "clone": "https://github.com/asdawn/yggdrasil-client-3d.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-client-3d.git",
+      "branch": "master",
+      "path": "../yggdrasil-client-3d",
+      "entry": "next/client/3d/project.godot",
+      "requires": [
+        "yggdrasil-next"
+      ],
+      "legacyPaths": {
+        "next/client/3d/": "next/client/3d/",
+        "next/src/client/": "next/src/client/",
+        "next/src/demo3d/": "next/src/demo3d/",
+        "next/src/godot/": "next/src/godot/",
+        "next/src/preview/": "next/src/preview/",
+        "next/art/": "next/art/",
+        "next/models/": "next/models/",
+        "next/doc/art/": "next/doc/art/",
+        "next/doc/models/": "next/doc/models/",
+        "next/doc/hud/": "next/doc/hud/",
+        "next/doc/commissions/": "next/doc/commissions/",
+        "next/开发指导/英灵与神灵预览/": "next/开发指导/英灵与神灵预览/",
+        "next/开发指导/详设/设定图/": "next/开发指导/详设/设定图/",
+        "next/src/test/img/": "next/src/test/img/",
+        "next/tools/play_3d.py": "next/tools/play_3d.py",
+        "next/tools/coins/": "next/tools/coins/",
+        "模型风格.md": "模型风格.md"
+      },
+      "checks": [
+        "python3 -B next/tools/sync_data.py --check",
+        "python3 -B next/tools/play_3d.py --verify",
+        "python3 -B next/tools/check_art_release.py --tree-only"
+      ]
+    },
+    {
+      "id": "art",
+      "name": "yggdrasil-art",
+      "scope": "美术原稿、模型、设定图与制作资料",
+      "url": "https://github.com/asdawn/yggdrasil-art",
+      "clone": "https://github.com/asdawn/yggdrasil-art.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-art.git",
+      "branch": "master",
+      "path": "../yggdrasil-art",
+      "entry": "README.md",
+      "requires": [],
+      "legacyPaths": {},
+      "checks": [
+        "python -B compare_client.py"
+      ]
+    }
+  ]
+}

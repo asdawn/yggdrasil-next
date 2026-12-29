@@ -1,0 +1,13 @@
+# 每天 04:30 备份一轮（低峰）。Persistent=true 让"到点时机器正好关机"的情况在开机后补跑，
+# 这一条对备份脚本尤其重要：漏一天没人会发现，直到需要那一天的时候。
+[Unit]
+Description=每天为 Reliquia 存档做一次异地快照
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=reliquia-backup.service
+
+[Install]
+WantedBy=timers.target

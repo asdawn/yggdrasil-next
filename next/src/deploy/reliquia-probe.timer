@@ -1,0 +1,13 @@
+# 每分钟一次。OnUnitActiveSec 而不是 OnUnitInactiveSec：只要上一轮跑完就重新计时，
+# 不会因为一轮卡住（超时 60s）而错位累积成一串同时触发的探活。
+[Unit]
+Description=每分钟探活 Reliquia
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=60
+AccuracySec=5s
+Unit=reliquia-probe.service
+
+[Install]
+WantedBy=timers.target

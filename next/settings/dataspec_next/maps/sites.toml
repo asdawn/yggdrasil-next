@@ -1,0 +1,793 @@
+# 安全区与商人。迈锡尼的可走格都安全。其余公共图每块有西营和东岗，切比雪夫半径 5。
+# 商人可以走动，折返点不出所在安全区。塔内十层是私场，不在这里。熔岩区与地下监牢之间的接缝仍是墙。
+
+[[safe]]
+key = "royalia.city"
+map = "royalia"
+whole = true
+
+[[merchant]]
+key = "royalia.potion"
+name = "迈锡尼药商"
+map = "royalia"
+safe = "royalia.city"
+moves = true
+path = [56, 30, 58, 30, 58, 28, 56, 28]
+
+[[merchant]]
+key = "royalia.smith"
+name = "迈锡尼铁匠"
+map = "royalia"
+safe = "royalia.city"
+moves = true
+path = [26, 36, 28, 36, 28, 34, 26, 34]
+
+[[merchant]]
+key = "royalia.market"
+name = "迈锡尼集市"
+map = "royalia"
+safe = "royalia.city"
+moves = true
+path = [69, 20, 67, 20, 67, 18, 69, 18]
+
+[[safe]]
+key = "sylvan.city"
+map = "sylvan"
+whole = true
+
+[[merchant]]
+key = "sylvan.potion"
+name = "精灵药商"
+map = "sylvan"
+safe = "sylvan.city"
+moves = true
+path = [57, 29, 58, 29]
+
+[[merchant]]
+key = "sylvan.smith"
+name = "精灵铁匠"
+map = "sylvan"
+safe = "sylvan.city"
+moves = true
+path = [27, 35, 28, 35]
+
+[[safe]]
+key = "arcana.city"
+map = "arcana"
+whole = true
+
+[[merchant]]
+key = "arcana.potion"
+name = "魔法药商"
+map = "arcana"
+safe = "arcana.city"
+moves = true
+path = [57, 29, 58, 29]
+
+[[merchant]]
+key = "arcana.smith"
+name = "魔法铁匠"
+map = "arcana"
+safe = "arcana.city"
+moves = true
+path = [27, 35, 28, 35]
+
+[[safe]]
+key = "grassland.farm.west"
+map = "grassland"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.farm.west.vendor"
+name = "阿尔戈斯·农田药商"
+map = "grassland"
+safe = "grassland.farm.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "grassland.farm.east"
+map = "grassland"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.farm.east.vendor"
+name = "阿尔戈斯·农田行商"
+map = "grassland"
+safe = "grassland.farm.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "grassland.ravine.west"
+map = "grassland"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.ravine.west.vendor"
+name = "阿尔戈斯·狼谷药商"
+map = "grassland"
+safe = "grassland.ravine.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "grassland.ravine.east"
+map = "grassland"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.ravine.east.vendor"
+name = "阿尔戈斯·狼谷行商"
+map = "grassland"
+safe = "grassland.ravine.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "grassland.quarry.west"
+map = "grassland"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.quarry.west.vendor"
+name = "阿尔戈斯·废矿场药商"
+map = "grassland"
+safe = "grassland.quarry.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "grassland.quarry.east"
+map = "grassland"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "grassland.quarry.east.vendor"
+name = "阿尔戈斯·废矿场行商"
+map = "grassland"
+safe = "grassland.quarry.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "cave.well.west"
+map = "cave"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.well.west.vendor"
+name = "西井药商"
+map = "cave"
+safe = "cave.well.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "cave.well.east"
+map = "cave"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.well.east.vendor"
+name = "西井行商"
+map = "cave"
+safe = "cave.well.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "cave.gallery.west"
+map = "cave"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.gallery.west.vendor"
+name = "克诺索斯·回廊药商"
+map = "cave"
+safe = "cave.gallery.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "cave.gallery.east"
+map = "cave"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.gallery.east.vendor"
+name = "克诺索斯·回廊行商"
+map = "cave"
+safe = "cave.gallery.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "cave.horn.west"
+map = "cave"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.horn.west.vendor"
+name = "克诺索斯·牛首厅药商"
+map = "cave"
+safe = "cave.horn.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "cave.horn.east"
+map = "cave"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "cave.horn.east.vendor"
+name = "克诺索斯·牛首厅行商"
+map = "cave"
+safe = "cave.horn.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "frostvalley.foot.west"
+map = "frostvalley"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.foot.west.vendor"
+name = "帕尔纳索斯·山脚药商"
+map = "frostvalley"
+safe = "frostvalley.foot.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "frostvalley.foot.east"
+map = "frostvalley"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.foot.east.vendor"
+name = "帕尔纳索斯·山脚行商"
+map = "frostvalley"
+safe = "frostvalley.foot.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "frostvalley.drift.west"
+map = "frostvalley"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.drift.west.vendor"
+name = "帕尔纳索斯·雪原药商"
+map = "frostvalley"
+safe = "frostvalley.drift.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "frostvalley.drift.east"
+map = "frostvalley"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.drift.east.vendor"
+name = "帕尔纳索斯·雪原行商"
+map = "frostvalley"
+safe = "frostvalley.drift.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "frostvalley.grotto.west"
+map = "frostvalley"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.grotto.west.vendor"
+name = "帕尔纳索斯·冰窟药商"
+map = "frostvalley"
+safe = "frostvalley.grotto.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "frostvalley.grotto.east"
+map = "frostvalley"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "frostvalley.grotto.east.vendor"
+name = "帕尔纳索斯·冰窟行商"
+map = "frostvalley"
+safe = "frostvalley.grotto.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "elfwood.post.west"
+map = "elfwood"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.post.west.vendor"
+name = "阿卡狄亚·哨所外围药商"
+map = "elfwood"
+safe = "elfwood.post.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "elfwood.post.east"
+map = "elfwood"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.post.east.vendor"
+name = "阿卡狄亚·哨所外围行商"
+map = "elfwood"
+safe = "elfwood.post.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "elfwood.grove.west"
+map = "elfwood"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.grove.west.vendor"
+name = "阿卡狄亚·古树林药商"
+map = "elfwood"
+safe = "elfwood.grove.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "elfwood.grove.east"
+map = "elfwood"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.grove.east.vendor"
+name = "阿卡狄亚·古树林行商"
+map = "elfwood"
+safe = "elfwood.grove.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "elfwood.blight.west"
+map = "elfwood"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.blight.west.vendor"
+name = "阿卡狄亚·腐化林地药商"
+map = "elfwood"
+safe = "elfwood.blight.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "elfwood.blight.east"
+map = "elfwood"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "elfwood.blight.east.vendor"
+name = "阿卡狄亚·腐化林地行商"
+map = "elfwood"
+safe = "elfwood.blight.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "sands.shoal.west"
+map = "sands"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.shoal.west.vendor"
+name = "亚特兰蒂斯·浅海遗迹药商"
+map = "sands"
+safe = "sands.shoal.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "sands.shoal.east"
+map = "sands"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.shoal.east.vendor"
+name = "亚特兰蒂斯·浅海遗迹行商"
+map = "sands"
+safe = "sands.shoal.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "sands.coral.west"
+map = "sands"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.coral.west.vendor"
+name = "亚特兰蒂斯·珊瑚城区药商"
+map = "sands"
+safe = "sands.coral.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "sands.coral.east"
+map = "sands"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.coral.east.vendor"
+name = "亚特兰蒂斯·珊瑚城区行商"
+map = "sands"
+safe = "sands.coral.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "sands.rift.west"
+map = "sands"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.rift.west.vendor"
+name = "亚特兰蒂斯·深海裂谷药商"
+map = "sands"
+safe = "sands.rift.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "sands.rift.east"
+map = "sands"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.rift.east.vendor"
+name = "亚特兰蒂斯·深海裂谷行商"
+map = "sands"
+safe = "sands.rift.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "sands.temple.west"
+map = "sands"
+cx = 584
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.temple.west.vendor"
+name = "亚特兰蒂斯·沉没神殿药商"
+map = "sands"
+safe = "sands.temple.west"
+moves = true
+path = [584, 35, 586, 35, 586, 33, 584, 33]
+
+[[safe]]
+key = "sands.temple.east"
+map = "sands"
+cx = 759
+cy = 32
+r = 5
+
+[[merchant]]
+key = "sands.temple.east.vendor"
+name = "亚特兰蒂斯·沉没神殿行商"
+map = "sands"
+safe = "sands.temple.east"
+moves = true
+path = [759, 34, 757, 34, 757, 32, 759, 32]
+
+[[safe]]
+key = "wasteland.camp.west"
+map = "wasteland"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.camp.west.vendor"
+name = "塔尔塔罗斯·外营药商"
+map = "wasteland"
+safe = "wasteland.camp.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "wasteland.camp.east"
+map = "wasteland"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.camp.east.vendor"
+name = "塔尔塔罗斯·外营行商"
+map = "wasteland"
+safe = "wasteland.camp.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "wasteland.lava.west"
+map = "wasteland"
+cx = 200
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.lava.west.vendor"
+name = "塔尔塔罗斯·熔岩区药商"
+map = "wasteland"
+safe = "wasteland.lava.west"
+moves = true
+path = [200, 35, 202, 35, 202, 33, 200, 33]
+
+[[safe]]
+key = "wasteland.lava.east"
+map = "wasteland"
+cx = 375
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.lava.east.vendor"
+name = "塔尔塔罗斯·熔岩区行商"
+map = "wasteland"
+safe = "wasteland.lava.east"
+moves = true
+path = [375, 34, 373, 34, 373, 32, 375, 32]
+
+[[safe]]
+key = "wasteland.prison.west"
+map = "wasteland"
+cx = 392
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.prison.west.vendor"
+name = "塔尔塔罗斯·地下监牢药商"
+map = "wasteland"
+safe = "wasteland.prison.west"
+moves = true
+path = [392, 35, 394, 35, 394, 33, 392, 33]
+
+[[safe]]
+key = "wasteland.prison.east"
+map = "wasteland"
+cx = 567
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.prison.east.vendor"
+name = "塔尔塔罗斯·地下监牢行商"
+map = "wasteland"
+safe = "wasteland.prison.east"
+moves = true
+path = [567, 34, 565, 34, 565, 32, 567, 32]
+
+[[safe]]
+key = "wasteland.citadel.west"
+map = "wasteland"
+cx = 584
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.citadel.west.vendor"
+name = "塔尔塔罗斯·中央要塞药商"
+map = "wasteland"
+safe = "wasteland.citadel.west"
+moves = true
+path = [584, 35, 586, 35, 586, 33, 584, 33]
+
+[[safe]]
+key = "wasteland.citadel.east"
+map = "wasteland"
+cx = 759
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.citadel.east.vendor"
+name = "塔尔塔罗斯·中央要塞行商"
+map = "wasteland"
+safe = "wasteland.citadel.east"
+moves = true
+path = [759, 34, 757, 34, 757, 32, 759, 32]
+
+[[safe]]
+key = "wasteland.throne.west"
+map = "wasteland"
+cx = 776
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.throne.west.vendor"
+name = "塔尔塔罗斯·王座厅药商"
+map = "wasteland"
+safe = "wasteland.throne.west"
+moves = true
+path = [776, 35, 778, 35, 778, 33, 776, 33]
+
+[[safe]]
+key = "wasteland.throne.east"
+map = "wasteland"
+cx = 951
+cy = 32
+r = 5
+
+[[merchant]]
+key = "wasteland.throne.east.vendor"
+name = "塔尔塔罗斯·王座厅行商"
+map = "wasteland"
+safe = "wasteland.throne.east"
+moves = true
+path = [951, 34, 949, 34, 949, 32, 951, 32]
+
+[[safe]]
+key = "greenmarch.trail.west"
+map = "greenmarch"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "greenmarch.trail.west.vendor"
+name = "荆棘林地药商"
+map = "greenmarch"
+safe = "greenmarch.trail.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "greenmarch.trail.east"
+map = "greenmarch"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "greenmarch.trail.east.vendor"
+name = "荆棘林地行商"
+map = "greenmarch"
+safe = "greenmarch.trail.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "shadowmoor.trail.west"
+map = "shadowmoor"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "shadowmoor.trail.west.vendor"
+name = "暮影荒原药商"
+map = "shadowmoor"
+safe = "shadowmoor.trail.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "shadowmoor.trail.east"
+map = "shadowmoor"
+cx = 183
+cy = 32
+r = 5
+
+[[merchant]]
+key = "shadowmoor.trail.east.vendor"
+name = "暮影荒原行商"
+map = "shadowmoor"
+safe = "shadowmoor.trail.east"
+moves = true
+path = [183, 34, 181, 34, 181, 32, 183, 32]
+
+[[safe]]
+key = "tower.camp.west"
+map = "tower"
+cx = 8
+cy = 32
+r = 5
+
+[[merchant]]
+key = "tower.camp.west.vendor"
+name = "德尔斐营地药商"
+map = "tower"
+safe = "tower.camp.west"
+moves = true
+path = [8, 35, 10, 35, 10, 33, 8, 33]
+
+[[safe]]
+key = "tower.camp.east"
+map = "tower"
+cx = 87
+cy = 32
+r = 5
+
+[[merchant]]
+key = "tower.camp.east.vendor"
+name = "德尔斐营地行商"
+map = "tower"
+safe = "tower.camp.east"
+moves = true
+path = [87, 34, 85, 34, 85, 32, 87, 32]

@@ -1,0 +1,6 @@
+# 数据表和地形按原始字节校验。
+next/settings/** -text
+next/doc/careers/atlas.json -text
+next/doc/world/*.csv text eol=lf
+next/doc/world/world.json text eol=lf
+next/doc/world/index.html text eol=lf

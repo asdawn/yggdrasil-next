@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遗迹传说 · 世界图册</title>
+<style>
+:root{color-scheme:dark;--gold:#efd09b;--mint:#91dbc8;--edge:#30414a;--muted:#a1b2bd;--blue:#87bde7}
+*{box-sizing:border-box}body{background:#0a1119;color:#eef0e8;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:0 auto;max-width:1520px;padding:28px 4vw 50px}header,nav,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #816947;padding-bottom:16px}h1,h2,h3,p{margin:0}h1,h2{font:600 29px/1.5 "Songti SC",SimSun,serif;letter-spacing:.05em}h1{font-size:22px;color:var(--gold)}h3{font-size:15px;color:var(--gold);margin:0 0 10px}small,p,footer{font-size:13px;color:var(--muted)}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}input,button{font:inherit;font-size:14px;border:1px solid var(--edge);color:inherit;background:#11212b;padding:8px 13px;border-radius:4px}input{width:100%;background:#0b151f;margin-bottom:14px}button{cursor:pointer;text-align:left}button:hover,button:focus-visible{border-color:var(--mint);color:var(--mint)}button[aria-current=true]{background:#1b363a;color:#f7dfaf;border-color:#989069}main{display:grid;grid-template-columns:220px 1fr;gap:28px;margin-top:22px}#regions{display:grid;gap:6px;max-height:75vh;overflow:auto}aside button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:11px}aside button span{color:var(--muted);font-size:12px}#tabs{margin:15px 0 10px;gap:6px}#tabs button{padding:6px 12px}.row{justify-content:space-between}#map{display:block;width:100%;height:clamp(290px,45vh,525px);background:radial-gradient(ellipse at center,#203440,#0d1b25);border:1px solid #435761;border-radius:5px;touch-action:pan-y}#key,#coords{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}#legend{margin:9px 0 17px;gap:15px;font-size:13px}#cards{display:grid;grid-template-columns:1.1fr 1fr 1fr;background:var(--edge);gap:1px;border:1px solid var(--edge)}article{background:#101d27;padding:16px 18px;font-size:14px}article p{margin-top:8px}article button{background:transparent;border:0;padding:3px 5px;display:block;width:100%}.tag{color:var(--mint);font-size:13px}.elite{color:#ffc275}footer{border-top:1px solid var(--edge);padding-top:17px;margin-top:24px}details{padding-top:14px;color:var(--muted)}summary{cursor:pointer;color:var(--gold)}
+@media(max-width:960px){main{grid-template-columns:1fr;gap:18px}#regions{display:flex;overflow-x:auto}aside button{white-space:nowrap}#cards{grid-template-columns:1fr}#map{height:335px}body{padding:18px}header nav{gap:12px}h2{font-size:23px}}
+</style>
+<header><h1>✧　遗迹传说　/　世界图册</h1><nav><a href="zones.csv">区域表</a><a href="monsters.csv">怪物清单</a><a href="items.csv">物品清单</a><a href="drops.csv">掉落表</a><a href="../../../../yggdrasil-client-3d/next/doc/art/index.html">美术设定 ↗</a><a href="../../../../yggdrasil-client-3d/next/doc/models/index.html">模型图册 ↗</a></nav></header>
+<main><aside><input id="filter" placeholder="查找区域、怪物或掉落" aria-label="查找区域、怪物或掉落"><div id="regions"></div></aside>
+<section><div class="row"><h2 id="title"></h2><span id="key"></span></div><div id="tabs" class="row" style="justify-content:flex-start"></div>
+<canvas id="map" aria-label="通行格与刷怪位置"></canvas>
+<div class="row" id="legend"><div class="row"><span style="color:#80dfca">◎ 营地</span><span style="color:#89cafa">◆ 出口</span><span style="color:#ff9983">● 怪物</span><span class="elite">✦ 精英 / 首领</span><span style="color:#ddaeed">◇ 机关</span></div><span id="coords">悬停查看格位，点击怪物名称定位</span></div>
+<div id="cards"></div><details id="detail" hidden><summary>查看本层触发与胜利条件</summary><p id="script"></p></details>
+</section></main>
+<footer>区块初设显示规划路线，实装整图显示现有平面地形。高塔私场为初设，坐标原点在西南。<a href="spawns.csv">刷怪坐标</a><a href="crossings.csv">跨图坐标</a><a href="world.json">原始数据</a></footer>
+<script>
+const db=__DATA__,zones=db.zones,by=id=>document.getElementById(id),rows=Object.entries(zones);
+let key='grassland.farm',focus='',points=[],trans,planned=true,sealed=false;
+const sectorWidth=z=>z.blueprint?.size[0]??96;
+function follow(dest,landing){
+ const next=rows.find(([,z])=>z.map===dest&&z.mode!=='私场设计'&&z.originX===192*Math.floor(landing/192));
+ if(next){by('filter').value='';jump(next[0])}
+}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const title=i=>db.public[i].name;
+const active=()=>zones[key];
+const critters=k=>db.spawns[k].map(x=>x[0]).concat(zones[k].scripted,zones[k].focus);
+function button(text,selected,fn){
+ const b=document.createElement('button');b.innerHTML=text;b.setAttribute('aria-current',String(selected));b.onclick=fn;return b
+}
+function jump(k){key=k;focus='';sealed=!!zones[k].blueprint?.gate;by('detail').open=false;render()}
+function visible(){
+ const q=by('filter').value.trim().toLowerCase();return rows.filter(([k,z])=>[k,z.name,title(z.map),z.layout,z.goal,z.blueprint?.gate,...critters(k),...z.bonusDesign.map(x=>x.title)].join(' ').toLowerCase().includes(q))
+}
+function list(matches){
+ const el=by('regions');el.replaceChildren();
+ for(const p of Object.keys(db.public)){
+ const group=matches.filter(([k,z])=>z.map===p);if(!group.length)continue;
+ el.append(button(esc(title(p))+' <span>'+group.length+' 区</span>',p===active().map,()=>jump(group[0][0])))
+ }
+ if(!matches.length)el.textContent='没有匹配的区域'
+}
+function render(){
+ const z=active(),p=db.public[z.map],t=db.tower[key],plan=planned&&z.blueprint,m=t||plan||p,units=db.spawns[key];
+ const matches=visible();list(matches);
+ by('title').textContent=z.name;by('key').textContent=(plan?'路线初设 · '+plan.shape+'形':z.mode)+'　'+(z.level[0]?'Lv.'+z.level.join(' – ')+'　':'')+m.size.join(' × ')+' 格';
+ const tabs=by('tabs');tabs.replaceChildren();
+ for(const [k,v] of matches.filter(([k,z2])=>z2.map===z.map))tabs.append(button(esc(v.name.split('·').pop()),k===key,()=>jump(k)));
+ if(z.blueprint){
+ const b=button('区块初设',planned,()=>{planned=true;render()});b.style.marginLeft='auto';
+ tabs.append(b,button('实装整图',!planned,()=>{planned=false;render()}))
+ }
+ by('coords').textContent='悬停看坐标，点击怪物定位或点出口换图';
+ const box=by('cards');box.replaceChildren();
+ function card(title,html){const a=document.createElement('article');a.innerHTML='<h3>'+title+'</h3>'+html;box.append(a);return a}
+ const mobs=card(t?'脚本敌群':'常驻怪物　·　'+units.length+' 个刷新点','');
+ if(t){for(const a of t.anchors)mobs.append(button(esc(a.enemy)+'　('+a.x+', '+a.y+')　'+a.solo+' / '+a.standard,focus===a.enemy,()=>select(a.enemy)));
+ mobs.insertAdjacentHTML('beforeend','<p>数量为独行 / 标准。刷怪仅在脚本触发后发生。</p>')}
+ else if(!units.length)mobs.insertAdjacentHTML('beforeend','安全整备，无常驻掉落。');
+ else for(const n of new Set(critters(key).slice(0,units.length))){
+ const group=units.filter(r=>r[0]===n),lv=group.map(r=>r[2]),lo=Math.min(...lv),hi=Math.max(...lv);
+ mobs.append(button((group.some(r=>r[3])?'<span class="elite">✦ </span>':'· ')+esc(n)+'　Lv.'+lo+(hi>lo?'–'+hi:'')+'　×'+lv.length,focus===n,()=>select(n)))}
+ const layout=card(t?'本层目标':'路线与地标',esc(z.layout));
+ if(plan){
+ layout.insertAdjacentHTML('beforeend','<p>西营 H → A → B → C → 东岗 J<br>U 北路　D 南路</p>');
+ if(plan.gate){
+ layout.insertAdjacentHTML('beforeend','<p>'+esc(plan.hint)+'</p>');
+ layout.append(button(esc(plan.gate)+(sealed?'已关闭 · 预览打开':'已打开 · 预览关闭'),true,()=>{sealed=!sealed;render()}))}
+ }
+ if(t)layout.insertAdjacentHTML('beforeend','<p>'+esc(t.trigger)+'　'+t.points.map(a=>a.join(',')).join(' / ')+'</p>');
+ else for(const [x,y,b,u,v] of p.links)if(x>=z.originX&&x<z.originX+sectorWidth(z)){
+ layout.append(button('↗ '+esc(title(b))+'　('+x+', '+y+')',false,()=>follow(b,u)))}
+ if(z.focus.length)layout.insertAdjacentHTML('beforeend','<p>独立战斗　'+esc(z.focus.join('、'))+'</p>');
+ const drops=card('掉落与委托',units.length?'<span class="tag">实装</span>　AQUA、职业装备、纹片与刻纹粉。普通怪另有药品掉落。':'无常驻死亡掉落。');
+ for(const a of z.bonusDesign)drops.insertAdjacentHTML('beforeend','<p>初设 · '+(a.source==='elite'?'精英':'普通')+'　'+(a.bp/100)+'% '+esc(a.title)+'</p>');
+ if(z.goal)drops.insertAdjacentHTML('beforeend','<p>目标初设　'+esc(z.goal)+'</p>');
+ by('detail').hidden=!t;by('script').textContent=t?t.script:'';
+ draw()
+}
+function select(n){focus=focus===n?'':n;render()}
+function draw(){
+ const z=active(),t=db.tower[key],plan=planned&&z.blueprint,p=db.public[z.map],m=t||plan||p,origin=plan?z.originX:0,c=by('map'),ctx=c.getContext('2d'),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ c.width=w*d;c.height=h*d;ctx.scale(d,d);points=[];
+ const [cols,rows]=m.size,s=Math.min((w-32)/cols,(h-42)/rows),L=(w-cols*s)/2,B=(h+rows*s)/2,X=x=>L+s*(x+.5),Y=y=>B-s*(y+.5);
+ trans={L,B,s,cols,rows,origin};
+ for(const [x,y,n] of m.walk){
+ ctx.fillStyle='#3a655e';ctx.fillRect(L+x*s,B-(y+1)*s,n*s+.4,s+.4)}
+ if(!t&&!plan){ctx.fillStyle='#14223190';ctx.fillRect(L,B-rows*s,z.originX*s,rows*s);ctx.fillRect(L+(z.originX+sectorWidth(z))*s,B-rows*s,(cols-z.originX-sectorWidth(z))*s,rows*s);ctx.strokeStyle='#dfc78d';ctx.strokeRect(L+z.originX*s,B-rows*s,sectorWidth(z)*s,rows*s)}
+ ctx.font='12px sans-serif';ctx.fillStyle='#b1bdbd';ctx.textAlign='center';
+ for(let i=0;i<cols;i+=s<2?48:16){ctx.fillText(i+origin,L+i*s,B+16);ctx.fillStyle='#d8eae114';ctx.fillRect(L+i*s,B-rows*s,1,s*rows);ctx.fillStyle='#b1bdbd'}
+ function mark(x,y,name,color,r=4,symbol='',action=null){
+ if(x<origin||x>=origin+cols)return;
+ const a=X(x-origin),b=Y(y);points.push({a,b,x,y,name,action});ctx.fillStyle=color;ctx.strokeStyle='#0c141b';ctx.lineWidth=1.5;
+ if(symbol){ctx.font='bold '+Math.max(14,2*r)+'px sans-serif';ctx.strokeText(symbol,a,b+5);ctx.fillText(symbol,a,b+5)}
+ else{ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();ctx.stroke()}}
+ function gate(rect,label,closed){
+ const [x,y,u,v]=rect;
+ ctx.fillStyle=closed?'#9e4a45':'#8fbe91';ctx.fillRect(L+x*s,B-v*s,(u-x)*s,(v-y)*s);
+ mark(origin+(x+u-1)/2,(y+v-1)/2,label,'#ffe3ae',9,closed?'×':'◇')
+ }
+ if(t){
+ mark(...t.spawn,'准备室','#80dfca',9,'◎');mark(...t.exit,'出口','#89cafa',8,'◆',()=>{by('filter').value='';jump(t.next)});
+ gate(t.combatGate,'开战封门',true);
+ for(const [x,y] of t.points)mark(x,y,t.trigger,'#ddaeed',12,'◇')
+ }else{
+ for(const a of p.safe)if(!a.whole)mark(a.cx,a.cy,'安全据点','#80dfca',9,'◎');
+ for(const [x,y,dest,u] of p.links)mark(x,y,title(dest),'#89cafa',8,'◆',()=>follow(dest,u));
+ if(plan){
+ if(plan.gate)gate(plan.rect,plan.gate,sealed);
+ ctx.font='bold 13px sans-serif';ctx.lineWidth=3;
+ for(const [name,[x,y]] of Object.entries(plan.points)){
+ const a=X(x),b=Y(y)+(name==='D'?5*s+8:-4*s-4);
+ ctx.strokeText(name,a,b);ctx.fillStyle='#ffdf9b';ctx.fillText(name,a,b)}
+ }else{
+ for(const [kind,x,y] of p.fixtures)mark(x,y,kind,'#ae9a6d',2.5);
+ for(const a of p.merchants)mark(a.path[0],a.path[1],a.name,'#80dfca',4)}
+ }
+ const group=t?t.anchors.map(a=>[a.enemy,'',0,a.enemy.includes('魔像')||a.enemy==='双卫',a.x,a.y]):db.spawns[key];
+ for(const [n,ai,lv,e,x,y] of group){
+ ctx.globalAlpha=focus&&focus!==n?.18:1;mark(x,y,n+(lv?' Lv.'+lv:''),e?'#ffc275':'#ff9780',e?10:Math.min(5,Math.max(s*.75,3)),e?'✦':'',()=>select(n));ctx.globalAlpha=1;
+ if(focus===n){ctx.strokeStyle='#fff8cd';ctx.beginPath();ctx.arc(X(x-origin),Y(y),10,0,Math.PI*2);ctx.stroke()}}
+ ctx.fillStyle='#efcd97';ctx.fillText('北 ↑',w-26,17)
+}
+function hit(e){
+ const {s,L,B,cols,rows}=trans,dx=e.offsetX,dy=e.offsetY,x=Math.floor((dx-L)/s),y=Math.floor((B-dy)/s);
+ const near=points.filter(p=>Math.hypot(p.a-dx,p.b-dy)<8).sort((a,b)=>Math.hypot(dx-a.a,dy-a.b)-Math.hypot(dx-b.a,dy-b.b))[0];
+ by('map').style.cursor=near?.action?'pointer':'crosshair';
+ by('coords').textContent=near?near.name+'　('+near.x+', '+near.y+')':x>=0&&x<cols&&y>=0&&y<rows?'X '+(x+trans.origin)+'　Y '+y:'悬停查看格位';
+ return near
+}
+by('map').onpointermove=hit;
+by('map').onclick=e=>hit(e)?.action?.();
+by('filter').oninput=()=>{const m=visible();if(m.length)jump(m[0][0]);else list(m)};
+window.onresize=draw;render()
+</script></html>

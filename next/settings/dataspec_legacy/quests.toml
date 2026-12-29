@@ -1,0 +1,72 @@
+# quests.toml — C2-2 任务最小框架：单链线性任务，三型 reach/kill/offer。
+# 链序 = id 升序；新号进场自动接 q1，尾条交付后链毕（客户端显示"任务链完成"）。
+# 判据锚：新号不看文档能走到 Lv30 并知道下一步去哪——
+#   q1 教传送门、q2 教打怪、q3 教拾取/交付 NPC、q4 教换图练级、q5 收尾指路冰霜峡谷，
+#   done_text 埋二转叙事钩子（Lv140 二转后枯焰荒原的混沌领主）。
+# 类型口径：
+#   reach = 进入目标图即交付（doEnter 统一进场序列里判，登录/跳图同口径）；
+#   kill  = 在目标图击杀计数（killEntity 玩家杀怪分支累加，断线续存 CharData.QuestProg）；
+#   offer = 与目标 NPC 对话时校验并扣背包物品交付（复用 onNpcTalk，不新增协议 op）。
+# 约束（载入期校验）：reach 目标图不许是安全区（否则新号进场秒过）；
+#   offer 的 npc/item 必须真存在于 npcs.toml/items.toml；id 必须从 1 连续递增。
+
+[[quest]]
+id = 1
+key = "q_reach_grass"
+name = "离巢"
+type = "reach"
+map = "grassland"
+need = 1
+reward_exp = 300
+reward_gold = 100
+text = "踏入王都的传送光柱，前往翠风草原"
+done_text = "草原是新手猎场：下一步，猎杀 10 只野兽。"
+
+[[quest]]
+id = 2
+key = "q_kill_10"
+name = "初猎"
+type = "kill"
+map = "grassland"
+need = 10
+reward_exp = 2500
+reward_gold = 300
+text = "在翠风草原猎杀 10 只野兽"
+done_text = "草原行商托姆收购兽牙作猎人凭证，去见他。"
+
+[[quest]]
+id = 3
+key = "q_offer_fang"
+name = "猎证"
+type = "offer"
+npc = "gr_shop"
+item = "quest_fang"
+need = 5
+reward_exp = 4000
+reward_gold = 500
+text = "把 5 枚兽牙交给草原行商托姆"
+done_text = "凭证已交。更深的猎物在迷雾洞窟——草原的洞窟传送门（约 Lv24 起）。"
+
+[[quest]]
+id = 4
+key = "q_reach_cave"
+name = "入暗"
+type = "reach"
+map = "cave"
+need = 1
+reward_exp = 6000
+reward_gold = 800
+text = "经草原传送门进入迷雾洞窟"
+done_text = "洞窟幽深：猎杀 20 只洞窟怪物磨炼刀锋。"
+
+[[quest]]
+id = 5
+key = "q_kill_20_cave"
+name = "执火者"
+type = "kill"
+map = "cave"
+need = 20
+reward_exp = 30000
+reward_gold = 2000
+text = "在迷雾洞窟猎杀 20 只怪物"
+done_text = "你已是老练猎人。Lv44 后去冰霜峡谷；传说二转（Lv140）之后，枯焰荒原有混沌领主的答案等着你。"

@@ -1,0 +1,889 @@
+# monsters.toml — 代表怪数值（新皮 × 原骨架）
+# 来源：数值\04_怪物经验与爆率.md（v1.0）§4 代表怪数值表
+# 口径说明：
+#   - id 段：1000+ 普通、2000+ 精英、3000+ Boss，按表内出现顺序递增。
+#   - EXP 不入表（由 §1 经验公式实时计算）；文档给 ×8/×10 倍率的 Boss 存 exp_mult。
+#   - ir_permil 为千分比/击杀 roll。
+#   - ai 枚举：melee/fast_melee/ranged/magic/heavy/swarm/summoner/boss；
+#     文档"行动"列为中文描述，映射见每行行尾注释。载入期不认识的值直接拒表（B6-6 起，
+#     以前 ai 打错只是"走得像近战"，静默改手感）。
+#   - world_boss = true：吃 config [world_boss] 的刷新/排行结算，且必须同时 boss = true。
+#   - 条数：04 号 §4 原录 24 行（每图 6 只是设计意图，实际霜鸣谷 4、其余 2~4），P1 起照录不编造；
+#     **B6-6 扩编 28 → 47 只**（判据"新号 1→80 不断档"要求每 3~5 级都有同级可打对象），
+#     新增 19 只的数值锚见 数值/04_怪物经验与爆率.md §4.1，原型列取自 设定/11 §1.2 全表。
+
+# ===== 翠风草原 grassland =====
+[[monster]]
+id = 1001
+key = "rockhorn"
+name = "岩角牛"
+mu_proto = "Bull Fighter"
+map = "grassland"
+level = 8
+hp = 120
+dmg_min = 19
+dmg_max = 23
+def = 8
+ml = 6
+ir_permil = 160
+ai = "melee"                   # 近战冲撞（冲撞结算见 mob_skills.toml kind=charge）
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1002
+key = "windlizard"
+name = "风原蜥"
+mu_proto = "Budge Dragon"
+map = "grassland"
+level = 10
+hp = 165
+dmg_min = 26
+dmg_max = 31
+def = 10
+ml = 6
+ir_permil = 160
+ai = "melee"                   # 近战
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1003
+key = "galehound"
+name = "裂风犬"
+mu_proto = "Hound"
+map = "grassland"
+level = 13
+hp = 200
+dmg_min = 32
+dmg_max = 37
+def = 13
+ml = 6
+ir_permil = 160
+ai = "fast_melee"              # 高速近战
+atk_delay = 7     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2001
+key = "rockhorn_chieftain"
+name = "岩角牛·头领"
+mu_proto = "Elite Bull Fighter"
+map = "grassland"
+level = 15
+hp = 260
+dmg_min = 38
+dmg_max = 44
+def = 15
+ml = 7
+ir_permil = 400
+ai = "melee"                   # 近战
+atk_delay = 9     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+elite = true                   # 精英（原皮：精英牛头）
+
+[[monster]]
+id = 1004
+key = "duskcaster"
+name = "暮施者"
+mu_proto = "Lich"
+map = "grassland"
+level = 20
+hp = 420
+dmg_min = 48
+dmg_max = 54
+def = 20
+ml = 6
+ir_permil = 170
+ai = "magic"                   # 魔法弹
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1005
+key = "bonesoldier"
+name = "骨兵"
+mu_proto = "Skeleton"
+map = "grassland"
+level = 25
+hp = 700
+dmg_min = 60
+dmg_max = 66
+def = 26
+ml = 6
+ir_permil = 170
+ai = "melee"                   # 近战
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# B6-6 扩编（4 条）：把 1~25 段的空档填满——原表最低 Lv8，新号在出生图找不到"同级怪"。
+# 数值取 04 号曲线内插（HP/攻/防随 Lv 平滑），原型列见 设定/11 §1.2（新皮 × 原骨架）。
+[[monster]]
+id = 1021
+key = "tuftkit"
+name = "草跃兔"
+mu_proto = "Goblin"
+map = "grassland"
+level = 3
+hp = 60
+dmg_min = 9
+dmg_max = 12
+def = 3
+ml = 6
+ir_permil = 160
+ai = "swarm"                   # 群聚低威胁（新手第一口）
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1022
+key = "dunescarab"
+name = "沙背甲虫"
+mu_proto = "Chain Scorpion"
+map = "grassland"
+level = 6
+hp = 100
+dmg_min = 16
+dmg_max = 19
+def = 6
+ml = 6
+ir_permil = 160
+ai = "melee"
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1023
+key = "azurebristle"
+name = "青鬃獾"
+mu_proto = "Forest Monster"
+map = "grassland"
+level = 18
+hp = 340
+dmg_min = 44
+dmg_max = 50
+def = 17
+ml = 6
+ir_permil = 160
+ai = "fast_melee"
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1024
+key = "greyplumed"
+name = "灰羽雕"
+mu_proto = "Hunter"
+map = "grassland"
+level = 22
+hp = 520
+dmg_min = 54
+dmg_max = 60
+def = 23
+ml = 6
+ir_permil = 170
+ai = "ranged"                  # 远程点射（教会玩家"拉近"这件事）
+atk_delay = 12     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 地鸣洞窟 cave =====
+[[monster]]
+id = 1006
+key = "webweaver"
+name = "穴织者"
+mu_proto = "Spider"
+map = "cave"
+level = 24
+hp = 650
+dmg_min = 56
+dmg_max = 62
+def = 24
+ml = 6
+ir_permil = 170
+ai = "melee"                   # 毒近战（毒 DoT 见 mob_skills.toml kind=poison）
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1007
+key = "stonebeetle"
+name = "石背怪"
+mu_proto = "Beetle"
+map = "cave"
+level = 30
+hp = 900
+dmg_min = 70
+dmg_max = 78
+def = 32
+ml = 6
+ir_permil = 180
+ai = "melee"                   # 近战
+atk_delay = 12     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1008
+key = "rockarmguard"
+name = "岩臂守卫"
+mu_proto = "Giant"
+map = "cave"
+level = 35
+hp = 1300
+dmg_min = 88
+dmg_max = 96
+def = 40
+ml = 6
+ir_permil = 180
+ai = "heavy"                   # 重击
+atk_delay = 16     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1009
+key = "cyclopsbrute"
+name = "独眼壮汉"
+mu_proto = "Cyclops"
+map = "cave"
+level = 40
+hp = 1800
+dmg_min = 105
+dmg_max = 115
+def = 50
+ml = 6
+ir_permil = 180
+ai = "melee"                   # 近战
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1010
+key = "wailingshade"
+name = "哭嚎影"
+mu_proto = "Ghost"
+map = "cave"
+level = 45
+hp = 2300
+dmg_min = 120
+dmg_max = 130
+def = 56
+ml = 6
+ir_permil = 180
+ai = "magic"                   # 穿墙魔法
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3001
+key = "spiderqueen"
+name = "穴蛛女王"
+mu_proto = "Boss 蛛后"
+map = "cave"
+level = 50
+hp = 15000
+dmg_min = 150
+dmg_max = 170
+def = 70
+ml = 8
+ir_permil = 1000
+ai = "summoner"                # 召唤+毒
+atk_delay = 12     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+boss = true                    # Boss 蛛后（区域 Boss）
+exp_mult = 8                   # 文档 EXP=1875×8
+
+# B6-6 扩编（4 条）：24~45 段原表每 5 级才一只，挂机换档要跑半张图；补 27/33/38 + 精英 43。
+[[monster]]
+id = 1025
+key = "gnawling"
+name = "蚀骨幼虫"
+mu_proto = "Larva"
+map = "cave"
+level = 27
+hp = 760
+dmg_min = 62
+dmg_max = 69
+def = 27
+ml = 6
+ir_permil = 170
+ai = "swarm"                   # 地面群聚
+atk_delay = 9     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1026
+key = "gloomstabber"
+name = "幽影刺客"
+mu_proto = "Assassin"
+map = "cave"
+level = 33
+hp = 1100
+dmg_min = 80
+dmg_max = 88
+def = 37
+ml = 6
+ir_permil = 180
+ai = "fast_melee"
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1027
+key = "bonearcher"
+name = "骨弓手"
+mu_proto = "Skeleton Archer"
+map = "cave"
+level = 38
+hp = 1550
+dmg_min = 96
+dmg_max = 105
+def = 46
+ml = 6
+ir_permil = 180
+ai = "ranged"                  # 走廊远程封锁（04 号"哭嚎影穿墙"的前一档）
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2004
+key = "cyclopsoverseer"
+name = "独眼督军"
+mu_proto = "Chief Skeleton Warrior"
+map = "cave"
+level = 43
+hp = 4000
+dmg_min = 112
+dmg_max = 124
+def = 54
+ml = 6
+ir_permil = 400                # [直采 04 号 §3.1] 精英下限 400‰（原 190 与精英档不符，见 2003 那条同步修正）
+ai = "melee"
+elite = true                   # 精英（走廊哨点）
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 霜鸣谷 frostvalley =====
+[[monster]]
+id = 1011
+key = "frostgolem"
+name = "霜傀儡"
+mu_proto = "Frost Golem"
+map = "frostvalley"
+level = 48
+hp = 2600
+dmg_min = 130
+dmg_max = 142
+def = 60
+ml = 7
+ir_permil = 190
+ai = "heavy"                   # 慢重击
+atk_delay = 16     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1012
+key = "frostwolf"
+name = "霜狼"
+mu_proto = "Ice Wolf"
+map = "frostvalley"
+level = 52
+hp = 3000
+dmg_min = 145
+dmg_max = 158
+def = 64
+ml = 7
+ir_permil = 190
+ai = "swarm"                   # 群猎突进
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1013
+key = "cryopriest"
+name = "冰晶祭司"
+mu_proto = "Cryo Npc"
+map = "frostvalley"
+level = 60
+hp = 4200
+dmg_min = 165
+dmg_max = 180
+def = 80
+ml = 7
+ir_permil = 190
+ai = "magic"                   # 冰魔法
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3002
+key = "icequeen"
+name = "冰晶女王"
+mu_proto = "区域 Boss（0.97k 无直接原型）"
+map = "frostvalley"
+level = 70
+hp = 48000
+dmg_min = 210
+dmg_max = 240
+def = 110
+ml = 9
+ir_permil = 1500
+ai = "summoner"                # 冰环+召唤
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+boss = true                    # 区域 Boss
+exp_mult = 8                   # 文档 EXP=3600×8
+
+# B6-6 扩编（5 条）：原图仅 48/52/60/70 四档（04 号 §4 注"每图 6 只代表"未铺满），
+# 52→60、60→70 两处空 8~10 级；并落**本 build 唯一的世界 Boss**（03 号 §1 注：混沌领主 ×4 分驻
+# 4/6/7/8 号图，首发只有霜鸣谷有逐格数据，故以衡霜巨像代位，其余三尊随图开放补布点）。
+[[monster]]
+id = 1028
+key = "frostcrawler"
+name = "霜壳爬兽"
+mu_proto = "Ice Monster"
+map = "frostvalley"
+level = 44
+hp = 2300
+dmg_min = 122
+dmg_max = 134
+def = 56
+ml = 7
+ir_permil = 190
+ai = "melee"
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1029
+key = "rimeterror"
+name = "霜骇妖姬"
+mu_proto = "Gorgon"
+map = "frostvalley"
+level = 56
+hp = 3600
+dmg_min = 155
+dmg_max = 168
+def = 72
+ml = 7
+ir_permil = 190
+ai = "magic"                   # 冰魔法（与冰晶祭司同档不同形）
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1030
+key = "frostherald"
+name = "寒晶巫祝"
+mu_proto = "Cursed Wizard"
+map = "frostvalley"
+level = 64
+hp = 5000
+dmg_min = 175
+dmg_max = 190
+def = 88
+ml = 7
+ir_permil = 190
+ai = "magic"
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2005
+key = "rimehowler"
+name = "霜脊狼·头领"
+mu_proto = "Hell Hound"
+map = "frostvalley"
+level = 66
+hp = 10000
+dmg_min = 185
+dmg_max = 200
+def = 100
+ml = 7
+ir_permil = 500                # 精英档（04 号 §3.1 400~1500‰）
+ai = "swarm"                   # 群猎突进的头领
+elite = true
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3006
+key = "hoarcolossus"
+name = "衡霜巨像"
+mu_proto = "世界 Boss（03 号 §1 注的混沌领主首发代位）"
+map = "frostvalley"
+level = 78
+hp = 110000                    # 区域 Boss（冰晶女王 48000）×2.3：单人打不动、四人组队约 2~3 分钟
+dmg_min = 225
+dmg_max = 255
+def = 125
+ml = 9
+ir_permil = 1500
+ai = "boss"                    # 冰环+横扫（阶段细节待 B7 怪技能表）
+boss = true
+world_boss = true              # 吃 [world_boss] 的刷新小时数与伤害排行结算（world/boss.go）
+exp_mult = 10                  # 04 号 §4 注：世界 Boss EXP 表中值 ×10，参战再按伤害份额 ×2.5
+atk_delay = 12     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 风语林 elfwood =====
+# 04 号 §4 原录仅 2 只（#TODO 补齐每图 6 只）。纵切实现先行增录 4 条 [新设·暂定]：
+# 数值按 04 号曲线内插（HP/dmg 随 Lv 平滑推进、ir 取 50+ 档 190‰），待 04 号定稿复核替换。
+[[monster]]
+id = 1018
+key = "leafsprite"
+name = "叶影精"
+mu_proto = "Tree Strangler"
+map = "elfwood"
+level = 45
+hp = 2200
+dmg_min = 120
+dmg_max = 135
+def = 55
+ml = 6
+ir_permil = 190
+ai = "melee"                   # [新设·暂定]
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1019
+key = "thornsprite"
+name = "棘精"
+mu_proto = "Barrier"
+map = "elfwood"
+level = 50
+hp = 2600
+dmg_min = 135
+dmg_max = 150
+def = 60
+ml = 6
+ir_permil = 190
+ai = "melee"                   # [新设·暂定]
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1020
+key = "venomspore"
+name = "毒孢妖"
+mu_proto = "Spore"
+map = "elfwood"
+level = 60
+hp = 4200
+dmg_min = 170
+dmg_max = 185
+def = 72
+ml = 7
+ir_permil = 190
+ai = "magic"                   # [新设·暂定] 远程毒雾
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2003
+key = "thornelder"
+name = "棘老"
+mu_proto = "Barrier Elite"
+map = "elfwood"
+level = 70
+hp = 9000
+dmg_min = 195
+dmg_max = 215
+def = 85
+ml = 8
+ir_permil = 400                # B6-6 修正：精英档下限 400‰（04 号 §3.1），原录 190 是普通档值，抄漏
+elite = true                   # [新设·暂定] 经验走 config exp_mult.elite=1.8
+ai = "melee"
+atk_delay = 9     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1014
+key = "bramblefiend"
+name = "刺藤魔"
+mu_proto = "Barrier Plant"
+map = "elfwood"
+level = 55
+hp = 3400
+dmg_min = 150
+dmg_max = 165
+def = 66
+ml = 7
+ir_permil = 190
+ai = "fixed"                  # 固定射程（C2-4：速度 0 不追不荡，原地弹道）
+atk_delay = 15     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3003
+key = "eldertreant"
+name = "古树人"
+mu_proto = "区域 Boss（0.97k 无直接原型）"
+map = "elfwood"
+level = 85
+hp = 60000
+dmg_min = 240
+dmg_max = 270
+def = 130
+ml = 9
+ir_permil = 1500
+ai = "boss"                    # 横扫+根缚
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+boss = true                    # 区域 Boss
+exp_mult = 8                   # 文档 EXP=5100×8
+
+# B6-6 扩编（3 条）：一转 80 枢纽图的 60→70→85 两段空档（古树人以下没有可打的同级怪=断档）。
+[[monster]]
+id = 1031
+key = "sporecaller"
+name = "孢语者"
+mu_proto = "Devil"
+map = "elfwood"
+level = 65
+hp = 5200
+dmg_min = 178
+dmg_max = 192
+def = 86
+ml = 7
+ir_permil = 190
+ai = "magic"                   # 孢子魔法
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1032
+key = "mosscolossus"
+name = "苔岩巨像"
+mu_proto = "Stone Golem"
+map = "elfwood"
+level = 75
+hp = 7600
+dmg_min = 205
+dmg_max = 222
+def = 98
+ml = 8
+ir_permil = 190
+ai = "heavy"                   # 世界树下的守像：高防慢，逼玩家换节奏
+atk_delay = 16     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2006
+key = "thornmatriarch"
+name = "棘母"
+mu_proto = "Death Gorgon"
+map = "elfwood"
+level = 80
+hp = 12000
+dmg_min = 218
+dmg_max = 238
+def = 112
+ml = 8
+ir_permil = 600                # 精英档
+ai = "ranged"                  # 藤鞭远程（一转前夕的门口哨点）
+elite = true
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 登衡塔 tower =====
+# B6-6 时"未开图先补怪"；C2-1 三图 terrain 落地后本段怪全部进布点表（spawns.toml）。
+[[monster]]
+id = 1033
+key = "runearchon"
+name = "铭文祭司"
+mu_proto = "Dark Knight"
+map = "tower"
+level = 96
+hp = 13000
+dmg_min = 285
+dmg_max = 310
+def = 165
+ml = 9
+ir_permil = 200
+ai = "magic"
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1015
+key = "towergolem"
+name = "塔卫魔像"
+mu_proto = "Golem"
+map = "tower"
+level = 90
+hp = 9000
+dmg_min = 260
+dmg_max = 290
+def = 150
+ml = 9
+ir_permil = 200
+ai = "heavy"                   # 高防慢
+atk_delay = 16     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2002
+key = "floorlord"
+name = "守层统领"
+mu_proto = "精英（每 5 层，0.97k 无直接原型）"
+map = "tower"
+level = 100
+hp = 25000
+dmg_min = 300
+dmg_max = 330
+def = 170
+ml = 10
+ir_permil = 800
+ai = "melee"                   # 技能组（冲撞+近身环，见 mob_skills.toml 两行）
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+elite = true                   # 精英（每 5 层）
+
+# C2-1 三图落地补员：tower 3 种 × 行上限 12 铺不满 map_min_mobs=40（布点契约禁串图、
+# 禁同种两行），补一只本图哨卫；等级填 90/96 之间，阶梯更密。[新设]
+[[monster]]
+id = 1035
+key = "runesentry"
+name = "符文哨卫"
+mu_proto = "塔内哨卫（0.97k 无直接原型）[新设]"
+map = "tower"
+level = 93
+hp = 10500
+dmg_min = 270
+dmg_max = 300
+def = 158
+ml = 9
+ir_permil = 200
+ai = "ranged"                  # 符文弹点名
+atk_delay = 13     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 沉沙海窟 sands =====
+[[monster]]
+id = 1016
+key = "vortexdrifter"
+name = "涡渊游魔"
+mu_proto = "Atlans"
+map = "sands"
+level = 110
+hp = 14000
+dmg_min = 340
+dmg_max = 380
+def = 180
+ml = 10
+ir_permil = 200
+ai = "ranged"                  # 水弹远程
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3004
+key = "vortexmanta"
+name = "涡渊海魔"
+mu_proto = "区域 Boss（0.97k 无直接原型）"
+map = "sands"
+level = 125
+hp = 90000
+dmg_min = 380
+dmg_max = 430
+def = 210
+ml = 11
+ir_permil = 1500
+ai = "boss"                    # AoE 水爆
+atk_delay = 12     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+boss = true                    # 区域 Boss
+exp_mult = 8                   # 文档 EXP=11900×8
+
+[[monster]]
+id = 1034
+key = "deepwatcher"
+name = "渊视者"
+mu_proto = "Vepar"
+map = "sands"
+level = 118
+hp = 19000
+dmg_min = 360
+dmg_max = 395
+def = 195
+ml = 11
+ir_permil = 200
+ai = "magic"                   # 水弹齐射
+atk_delay = 14     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# C2-1 补员：sands 3 种铺不满 40 常驻，且 125→140 之间有 132/133 两级阶梯断档
+# （125+6=131 < 140−6=134）。补 114 群游小怪填密度、132 深窟巨口接阶梯。[新设]
+[[monster]]
+id = 1036
+key = "brineshade"
+name = "咸潮魅影"
+mu_proto = "水没遗迹群游怪（0.97k 无直接原型）[新设]"
+map = "sands"
+level = 114
+hp = 15000
+dmg_min = 345
+dmg_max = 385
+def = 185
+ml = 10
+ir_permil = 200
+ai = "swarm"                   # 群游包夹
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1037
+key = "drownedmaw"
+name = "溺渊巨口"
+mu_proto = "深窟伏击巨口（0.97k 无直接原型）[新设]"
+map = "sands"
+level = 132
+hp = 24000
+dmg_min = 400
+dmg_max = 445
+def = 220
+ml = 12
+ir_permil = 220
+ai = "heavy"                   # 高防慢，伏在深带
+atk_delay = 15     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# ===== 枯焰荒原 wasteland =====
+[[monster]]
+id = 1017
+key = "ashenreaver"
+name = "枯焰劫掠者"
+mu_proto = "Desert"
+map = "wasteland"
+level = 140
+hp = 20000
+dmg_min = 420
+dmg_max = 470
+def = 230
+ml = 11
+ir_permil = 220
+ai = "fast_melee"              # 骑乘高速
+atk_delay = 7     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+# C2-1 补员：wasteland 常驻铺不满 40，且混沌领主是世界 Boss（不进阶梯池），
+# 157~160 四级没人接——补 145 钻地虫填密度、158 余燼魔收阶梯顶口。[新设]
+[[monster]]
+id = 1038
+key = "ashenworm"
+name = "灰烬钻虫"
+mu_proto = "沙地钻行虫（0.97k 无直接原型）[新设]"
+map = "wasteland"
+level = 145
+hp = 23000
+dmg_min = 435
+dmg_max = 480
+def = 240
+ml = 12
+ir_permil = 220
+ai = "melee"                   # 钻地突进
+atk_delay = 10     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 1039
+key = "emberfiend"
+name = "余燼魔"
+mu_proto = "荒原火素体（0.97k 无直接原型）[新设]"
+map = "wasteland"
+level = 158
+hp = 28000
+dmg_min = 480
+dmg_max = 530
+def = 255
+ml = 12
+ir_permil = 240
+ai = "ranged"                  # 燼弹远程
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 2007
+key = "ashenwarlord"
+name = "枯焰督军"
+mu_proto = "Death Knight"
+map = "wasteland"
+level = 150
+hp = 42000
+dmg_min = 470
+dmg_max = 520
+def = 265
+ml = 12
+ir_permil = 900                # 精英档（开放 PK 区的高价值哨点）
+ai = "fast_melee"
+elite = true
+atk_delay = 8     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+
+[[monster]]
+id = 3005
+key = "chaoslord"
+name = "区域混沌领主"
+mu_proto = "最终世界 Boss（0.97k 无直接原型）"
+map = "wasteland"
+level = 165
+hp = 300000
+dmg_min = 520
+dmg_max = 600
+def = 300
+ml = 12
+ir_permil = 1500                 # B6-6 收口：精英/Boss 档上限 1500‰（04 号 §3.1），原录 2000 越档
+ai = "boss"                    # 三阶段
+atk_delay = 11     # P5 出手间隔 tick @20Hz（0=按 AI 档位回退；[新设·暂定]）
+boss = true                    # 最终世界 Boss
+world_boss = true              # 同 3006：吃 [world_boss] 结算。枯焰荒原无 terrain → 本 build 无布点行
+exp_mult = 10                  # 文档 EXP=21886×10；参战经验=表中值×10 按伤害分摊（04 号 §4 注）

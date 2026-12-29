@@ -1,0 +1,156 @@
+# 整图构造集只用于王都引导。其余按区域加载。
+[[map]]
+id = 1
+key = "royalia"
+name = "迈锡尼"
+w = 96
+h = 64
+biome = "town"
+safe = true
+open = true
+birth_x = 48
+birth_y = 28
+pack = "core"
+
+[[map]]
+id = 2
+key = "grassland"
+name = "阿尔戈斯平原"
+w = 576
+h = 128
+biome = "grassland"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 3
+key = "cave"
+name = "克诺索斯迷宫"
+w = 576
+h = 128
+biome = "cave"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 4
+key = "frostvalley"
+name = "帕尔纳索斯山"
+w = 576
+h = 128
+biome = "snow"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 5
+key = "elfwood"
+name = "阿卡狄亚森林"
+w = 576
+h = 128
+biome = "forest"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 6
+key = "tower"
+name = "德尔斐高塔"
+w = 96
+h = 64
+biome = "tower"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 7
+key = "sands"
+name = "亚特兰蒂斯"
+w = 768
+h = 128
+biome = "sea"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 8
+key = "wasteland"
+name = "塔尔塔罗斯"
+w = 960
+h = 128
+biome = "waste"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 9
+key = "sylvan"
+name = "艾露森"
+w = 96
+h = 64
+biome = "town"
+safe = true
+open = false
+birth_x = 48
+birth_y = 28
+pack = "core"
+
+[[map]]
+id = 10
+key = "greenmarch"
+name = "荆棘林地"
+w = 192
+h = 128
+biome = "forest"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"
+
+[[map]]
+id = 11
+key = "arcana"
+name = "奥瑟兰"
+w = 96
+h = 64
+biome = "town"
+safe = true
+open = false
+birth_x = 48
+birth_y = 28
+pack = "core"
+
+[[map]]
+id = 12
+key = "shadowmoor"
+name = "暮影荒原"
+w = 192
+h = 128
+biome = "moor"
+safe = false
+open = false
+birth_x = 8
+birth_y = 32
+pack = "core"

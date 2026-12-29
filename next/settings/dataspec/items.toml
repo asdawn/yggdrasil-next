@@ -1,0 +1,1011 @@
+# items.toml — 装备主表 v1.0（P0 物品地基）
+# 口径：数值/01 §2（面板=属性+Σ装备）、数值/02 §1~§2（强化 +N 附加，P1 接线，本表先给 plus 成长系数）。
+# 纪律：id 永不复用；[新设] 命名已原创化（非 MU 原名，mu_proto 字段仅作 0.97k 对照研究）。
+# slot: 1=武器 2=头 3=身 4=腿 5=手 6=脚 7=翅膀（P6 B6-5 生效：只能合成，数值由 [[wing]] 注入）
+# cls:  0=通用 1=战士 2=法师 3=弓手   |  req_*: 穿戴需求（有效属性 = 职业基底+加点+装备 bonus）
+# plus_atk / plus_def: 强化每级追加的攻击/防御（面板 += 系数×plus，结算在 P1 强化 NPC 落地后生效）
+# dur: P6 B6-3 装备**基线耐久**（对照 0.97k Item.txt "duration" 分档 [直采结构·原创化]）。
+#      实际上限 = dur + 强化追加阶梯（config.toml [durability].plus_tier，+15 满级 +39）。
+#      磨损/修理规则见 数值/02 §8；材料·书（slot=0）不填=不参与耐久。
+
+# ===== 战士剑（对照 0.97k 剑系档位） =====
+[[item]]
+id = 1001
+key = "war_sword_t1"
+name = "铁脊短剑"
+mu_proto = "Short Sword [新设]"
+slot = 1
+cls = 1
+level = 1
+req_str = 20
+dmg_min = 6
+dmg_max = 12
+spd = 40           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 1
+dur = 60
+price = 350
+model = 5101
+
+[[item]]
+id = 1002
+key = "war_sword_t2"
+name = "裂峰阔剑"
+mu_proto = "Katana [新设]"
+slot = 1
+cls = 1
+level = 28
+req_str = 60
+req_agi = 10
+dmg_min = 16
+dmg_max = 26
+spd = 34           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 2
+dur = 80
+price = 1800
+model = 5102
+
+[[item]]
+id = 1003
+key = "war_sword_t3"
+name = "苍锋巨剑"
+mu_proto = "Knight Blade [新设]"
+slot = 1
+cls = 1
+level = 55
+req_str = 110
+req_agi = 30
+dmg_min = 30
+dmg_max = 46
+spd = 28           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 3
+bonus_str = 3
+dur = 100
+price = 9000
+model = 5103
+
+[[item]]
+id = 1004
+key = "war_sword_t4"
+name = "龙魄裁决"
+mu_proto = "Thunder Sword [新设]"
+slot = 1
+cls = 1
+level = 80
+req_str = 160
+req_agi = 40
+dmg_min = 52
+dmg_max = 74
+spd = 22           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 4
+bonus_str = 6
+bonus_vit = 4
+dur = 120
+price = 42000
+model = 5104
+
+# ===== 法师杖 =====
+[[item]]
+id = 1101
+key = "mage_staff_t1"
+name = "学徒木杖"
+mu_proto = "Novice Staff [新设]"
+slot = 1
+cls = 2
+level = 1
+req_spi = 10
+dmg_min = 5
+dmg_max = 10
+spd = 34           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 1
+dur = 60
+price = 350
+model = 5201
+
+[[item]]
+id = 1102
+key = "mage_staff_t2"
+name = "秘纹法杖"
+mu_proto = "Arcane Staff [新设]"
+slot = 1
+cls = 2
+level = 28
+req_spi = 45
+dmg_min = 13
+dmg_max = 22
+spd = 30           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 2
+dur = 80
+price = 1800
+model = 5202
+
+[[item]]
+id = 1103
+key = "mage_staff_t3"
+name = "星辉法杖"
+mu_proto = "Stardust Staff [新设]"
+slot = 1
+cls = 2
+level = 55
+req_spi = 80
+dmg_min = 24
+dmg_max = 38
+spd = 26           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 3
+bonus_spi = 3
+dur = 100
+price = 9000
+model = 5203
+
+[[item]]
+id = 1104
+key = "mage_staff_t4"
+name = "虚空典杖"
+mu_proto = "Void Codex Staff [新设]"
+slot = 1
+cls = 2
+level = 80
+req_spi = 120
+req_vit = 30
+dmg_min = 40
+dmg_max = 58
+spd = 22           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 4
+bonus_spi = 6
+bonus_vit = 4
+dur = 120
+price = 42000
+model = 5204
+
+# ===== 弓手弓 =====
+[[item]]
+id = 1201
+key = "arch_bow_t1"
+name = "猎手短弓"
+mu_proto = "Small Bow [新设]"
+slot = 1
+cls = 3
+level = 1
+req_agi = 20
+dmg_min = 6
+dmg_max = 11
+spd = 45           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 1
+dur = 60
+price = 350
+model = 5301
+
+[[item]]
+id = 1202
+key = "arch_bow_t2"
+name = "风语猎弓"
+mu_proto = "Composite Bow [新设]"
+slot = 1
+cls = 3
+level = 28
+req_agi = 60
+dmg_min = 15
+dmg_max = 24
+spd = 42           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 2
+dur = 80
+price = 1800
+model = 5302
+
+[[item]]
+id = 1203
+key = "arch_bow_t3"
+name = "翠翎强弓"
+mu_proto = "Elven Bow [新设]"
+slot = 1
+cls = 3
+level = 55
+req_agi = 110
+dmg_min = 28
+dmg_max = 44
+spd = 38           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 3
+bonus_agi = 3
+dur = 100
+price = 9000
+model = 5303
+
+[[item]]
+id = 1204
+key = "arch_bow_t4"
+name = "月神长弓"
+mu_proto = "Lunar Longbow [新设]"
+slot = 1
+cls = 3
+level = 80
+req_agi = 160
+req_vit = 60
+dmg_min = 46
+dmg_max = 68
+spd = 35           # P5 攻速值（越大越快；对照 设定/05 §2 武器攻速列重排，[新设·暂定]）
+plus_atk = 4
+bonus_agi = 6
+bonus_vit = 4
+dur = 120
+price = 42000
+model = 5304
+
+# ===== 头部（通用 4 档） =====
+[[item]]
+id = 4001
+key = "helm_t1"
+name = "皮帽"
+mu_proto = "Leather Helm [新设]"
+slot = 2
+cls = 0
+level = 1
+def = 4
+plus_def = 1
+dur = 45
+price = 300
+model = 4001
+
+[[item]]
+id = 4002
+key = "helm_t2"
+name = "链甲盔"
+mu_proto = "Chain Helm [新设]"
+slot = 2
+cls = 0
+level = 28
+def = 9
+plus_def = 1
+dur = 60
+price = 1500
+model = 4002
+
+[[item]]
+id = 4003
+key = "helm_t3"
+name = "守护头盔"
+mu_proto = "Guard Helm [新设]"
+slot = 2
+cls = 0
+level = 55
+def = 16
+plus_def = 2
+bonus_vit = 2
+dur = 75
+price = 7000
+model = 4003
+
+[[item]]
+id = 4004
+key = "helm_t4"
+name = "龙鳞战盔"
+mu_proto = "Dragon Helm [新设]"
+slot = 2
+cls = 0
+level = 80
+def = 24
+plus_def = 3
+bonus_vit = 4
+dur = 90
+price = 30000
+model = 4004
+
+# ===== 身体 =====
+[[item]]
+id = 4101
+key = "armor_t1"
+name = "布纹轻甲"
+mu_proto = "Clothes [新设]"
+slot = 3
+cls = 0
+level = 1
+def = 8
+plus_def = 2
+dur = 55
+price = 500
+model = 4101
+
+[[item]]
+id = 4102
+key = "armor_t2"
+name = "链甲胸衣"
+mu_proto = "Chain Armor [新设]"
+slot = 3
+cls = 0
+level = 28
+def = 18
+plus_def = 3
+dur = 75
+price = 2400
+model = 4102
+
+[[item]]
+id = 4103
+key = "armor_t3"
+name = "铁皮护心甲"
+mu_proto = "Plate Armor [新设]"
+slot = 3
+cls = 0
+level = 55
+def = 32
+plus_def = 4
+bonus_vit = 3
+dur = 95
+price = 12000
+model = 4103
+
+[[item]]
+id = 4104
+key = "armor_t4"
+name = "龙鳞重铠"
+mu_proto = "Dragon Armor [新设]"
+slot = 3
+cls = 0
+level = 80
+def = 50
+plus_def = 6
+bonus_str = 4
+bonus_vit = 6
+dur = 115
+price = 52000
+model = 4104
+
+# ===== 腿部 =====
+[[item]]
+id = 4201
+key = "pants_t1"
+name = "皮裤"
+mu_proto = "Leather Pants [新设]"
+slot = 4
+cls = 0
+level = 1
+def = 4
+plus_def = 1
+dur = 45
+price = 300
+model = 4201
+
+[[item]]
+id = 4202
+key = "pants_t2"
+name = "链甲腿裙"
+mu_proto = "Chain Pants [新设]"
+slot = 4
+cls = 0
+level = 28
+def = 9
+plus_def = 1
+dur = 60
+price = 1500
+model = 4202
+
+[[item]]
+id = 4203
+key = "pants_t3"
+name = "铁护腿"
+mu_proto = "Plate Legs [新设]"
+slot = 4
+cls = 0
+level = 55
+def = 16
+plus_def = 2
+bonus_vit = 2
+dur = 75
+price = 7000
+model = 4203
+
+[[item]]
+id = 4204
+key = "pants_t4"
+name = "龙鳞腿甲"
+mu_proto = "Dragon Legs [新设]"
+slot = 4
+cls = 0
+level = 80
+def = 24
+plus_def = 3
+bonus_vit = 4
+dur = 90
+price = 30000
+model = 4204
+
+# ===== 手部 =====
+[[item]]
+id = 4301
+key = "gloves_t1"
+name = "布手套"
+mu_proto = "Cloth Gloves [新设]"
+slot = 5
+cls = 0
+level = 1
+def = 2
+plus_def = 1
+dur = 40
+price = 200
+model = 4301
+
+[[item]]
+id = 4302
+key = "gloves_t2"
+name = "皮手套"
+mu_proto = "Leather Gloves [新设]"
+slot = 5
+cls = 0
+level = 28
+def = 5
+plus_def = 1
+dur = 55
+price = 1200
+model = 4302
+
+[[item]]
+id = 4303
+key = "gloves_t3"
+name = "铁手甲"
+mu_proto = "Plate Gloves [新设]"
+slot = 5
+cls = 0
+level = 55
+def = 9
+plus_def = 2
+bonus_spd = 2            # P5：手套直接加攻速（0.97k 手套 m_AttackSpeed 位，设定/03 §6）
+dur = 70
+price = 5600
+model = 4303
+
+[[item]]
+id = 4304
+key = "gloves_t4"
+name = "龙爪手甲"
+mu_proto = "Dragon Gloves [新设]"
+slot = 5
+cls = 0
+level = 80
+def = 14
+plus_def = 2
+bonus_spd = 4            # P5：手套直接加攻速（0.97k 手套 m_AttackSpeed 位，设定/03 §6）
+bonus_agi = 3
+dur = 85
+price = 26000
+model = 4304
+
+# ===== 脚部 =====
+[[item]]
+id = 4401
+key = "boots_t1"
+name = "麻布鞋"
+mu_proto = "Cloth Boots [新设]"
+slot = 6
+cls = 0
+level = 1
+def = 2
+plus_def = 1
+dur = 40
+price = 200
+model = 4401
+
+[[item]]
+id = 4402
+key = "boots_t2"
+name = "皮靴"
+mu_proto = "Leather Boots [新设]"
+slot = 6
+cls = 0
+level = 28
+def = 5
+plus_def = 1
+dur = 55
+price = 1200
+model = 4402
+
+[[item]]
+id = 4403
+key = "boots_t3"
+name = "铁边靴"
+mu_proto = "Plate Boots [新设]"
+slot = 6
+cls = 0
+level = 55
+def = 9
+plus_def = 2
+dur = 70
+price = 5600
+model = 4403
+
+[[item]]
+id = 4404
+key = "boots_t4"
+name = "疾风战靴"
+mu_proto = "Gale Boots [新设]"
+slot = 6
+cls = 0
+level = 80
+def = 14
+plus_def = 2
+bonus_agi = 3
+dur = 85
+price = 26000
+model = 4404
+
+# ===== P1 材料（slot=0，可堆叠 stack=99；key 与 drops.toml/enhance.toml 引用名一致）=====
+[[item]]
+id = 5001
+key = "gem_bless"
+name = "辉石·命"
+mu_proto = "Bless Jewel [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 20000
+model = 5001
+
+[[item]]
+id = 5002
+key = "gem_soul"
+name = "辉石·魂"
+mu_proto = "Soul Jewel [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 60000
+model = 5002
+
+[[item]]
+id = 5003
+key = "gem_life"
+name = "辉石·生"
+mu_proto = "Life Jewel [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 150000
+model = 5003
+
+[[item]]
+id = 5004
+key = "gem_harmony"
+name = "谐音石"
+mu_proto = "Harmony Stone [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 300000
+model = 5004
+
+[[item]]
+id = 5005
+key = "chaos_page"
+name = "乱流残页"
+mu_proto = "Chaos Page [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 500000
+model = 5005
+
+[[item]]
+id = 5006
+key = "falcon_feather"
+name = "隼羽"
+mu_proto = "Falcon Feather [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 200000
+model = 5006
+
+[[item]]
+id = 5007
+key = "frost_feather"
+name = "霜羽"
+mu_proto = "Frost Feather [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 400000
+model = 5007
+
+[[item]]
+id = 5008
+key = "balance_feather"
+name = "衡光羽"
+mu_proto = "Balance Feather [原创化]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 800000
+model = 5008
+
+# ===== P6 B6-5 翅膀（slot 7）=====
+# 纪律：这里**只写身份**（id/key/name/price/model/slot）。等级、攻防、吸收全部由
+# enhance.toml 的 [[wing]] + [wing_meta] 在载入期注入（wing.go validateWings）；
+# 在两处都写数值，改表时必然只改一处，玩家面板与配方说明就会长期不一致。
+# 翅膀无耐久（不吃磨损、不进修理清单）、不上货架、不进掉落池——只能合成。
+# 1 代叫「隼翼」而不是「隼羽」：材料就叫隼羽，同名会让账单读成"吃掉两对翅膀得到一对翅膀"。
+[[item]]
+id = 8101
+key = "wing_falcon"
+name = "隼翼"
+mu_proto = "Wing of Falcon [原创化]"
+slot = 7
+cls = 0
+price = 1200000
+model = 5201
+
+[[item]]
+id = 8102
+key = "wing_frost"
+name = "霜翼"
+mu_proto = "Wing of Frost [原创化]"
+slot = 7
+cls = 0
+price = 3600000
+model = 5202
+
+[[item]]
+id = 8103
+key = "wing_balance"
+name = "衡光翼"
+mu_proto = "Wing of Balance [原创化]"
+slot = 7
+cls = 0
+price = 9000000
+model = 5203
+
+# ===== P1 技能书（slot=0 + skill=技能槽；槽1职业自带，2~4 需读书；stack 允许囤多本）=====
+[[item]]
+id = 6102
+key = "book_war_2"
+name = "秘卷·旋风扫"
+mu_proto = "[新设]"
+slot = 0
+cls = 1
+level = 1
+skill = 2
+stack = 99
+price = 120000
+model = 6102
+
+[[item]]
+id = 6103
+key = "book_war_3"
+name = "秘卷·跃斩"
+mu_proto = "[新设]"
+slot = 0
+cls = 1
+level = 1
+skill = 3
+stack = 99
+price = 260000
+model = 6103
+
+[[item]]
+id = 6104
+key = "book_war_4"
+name = "秘卷·战吼"
+mu_proto = "[新设]"
+slot = 0
+cls = 1
+level = 1
+skill = 4
+stack = 99
+price = 500000
+model = 6104
+
+[[item]]
+id = 6202
+key = "book_mage_2"
+name = "秘典·雷爆"
+mu_proto = "[新设]"
+slot = 0
+cls = 2
+level = 1
+skill = 2
+stack = 99
+price = 120000
+model = 6202
+
+[[item]]
+id = 6203
+key = "book_mage_3"
+name = "秘典·流星"
+mu_proto = "[新设]"
+slot = 0
+cls = 2
+level = 1
+skill = 3
+stack = 99
+price = 260000
+model = 6203
+
+[[item]]
+id = 6204
+key = "book_mage_4"
+name = "秘典·冰陨"
+mu_proto = "[新设]"
+slot = 0
+cls = 2
+level = 1
+skill = 4
+stack = 99
+price = 500000
+model = 6204
+
+[[item]]
+id = 6302
+key = "book_arch_2"
+name = "秘录·箭雨"
+mu_proto = "[新设]"
+slot = 0
+cls = 3
+level = 1
+skill = 2
+stack = 99
+price = 120000
+model = 6302
+
+[[item]]
+id = 6303
+key = "book_arch_3"
+name = "秘录·凝神射击"
+mu_proto = "[新设]"
+slot = 0
+cls = 3
+level = 1
+skill = 3
+stack = 99
+price = 260000
+model = 6303
+
+[[item]]
+id = 6304
+key = "book_arch_4"
+name = "秘录·风之步"
+mu_proto = "[新设]"
+slot = 0
+cls = 3
+level = 1
+skill = 4
+stack = 99
+price = 500000
+model = 6304
+
+# ===== C2-3 槽 5/6 四阶书（二转后才能读，bag.go 闸门；书价沿 01 号 §5 阶梯上探 [新设]）=====
+[[item]]
+id = 6105
+key = "book_war_5"
+name = "秘卷·裂地斩"
+mu_proto = "[新设]"
+slot = 0
+cls = 1
+level = 1
+skill = 5
+stack = 99
+price = 800000
+model = 6105
+
+[[item]]
+id = 6106
+key = "book_war_6"
+name = "秘卷·血怒"
+mu_proto = "[新设]"
+slot = 0
+cls = 1
+level = 1
+skill = 6
+stack = 99
+price = 1200000
+model = 6106
+
+[[item]]
+id = 6205
+key = "book_mage_5"
+name = "秘典·烈焰风暴"
+mu_proto = "[新设]"
+slot = 0
+cls = 2
+level = 1
+skill = 5
+stack = 99
+price = 800000
+model = 6205
+
+[[item]]
+id = 6206
+key = "book_mage_6"
+name = "秘典·霜之新星"
+mu_proto = "[新设]"
+slot = 0
+cls = 2
+level = 1
+skill = 6
+stack = 99
+price = 1200000
+model = 6206
+
+[[item]]
+id = 6305
+key = "book_arch_5"
+name = "秘录·贯心箭"
+mu_proto = "[新设]"
+slot = 0
+cls = 3
+level = 1
+skill = 5
+stack = 99
+price = 800000
+model = 6305
+
+[[item]]
+id = 6306
+key = "book_arch_6"
+name = "秘录·疾风连射"
+mu_proto = "[新设]"
+slot = 0
+cls = 3
+level = 1
+skill = 6
+stack = 99
+price = 1200000
+model = 6306
+
+# ===== P2 消耗品：回城卷轴（recall=1 → bag_op op=4 使用即跳回王都出生点） =====
+[[item]]
+id = 7001
+key = "scroll_recall"
+name = "回城卷轴"
+mu_proto = "Scroll of Recall [新设]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 1500
+model = 7001
+recall = 1
+
+# ===== P6 B6-4 消耗品：药水与临时增益（heal_*/buff_* → bag_op op=4 使用） =====
+# 治疗量按 01 号 §1 的职业基底锚：战士 Lv1 HP≈185（110 + vit25×3 + 加点），
+# 所以 小/中/大 = 32%/81%/189% —— 低级阶段大药明显划算但有价格门槛，高级阶段自然退化成应急件。
+# 增益一律**加算**且各档都远小于装备成长（+12 攻 ≈ t3 武器的 1/4），定位是"30~60s 的战术垫"而非永久面板。
+[[item]]
+id = 7101
+key = "potion_hp_s"
+name = "小型治疗药水"
+mu_proto = "Small Potion of Healing [直采 0.97k 三档结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 200
+model = 7101
+heal_hp = 60
+
+[[item]]
+id = 7102
+key = "potion_hp_m"
+name = "中型治疗药水"
+mu_proto = "Medium Potion of Healing [直采结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 600
+model = 7102
+heal_hp = 150
+
+[[item]]
+id = 7103
+key = "potion_hp_l"
+name = "大型治疗药水"
+mu_proto = "Large Potion of Healing [直采结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 1800
+model = 7103
+heal_hp = 350
+
+[[item]]
+id = 7201
+key = "potion_mp_s"
+name = "小型魔力药水"
+mu_proto = "Small Potion of Mana [直采 0.97k 三档结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 200
+model = 7201
+heal_mp = 40
+
+[[item]]
+id = 7202
+key = "potion_mp_m"
+name = "中型魔力药水"
+mu_proto = "Medium Potion of Mana [直采结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 600
+model = 7202
+heal_mp = 100
+
+[[item]]
+id = 7203
+key = "potion_mp_l"
+name = "大型魔力药水"
+mu_proto = "Large Potion of Mana [直采结构]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 1500
+model = 7203
+heal_mp = 220
+
+# 增益剂：三档各占一种属性，时长 60s（=一场挂机遭遇的长度），价 3000 ≈ 中药 5 瓶——
+# 有意做成"值但不必一直续"，避免内测阶段变成吃药打卡（02 号 §6 回收阀的对照组）。
+[[item]]
+id = 7301
+key = "elixir_atk"
+name = "狂力药剂"
+mu_proto = "Elixir of Strength [新设，原创化自 +Attack 药剂]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 3000
+model = 7301
+buff_kind = 1
+buff_val = 12
+buff_dur_s = 60
+
+[[item]]
+id = 7302
+key = "elixir_def"
+name = "铁壁药剂"
+mu_proto = "Elixir of Defence [新设]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 3000
+model = 7302
+buff_kind = 2
+buff_val = 15
+buff_dur_s = 60
+
+[[item]]
+id = 7303
+key = "elixir_spd"
+name = "疾风药剂"
+mu_proto = "Elixir of Speed [新设，对位 01 号 §2 战吼 +15%/30s]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 3000
+model = 7303
+buff_kind = 3
+buff_val = 8
+buff_dur_s = 60
+
+[[item]]
+id = 7304
+key = "quest_fang"
+name = "兽牙"
+mu_proto = "Quest Fang [新设，C2-2 任务链 q3 上供料]"
+slot = 0
+cls = 0
+level = 1
+stack = 99
+price = 60
+model = 7304

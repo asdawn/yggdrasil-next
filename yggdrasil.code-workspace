@@ -1,0 +1,28 @@
+{
+  "folders": [
+    {
+      "name": "yggdrasil-next",
+      "path": "."
+    },
+    {
+      "name": "yggdrasil-current",
+      "path": "../yggdrasil-current"
+    },
+    {
+      "name": "yggdrasil-client-esp",
+      "path": "../yggdrasil-client-esp"
+    },
+    {
+      "name": "yggdrasil-client-cui",
+      "path": "../yggdrasil-client-cui"
+    },
+    {
+      "name": "yggdrasil-client-3d",
+      "path": "../yggdrasil-client-3d"
+    },
+    {
+      "name": "yggdrasil-art",
+      "path": "../yggdrasil-art"
+    }
+  ]
+}

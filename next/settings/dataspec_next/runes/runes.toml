@@ -1,0 +1,143 @@
+# 刻纹。规则取自 I01 §6.3 与 I02 §3.2。只收白装双孔。阅读稿见同目录 刻纹.md。
+
+[rule]
+sockets = 2
+quality = 1
+bind = 1
+powder = 2000008
+other_bases = "any_one_group"
+
+[[rune]]
+id = 2000031
+key = "r1"
+name = "风痕"
+group = "bow"
+stat = "haste_bp"
+value = 100
+
+[[rune]]
+id = 2000032
+key = "r2"
+name = "空鸣"
+group = "bow"
+stat = "hit_bp"
+value = 100
+
+[[rune]]
+id = 2000033
+key = "r3"
+name = "岩脊"
+group = "shield"
+stat = "armor"
+value = 3
+
+[[rune]]
+id = 2000034
+key = "r4"
+name = "回响"
+group = "shield"
+stat = "hp"
+value = 20
+
+[[rune]]
+id = 2000035
+key = "r5"
+name = "潮息"
+group = "focus"
+stat = "mp"
+value = 12
+
+[[rune]]
+id = 2000036
+key = "r6"
+name = "凝霜"
+group = "focus"
+stat = "resist_bp"
+value = 100
+
+[[group]]
+key = "bow"
+bases = [2, 22, 23, 74]
+
+[[group]]
+key = "shield"
+bases = [11]
+
+[[group]]
+key = "focus"
+bases = [13]
+
+[[combo]]
+key = "wind_echo"
+group = "bow"
+order = [2000031, 2000032]
+bases = [23, 74]
+skill = 301
+radius = 3
+coeff_bp = 4000
+extra_skill = 303
+extra_ticks = 4
+
+[[combo]]
+key = "rock_echo"
+group = "shield"
+order = [2000033, 2000034]
+bases = [11]
+skill = 111
+extend_ticks = 3
+recheck = 2
+shield_bp = 300
+shield_ticks = 40
+radius = 4
+icd_ticks = 120
+
+[[combo]]
+key = "tide_frost"
+group = "focus"
+order = [2000035, 2000036]
+bases = [13]
+window_ticks = 100
+same_rate_bp = 8500
+swap_bp = 8000
+
+[[socket]]
+option = 601
+hole = 1
+powder = 1
+coin_base = 500
+coin_per_lv = 20
+
+[[socket]]
+option = 602
+hole = 2
+powder = 1
+coin_base = 500
+coin_per_lv = 20
+
+[[socket]]
+option = 603
+hole = 0
+powder = 1
+coin = 500
+return_rune = false
+
+[[recipe]]
+id = 521
+coupon = 2000021
+powder = 2
+coin = 3000
+out = [2000031, 2000032]
+
+[[recipe]]
+id = 522
+coupon = 2000022
+powder = 2
+coin = 3000
+out = [2000033, 2000034]
+
+[[recipe]]
+id = 523
+coupon = 2000023
+powder = 2
+coin = 3000
+out = [2000035, 2000036]

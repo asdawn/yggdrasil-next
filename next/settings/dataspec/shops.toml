@@ -1,0 +1,43 @@
+# shops.toml — P1 NPC 货架（买价 = items.price；卖价 = price/2，服务端裁决）
+# 分档逻辑：低级图 T1 装备+基础材料；中级图 T2+魂石；高级书商统一卖全职业技能书。
+# 书商货架由服务端按玩家职业过滤（cls=0 或 ==职业），此表全列。
+# P6 B6-4 药水/药剂上架口径：续航三档全图铺（低图只到中药），增益剂只在王都与仙踪林
+# （高级图）出，且精英掉落走 drops.toml [[roll]] 独立通道——货架是主力来源，掉落只是顺手补给。
+
+[[shop]]
+npc = "ry_shop"
+items = ["war_sword_t1", "mage_staff_t1", "arch_bow_t1", "helm_t1", "armor_t1", "pants_t1", "gloves_t1", "boots_t1", "gem_bless", "gem_soul", "scroll_recall", "potion_hp_s", "potion_hp_m", "potion_mp_s", "elixir_atk", "elixir_def", "elixir_spd"]
+
+[[shop]]
+npc = "gr_shop"
+items = ["war_sword_t1", "mage_staff_t1", "arch_bow_t1", "helm_t1", "armor_t1", "pants_t1", "gloves_t1", "boots_t1", "gem_bless", "scroll_recall", "potion_hp_s", "potion_hp_m", "potion_mp_s", "potion_mp_m"]
+
+[[shop]]
+npc = "cv_shop"
+items = ["war_sword_t2", "mage_staff_t2", "arch_bow_t2", "helm_t2", "armor_t2", "pants_t2", "gloves_t2", "boots_t2", "gem_bless", "gem_soul", "potion_hp_m", "potion_hp_l", "potion_mp_m"]
+
+[[shop]]
+npc = "fv_shop"
+items = ["war_sword_t2", "mage_staff_t2", "arch_bow_t2", "helm_t2", "armor_t2", "pants_t2", "gloves_t2", "boots_t2", "gem_soul", "gem_life", "potion_hp_l", "potion_mp_l", "elixir_spd"]
+
+[[shop]]
+npc = "ew_shop"
+items = ["war_sword_t3", "mage_staff_t3", "arch_bow_t3", "helm_t3", "armor_t3", "pants_t3", "gloves_t3", "boots_t3", "gem_soul", "gem_life", "gem_harmony", "scroll_recall", "potion_hp_l", "potion_mp_l", "elixir_atk", "elixir_spd"]
+
+# ===== 书商（三职业秘卷 2~6 号技能；cls 过滤在服务端。5/6 为 C2-3 四阶书：货架不锁，
+# 学习闸在 bag.go——二转前读会被 ErrJobGate 打回，"高级图书商卖高阶书"与转职进度解耦）=====
+[[shop]]
+npc = "ry_book"
+items = ["book_war_2", "book_war_3", "book_war_4", "book_war_5", "book_war_6", "book_mage_2", "book_mage_3", "book_mage_4", "book_mage_5", "book_mage_6", "book_arch_2", "book_arch_3", "book_arch_4", "book_arch_5", "book_arch_6"]
+
+[[shop]]
+npc = "gr_book"
+items = ["book_war_2", "book_mage_2", "book_arch_2"]
+
+[[shop]]
+npc = "fv_book"
+items = ["book_war_2", "book_war_3", "book_war_4", "book_war_5", "book_war_6", "book_mage_2", "book_mage_3", "book_mage_4", "book_mage_5", "book_mage_6", "book_arch_2", "book_arch_3", "book_arch_4", "book_arch_5", "book_arch_6"]
+
+[[shop]]
+npc = "ew_book"
+items = ["book_war_2", "book_war_3", "book_war_4", "book_war_5", "book_war_6", "book_mage_2", "book_mage_3", "book_mage_4", "book_mage_5", "book_mage_6", "book_arch_2", "book_arch_3", "book_arch_4", "book_arch_5", "book_arch_6"]

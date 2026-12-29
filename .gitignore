@@ -1,0 +1,59 @@
+# ── 第三方参考仓库（各自带 .git，体积上百 MB，不入库）────────────
+/ref/
+
+# ── 工具链二进制 / 本地下载件 ────────────────────────────────
+# tools/godot 里既有引擎二进制（不入库，实际放在根目录 builds/toolchain）也有转表脚本（必须入库）。
+**/tools/godot/*
+!**/tools/godot/*.mjs
+!**/tools/godot/*.py
+**/tools/packit/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+
+# ── 构建产物与工具链二进制 ──────────────────────────────────
+/builds/
+**/godot/.godot/
+**/godot/export/
+**/firmware/build/
+*.exe
+*.exe~
+*.dll
+*.o
+*.a
+*.ppm
+
+# ── 运行期数据（存档、日志、抓包缓存）────────────────────────
+# P6 C0-1：本地证书链由 reliquia-admin -mkcert 现签，server.key 进了仓库就等于
+# 把"谁能冒充服务器"交出去了。ca.crt 若要给客户端钉扎也请走分发渠道，不入库。
+tls/
+**/server/tls-*/
+*.key
+!**/firmware/**/*.key
+savedb/
+savedb_*/
+savedb-*/
+saves/
+*.log
+/logs/
+/.cache/
+**/tools/_*
+
+# ── 编辑器 / 系统噪声 ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── 一次性 scratch（调试输出 / 下载来的源字体）────────────────
+# C1-5：16MB 的 Noto Sans CJK SC 源字体只在本机切子集，仓库进的是切好的
+# godot/assets/fonts/reliquia_ui.otf（286KB，见该目录 README.md 的复现命令）。
+**/server/_scratch/
+**/server/_*.txt
+**/server/_*.log
+
+# ── 会话美术 scratch（生成母稿 / 拼图目检）──────────────────
+/vibe_images/
+/vibe_next/
+
+# 联机启动器生成的临时 Godot 工程
+/next/src/.play3d-*/

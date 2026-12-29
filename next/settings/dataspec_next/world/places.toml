@@ -1,0 +1,81 @@
+# 公共地图与地名。
+[[place]]
+key = "royalia"
+name = "迈锡尼"
+kind = "map"
+open = true
+
+[[place]]
+key = "grassland"
+name = "阿尔戈斯平原"
+kind = "map"
+open = false
+
+[[place]]
+key = "cave"
+name = "克诺索斯迷宫"
+kind = "map"
+open = false
+
+[[place]]
+key = "frostvalley"
+name = "帕尔纳索斯山"
+kind = "map"
+open = false
+
+[[place]]
+key = "elfwood"
+name = "阿卡狄亚森林"
+kind = "map"
+open = false
+
+[[place]]
+key = "tower"
+name = "德尔斐高塔"
+kind = "map"
+open = false
+
+[[place]]
+key = "sands"
+name = "亚特兰蒂斯"
+kind = "map"
+open = false
+
+[[place]]
+key = "wasteland"
+name = "塔尔塔罗斯"
+kind = "map"
+open = false
+
+[[place]]
+key = "cave.well"
+name = "西井"
+kind = "zone"
+parent = "cave"
+open = true
+lo = 20
+hi = 35
+
+[[place]]
+key = "sylvan"
+name = "艾露森"
+kind = "map"
+open = false
+
+[[place]]
+key = "greenmarch"
+name = "荆棘林地"
+kind = "map"
+open = false
+
+[[place]]
+key = "arcana"
+name = "奥瑟兰"
+kind = "map"
+open = false
+
+[[place]]
+key = "shadowmoor"
+name = "暮影荒原"
+kind = "map"
+open = false

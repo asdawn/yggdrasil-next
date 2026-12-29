@@ -1,0 +1,36 @@
+# next 六职占位（成长公式交 V03/C01；B02 只锁键与开放引用）
+[[class]]
+id = 1
+key = "warrior"
+name = "战士"
+pack = "core"
+
+[[class]]
+id = 2
+key = "mage"
+name = "法师"
+pack = "core"
+
+[[class]]
+id = 3
+key = "archer"
+name = "弓箭手"
+pack = "core"
+
+[[class]]
+id = 4
+key = "monk"
+name = "武僧"
+pack = "core"
+
+[[class]]
+id = 5
+key = "summoner"
+name = "召唤师"
+pack = "core"
+
+[[class]]
+id = 6
+key = "swordelf"
+name = "精灵剑士"
+pack = "core"

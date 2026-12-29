@@ -1,0 +1,216 @@
+# enhance.toml — 强化 / 混沌合成 / 翅膀三代
+# 来源：数值\02_强化与掉落.md（v0.2 定稿）§1 宝石直敲段、§2 混沌合成段、§3 翅膀三代
+# 口径说明：
+#   - rate 单位：百分数（100 = 100%）。
+#   - cost 单位：晶币。bless_direct 段 cost = 20000 × 目标等级 [新设]；
+#     chaos_mix 段 +10 起每档 200 万、+14/+15 档 400 万。
+#   - 宝石 key 对照：bless=辉石·命 / soul=辉石·魂 / life=辉石·生 / harmony=谐音石 /
+#     chaos_page=乱流残页 / balance_feather=衡光羽 / falcon_feather=隼羽 / frost_feather=霜羽。
+#   - fail 枚举（契约）：none / down1 / down_to_6 / down_to_7 / down2 / down3。
+#   - 首发开放到 +11（season=1），+12~+15 按赛季 2/3 开放。
+#   - 附属规则（文档 §2 注）：吉兆合成 +10 个百分点；"衡晶守护符"本次失败不降级；
+#     "材料庇护咒"失败保半数材料。
+
+# ===== §1 宝石直敲段 +1 ~ +9（mode=bless_direct）=====
+[[enhance]]
+mode = "bless_direct"
+level = 1
+gem = "bless"                  # 辉石·命 ×1/级
+rate = 100
+fail = "none"
+cost = 20000
+
+[[enhance]]
+mode = "bless_direct"
+level = 2
+gem = "bless"
+rate = 100
+fail = "none"
+cost = 40000
+
+[[enhance]]
+mode = "bless_direct"
+level = 3
+gem = "bless"
+rate = 100
+fail = "none"
+cost = 60000
+
+[[enhance]]
+mode = "bless_direct"
+level = 4
+gem = "bless"
+rate = 100
+fail = "none"
+cost = 80000
+
+[[enhance]]
+mode = "bless_direct"
+level = 5
+gem = "bless"
+rate = 100
+fail = "none"
+cost = 100000
+
+[[enhance]]
+mode = "bless_direct"
+level = 6
+gem = "bless"
+rate = 100
+fail = "none"
+cost = 120000
+
+[[enhance]]
+mode = "bless_direct"
+level = 7
+gem = "soul"                   # 辉石·魂 ×1
+rate = 65                      # [调整：率取 2003 档上浮]
+fail = "down1"                 # 归零→降级（定稿基调）
+cost = 140000
+
+[[enhance]]
+mode = "bless_direct"
+level = 8
+gem = "soul"
+rate = 55
+fail = "down1"
+cost = 160000
+
+[[enhance]]
+mode = "bless_direct"
+level = 9
+gem = "soul"
+rate = 50
+fail = "down1"
+cost = 180000
+
+# ===== §2 混沌合成段 +10 ~ +15（mode=chaos_mix）=====
+[[enhance]]
+mode = "chaos_mix"
+level = 10
+materials = [{ gem = "bless", n = 1 }, { gem = "soul", n = 1 }, { gem = "harmony", n = 1 }]
+rate = 55                      # [调整：原 50%/装备消失 → 提率+保装备]
+fail = "down_to_6"             # 材料消失，装备降至 +6
+cost = 2000000
+season = 1
+
+[[enhance]]
+mode = "chaos_mix"
+level = 11
+materials = [{ gem = "bless", n = 2 }, { gem = "soul", n = 2 }, { gem = "harmony", n = 1 }]
+rate = 50
+fail = "down_to_7"             # 材料消失，装备降至 +7
+cost = 2000000
+season = 1
+
+[[enhance]]
+mode = "chaos_mix"
+level = 12
+materials = [{ gem = "bless", n = 3 }, { gem = "soul", n = 3 }, { gem = "harmony", n = 1 }]
+rate = 45                      # [新设，后期公式平移]
+fail = "down2"
+cost = 2000000
+season = 2
+
+[[enhance]]
+mode = "chaos_mix"
+level = 13
+materials = [{ gem = "bless", n = 4 }, { gem = "soul", n = 4 }, { gem = "harmony", n = 1 }]
+rate = 40
+fail = "down2"
+cost = 2000000
+season = 2
+
+[[enhance]]
+mode = "chaos_mix"
+level = 14
+materials = [{ gem = "bless", n = 5 }, { gem = "soul", n = 5 }, { gem = "harmony", n = 1 }, { gem = "chaos_page", n = 2 }]
+rate = 32                      # [新设]
+fail = "down3"
+cost = 4000000
+season = 3
+
+[[enhance]]
+mode = "chaos_mix"
+level = 15
+materials = [{ gem = "bless", n = 6 }, { gem = "soul", n = 6 }, { gem = "harmony", n = 1 }, { gem = "balance_feather", n = 1 }]
+rate = 25                      # [新设] 衡光羽=世界 Boss 赛季限定掉材
+fail = "down3"
+cost = 4000000
+season = 3
+
+# ===== §1 附属规则（吉兆词缀与耐久）=====
+# 耐久：原 [enhance_meta].durability_rule 是一句没人读的串（P6 B3 审计列为死配置），
+#       B6-3 起规则落在 config.toml [durability]，由 dataspec.Durability 真读真算，本文件不再重复。
+#       阶梯与此处旧注释同型：+1~+4 每级 +1、+5~+8 每级 +2、+9 +3、+10 起每级 +4（满级共 +39）。
+# 吉兆（Luck）词缀：以下四条仍**只有文档没有实现**（本服尚无词缀掉落），
+#       键已删以避免"看起来生效其实没生效"；恢复时随词缀系统一起建结构 + 校验 + 测试锚。
+#       luck_rate_bonus_direct_pct = 12（+7~+9 各 +12 个百分点）/ luck_rate_cap_pct = 95
+#       luck_crit_bonus_pct = 5 / luck_chaos_bonus_pct = 10        # [调整] 数值仍按 02 号 §1/§2 定稿
+
+# ===== §3 翅膀三代（D7-C，P6 B6-5 落地）=====
+# 纪律：本段**每个键都有人读**——server/internal/dataspec/wing.go 在载入期解析、互校、
+#       并把等级/攻防/吸收注入 out 件（items.toml 的翼行只写身份，见该文件 §翅膀段）。
+#       加一列而代码不读 = 直接拒表，不再留"看起来生效其实没生效"的配置。
+# 概率：rate = min(rate_max, rate_base + rate_plus_bonus × 关键件翼级)。单位百分数。
+# 失败处置写在**材料行**上（on_fail），因为"保什么"本来就是逐件的事；
+#       旧版的 fail = "lose_feather_stone_keep_weapon" 是把账单写在串里的散文，代码读不了，已删。
+# 已删列（卓越/词缀系统尚未实现，恢复随 数值/02 §4/§8 一起建结构+校验+锚）：
+#       optional_materials（"可选卓越装提率"→ 由 rate_plus_bonus 承担）/ excellent_pool /
+#       skins_per_class（外观归纸娃娃分层，素材/14 §2 的 wings_back 层）/ flight_rule（本作无飞行）。
+
+[[wing]]
+gen = 1
+name = "隼翼"
+out = "wing_falcon"
+materials = [
+  { gem = "harmony", n = 1 },                                                                     # 谐音石：王都杂货商有售（材料价即门槛）
+  { need_slot = 1, need_cls = true, need_plus = 9, rate_plus = true, on_fail = "keep" },           # 本职业 +9 武器：成功吞、失败原样保留
+  { gem = "falcon_feather", n = 2 },                                                             # 隼羽：78 级+ 怪 0.15%（[直采 Loch 羽等级线]，见 drops.toml）
+]
+rate_base = 55                 # 基础 55%
+rate_max = 85                  # 上浮上限 85%：赌桌不能做成必然
+rate_plus_bonus = 3            # 关键件每 +1 级 +3 个百分点（+9→82%，+10 起夹在 85）
+season = 1                     # 首发开放（旧键名 open = "launch"，与 [[enhance]].season 归一）
+wear_level = 60                # 注入 wing_falcon.level（数值帧 [直采结构]）
+
+[[wing]]
+gen = 2
+name = "霜翼"
+out = "wing_frost"
+materials = [
+  { item = "wing_falcon", n = 1, rate_plus = true, on_fail = "reset0" },                          # 1 代翅膀：失败回 +0 保留（原版消失→降罚）
+  { gem = "frost_feather", n = 1 },                                                              # 霜羽：精英 3% / 区域 Boss 必掉（赛季 2）
+  { gem = "harmony", n = 1 },
+]
+rate_base = 45
+rate_max = 80                  # 随 1 代翼级成长（+6 代→81，夹 80）
+rate_plus_bonus = 6
+season = 2
+wear_level = 120
+
+[[wing]]
+gen = 3
+name = "衡光翼"
+out = "wing_balance"
+materials = [
+  { item = "wing_frost", n = 1, on_fail = "down2" },                                             # 2 代翅膀：失败 −2 级保留
+  { gem = "balance_feather", n = 1 },                                                            # 衡光羽：120 级+ 精英 2% / Boss 必掉（赛季 3）
+  { gem = "harmony", n = 2 },
+  { need_slot = 1, need_slot_hi = 6, need_plus = 13 },                                            # 任意 +13 装备（不要求卓越词缀，见头注）
+]
+rate_base = 35
+rate_max = 35                  # 定稿：3 代固定 35%，不做上浮（02 号 §3；rate_plus_bonus=0 与此自洽）
+rate_plus_bonus = 0
+season = 3
+wear_level = 180
+damage_absorb_base = 25        # 伤害吸收 = 25 + 翼级×2（3 代独享升格，结算在 world/combat.go applyHit）
+damage_absorb_per_wing_lev = 2
+
+[wing_meta]
+defense_base = 45              # 属性帧 [直采结构]：防御(45+翼级×2)
+defense_per_wing_lev = 2
+attack_base = 32               # 攻击(32+翼级×1)
+attack_per_wing_lev = 1
+wing_plus_cap = 15             # 翼级上限（与装备同 ladder；+12~+15 仍受 [[enhance]].season 闸门）
+

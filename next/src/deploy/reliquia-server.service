@@ -1,0 +1,46 @@
+# P6 C0-2：systemd 单元（Linux 部署）。Windows 机器直接用 src/deploy/run.sh 或 README §5 那条命令行。
+#
+# 安装（假设仓库在 /opt/reliquia，运行用户 reliquia）：
+#   useradd -r -s /usr/sbin/nologin reliquia && mkdir -p /opt/reliquia
+#   cp -a . /opt/reliquia && chown -R reliquia:reliquia /opt/reliquia
+#   cp src/deploy/reliquia-server.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now reliquia-server
+# 口令与对外地址写在 /etc/default/reliquia（不要塞进本文件，它会被 git 覆盖）：
+#   RELIQUIA_PUBLIC_ADDR=game.example.com:7789
+#   RELIQUIA_HTTP_USER=ops
+#   RELIQUIA_HTTP_PASS=……
+#   RELIQUIA_REQUIRE_TLS=1
+#   RELIQUIA_UPDATE_URL=https://dl.example.com/reliquia/   # P6 C0-4：下载站目录（旧包靠它拿到新包链接）
+# 然后 chmod 600 /etc/default/reliquia
+#
+# 先看一眼再开：journalctl -u reliquia-server -f，确认日志里有
+#   「玩家连接地址：game.example.com:7789　TLS：客户端带 --tls --tls-ca=<ca.crt>」
+# 这一行，它才是玩家该连的东西；-listen 那行是监听口，照抄会连不上。
+[Unit]
+Description=Reliquia (遗迹传说) game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reliquia
+Group=reliquia
+WorkingDirectory=/opt/reliquia
+EnvironmentFile=-/etc/default/reliquia
+ExecStart=/opt/reliquia/src/deploy/run.sh
+# 停服走 SIGTERM → 服务端 graceful：置 not-ready → 关 gate → 各图存盘 → 快照 → 关审计。
+# 这段要真实跑完，KillWaitSecStop 给足（默认 90s 一般够，慢盘上别催）。
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+TimeoutStopSec=120
+LimitNOFILE=8192
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+# 只有这三处需要写：存档（含快照）、按天日志、TLS 目录（首次会现签本地链）
+ReadWritePaths=/opt/reliquia/server/savedb /opt/reliquia/logs /opt/reliquia/server/tls
+
+[Install]
+WantedBy=multi-user.target
