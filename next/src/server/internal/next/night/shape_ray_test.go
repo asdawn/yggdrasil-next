@@ -1,6 +1,42 @@
 package night
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
+
+func TestLateShapeCandidates(t *testing.T) {
+	var candidates []Cand
+	for i := 32; i >= 1; i-- {
+		candidates = append(candidates, Cand{Eid: uint32(i), X: i * 100})
+	}
+	candidates = append(candidates, Cand{Eid: 40, X: 3400, Selected: true})
+	original := slices.Clone(candidates)
+	for _, kind := range []int{KindCircle, KindArc, KindLine} {
+		sh := Shape{Kind: kind, R1: 3500, R2: 500, Cap: 3}
+		got := sh.PickAlong(0, 0, 1, 0, candidates)
+		want := []uint32{40, 1, 2}
+		if kind == KindLine {
+			want = []uint32{1, 2, 3}
+		}
+		if len(got) != len(want) {
+			t.Fatal(kind, got)
+		}
+		for i, id := range want {
+			if got[i].Eid != id {
+				t.Fatal(kind, got)
+			}
+		}
+		got[0].Eid = 0
+		if !slices.Equal(original, candidates) {
+			t.Fatal("input modified", kind)
+		}
+		sh.Cap = 0
+		if one := sh.PickAlong(0, 0, 1, 0, candidates); len(one) != 1 || one[0].Eid != want[0] {
+			t.Fatal("minimum one", kind, one)
+		}
+	}
+}
 
 func TestLineClosedEdges(t *testing.T) {
 	sh := Shape{Kind: KindLine, R1: 5000, R2: 500, Cap: 3}

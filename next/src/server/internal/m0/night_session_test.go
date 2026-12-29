@@ -126,6 +126,11 @@ func TestNightDrinkPotions(t *testing.T) {
 		t.Fatalf("发药不齐 血%d 蓝%d", len(hpPots), len(mpPots))
 	}
 
+	// Missing both halves of item_rev is a format error, even at full HP.
+	partial := drinkBody(scene, 1, hpPots[0].IID, hpPots[0].Rev)
+	writeFrame(t, c, wire.MsgDrink, 1, partial[:len(partial)-12])
+	waitCode(t, c, contract.CodeFormat)
+
 	// 满血满蓝：两组都拒绝，且不扣件。
 	writeFrame(t, c, wire.MsgDrink, 1, drinkBody(scene, 1, hpPots[0].IID, hpPots[0].Rev))
 	waitCode(t, c, contract.CodeUnmet)
@@ -301,6 +306,13 @@ func TestNightPartyCoinSplit(t *testing.T) {
 	}
 	if amount != 60 || id == 0 {
 		t.Fatal("missing killer's share", amount)
+	}
+	// An incomplete drop revision must leave the same pile for a retry.
+	partial := pickBody(sceneA, id, rev)
+	writeFrame(t, a, wire.MsgPick, 1, partial[:len(partial)-6])
+	waitCode(t, a, contract.CodeFormat)
+	if coin, err := db.Coin(cidA); err != nil || coin != 0 {
+		t.Fatal("credited an incomplete pickup", coin, err)
 	}
 	writeFrame(t, a, wire.MsgPick, 1, pickBody(sceneA, id, rev))
 	ack := waitID(t, a, wire.MsgPicked)

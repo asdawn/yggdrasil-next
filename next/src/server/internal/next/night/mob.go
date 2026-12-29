@@ -89,6 +89,9 @@ func (m *MobActor) Life() *MobLife {
 	return m.life
 }
 
+// Engaged includes the first hit before the next pursuit tick.
+func (m *MobActor) Engaged() bool { return m.Chasing || m.life != nil }
+
 func (m *MobActor) ActiveLife(life *MobLife) bool {
 	return life != nil && life == m.life && m.HP > 0 && !m.Returning
 }
@@ -96,6 +99,8 @@ func (m *MobActor) ActiveLife(life *MobLife) bool {
 // MobActor 是一只常驻怪。
 type MobActor struct {
 	life                                  *MobLife
+	frostUntil                            int
+	scripted                              bool
 	ObstacleHits                          uint8
 	Returning, Detour                     bool
 	RingX, RingY                          int
@@ -249,7 +254,9 @@ func Populate() []MobActor {
 
 // Encounter creates a scripted enemy with the same stats and AI as wild enemies.
 func Encounter(zone, name string, kind byte, level, slot int, elite bool, x, y int) MobActor {
-	return spawn(zone, name, kind, level, slot, elite, x, y, [2]int{x, y})
+	m := spawn(zone, name, kind, level, slot, elite, x, y, [2]int{x, y})
+	m.scripted = true
+	return m
 }
 
 func spawn(zone, name string, kind byte, lv, slot int, elite bool, x, y int, home [2]int) MobActor {
@@ -308,6 +315,26 @@ func parseGroup(s string) (name string, kind byte, elite bool) {
 	return name, kind, elite
 }
 
+// BindFrost stops ordinary movement, not attacks (including dives).
+// Multiple mages refresh the deadline without stacking durations.
+func (m *MobActor) BindFrost(now int) {
+	if m.HP <= 0 || m.scripted || m.WorldBoss || !OpenHunt(m.Zone) {
+		return
+	}
+	duration := 24
+	if m.Elite {
+		duration /= 2
+	}
+	m.frostUntil = max(m.frostUntil, now+duration)
+}
+
+func (m *MobActor) stepAt(now, px, py int, blocked func(int, int) bool) {
+	// A patrol rest still elapses while the monster cannot walk.
+	if now >= m.frostUntil || m.Pause > 0 {
+		m.step(px, py, blocked)
+	}
+}
+
 // Tick 推进一步。玩家在安全格时清目标和未落攻击。返回这一拍打出的伤害。
 func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int) bool) int {
 	if m.HP <= 0 {
@@ -318,7 +345,7 @@ func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int
 		m.Disengage(blocked)
 		return 0
 	}
-	if !milliHit(px-m.HomeX, py-m.HomeY, m.leash()) && m.Wind == 0 && m.After == 0 && (m.Chasing || m.Returning) {
+	if !milliHit(px-m.HomeX, py-m.HomeY, m.leash()) && m.Wind == 0 && m.After == 0 && (m.Engaged() || m.Returning) {
 		m.Disengage(blocked)
 		return 0
 	}
@@ -333,7 +360,7 @@ func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int
 				m.HP = min(m.Max, m.HP+m.Max/3)
 				m.After = 0
 			} else {
-				m.step(px, py, blocked)
+				m.stepAt(now, px, py, blocked)
 			}
 			return 0
 		}
@@ -359,7 +386,7 @@ func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int
 		return 0
 	}
 	if m.Chasing && (m.Tactic == 0 || m.WorldBoss) && m.X == px && m.Y == py {
-		m.step(px, py, blocked)
+		m.stepAt(now, px, py, blocked)
 		return 0
 	}
 	if m.Chasing && now >= m.Next && !(m.Tactic == Flank && m.After > 0) && milliHit(px-m.X, py-m.Y, b.reach) && clearShot(m.X, m.Y, px, py, blocked) {
@@ -373,7 +400,7 @@ func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int
 		}
 		return 0
 	}
-	m.step(px, py, blocked)
+	m.stepAt(now, px, py, blocked)
 	return 0
 }
 
@@ -409,6 +436,7 @@ func (m *MobActor) Hurt(now, dmg int) {
 	m.HP -= dmg
 	if m.HP <= 0 {
 		m.HP = 0
+		m.frostUntil = 0
 		m.life = nil
 		m.DeadAt = now
 		m.Chasing = false

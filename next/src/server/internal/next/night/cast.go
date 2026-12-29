@@ -31,6 +31,7 @@ var seg0 = []int{0}
 // secondary ticks neither train the skill nor lock the caster.
 const (
 	Fireball      = 201
+	FrostNova     = 206
 	EmberCoeff    = 1800
 	EmberInterval = 20
 	EmberCount    = 2

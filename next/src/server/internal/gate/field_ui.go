@@ -252,7 +252,7 @@ func (n *nxConn) groundCoins() bool {
 }
 
 // Coins are already split per player. They never enter the shared loot pool.
-func (it groundItem) available(cid, pid, now int64) bool {
+func (it *groundItem) available(cid, pid, now int64) bool {
 	pri, _ := it.priority(cid, pid, now)
 	return pri != 4
 }
@@ -280,8 +280,8 @@ type groundChoice struct {
 	distance, bind int
 }
 
-// The first twelve fit locally. Reuse one bounded, pointer-free buffer for
-// crowded rooms. Larger lists can grow, but never enlarge the pooled array.
+// The first twelve fit locally. Even the largest rooms need just one
+// bounded, pointer-free buffer to select a page.
 type groundOverflow [256]groundChoice
 
 var groundBuffers = sync.Pool{New: func() any { return new(groundOverflow) }}
@@ -290,24 +290,81 @@ var groundBuffers = sync.Pool{New: func() any { return new(groundOverflow) }}
 // overflows, reserve the nearest row of each kind.
 // This keeps stacks of coins from obscuring loot without combining IDs.
 func groundPage(visible []groundChoice, near int) []groundChoice {
-	// Don't let older public loot hide an equally close protected drop
-	// throughout its owner or party window. Leave uncrowded lists alone.
-	slices.SortStableFunc(visible, func(a, b groundChoice) int {
-		if a.distance != b.distance || near <= groundPageRows || a.distance > pickReach {
-			return a.distance - b.distance
-		}
-		return int(a.priority) - int(b.priority)
-	})
+	// For a short page shift only the rows displaced by a closer drop.
 	if len(visible) <= groundPageRows {
+		for i := 1; i < len(visible); i++ {
+			j := i
+			for j > 0 && visible[j-1].distance > visible[i].distance {
+				j--
+			}
+			if j != i {
+				row := visible[i]
+				copy(visible[j+1:i+1], visible[j:i])
+				visible[j] = row
+			}
+		}
 		return visible
 	}
-	if near <= groundPageRows {
-		return visible[:groundPageRows]
+	return rankedGroundPage(visible, near > groundPageRows)
+}
+
+func rankedGroundPage(visible []groundChoice, crowded bool) []groundChoice {
+	// Distance is a Chebyshev radius in [0,10]. When the pickup radius
+	// overflows, only ranks within reach can make the page. Break their ties
+	// by owner, party and public windows. Keep original order per rank.
+	rank := func(row *groundChoice) int {
+		if !crowded {
+			return row.distance
+		}
+		if row.distance > pickReach {
+			return -1
+		}
+		return row.distance*4 + int(row.priority)
 	}
+	var offsets [max(groundViewReach+1, (pickReach+1)*4)]int
+	for i := range visible {
+		if r := rank(&visible[i]); r >= 0 {
+			offsets[r]++
+		}
+	}
+	size := 0
+	for i, n := range offsets {
+		offsets[i] = size
+		size += n
+	}
+	// Sort indices, then copy only the selected rows. Keep the common
+	// case on the stack, bounded by the existing overflow buffer.
+	var local [len(groundOverflow{})]int
+	order := local[:]
+	if size > len(order) {
+		order = make([]int, size)
+	}
+	order = order[:size]
+	for i := range visible {
+		if r := rank(&visible[i]); r >= 0 {
+			order[offsets[r]] = i
+			offsets[r]++
+		}
+	}
+	if crowded {
+		order = reserveGroundKinds(visible, order)
+	}
+	var page [groundPageRows]groundChoice
+	for i, j := range order[:groundPageRows] {
+		page[i] = visible[j]
+	}
+	copy(visible, page[:])
+	return visible[:groundPageRows]
+}
+
+// Reuse the ordered indices for the selected page. Keep the first row
+// of each kind and use any spare places for the nearest duplicates.
+func reserveGroundKinds(visible []groundChoice, order []int) []int {
 	var kinds [groundPageRows][4]int
 	var first [groundPageRows]int
 	n := 0
-	for i, it := range visible[:near] {
+	for i, j := range order {
+		it := &visible[j]
 		k := [4]int{it.Tpl, it.Grade, it.Plus, it.bind}
 		if !slices.Contains(kinds[:n], k) {
 			kinds[n], first[n] = k, i
@@ -318,8 +375,8 @@ func groundPage(visible []groundChoice, near int) []groundChoice {
 		}
 	}
 	spare, reserved := groundPageRows-n, first[:n]
-	page := visible[:0]
-	for i, it := range visible[:near] {
+	page := order[:0]
+	for i, j := range order {
 		if len(reserved) > 0 && reserved[0] == i {
 			reserved = reserved[1:]
 		} else if spare > 0 {
@@ -327,7 +384,7 @@ func groundPage(visible []groundChoice, near int) []groundChoice {
 		} else {
 			continue
 		}
-		page = append(page, it)
+		page = append(page, j)
 		if len(page) == groundPageRows {
 			break
 		}
@@ -356,13 +413,18 @@ func (n *nxConn) refreshGroundLocked(replay bool) {
 	visible := local[:0]
 	near := 0
 	coins := n.groundCoins()
-	for i := range n.s.ground {
-		it := &n.s.ground[i]
-		if a.climb != nil || it.MapKey != a.mapKey || now >= it.Until || it.Coin > 0 && !coins {
+	reach := groundViewReach
+	items := n.s.ground
+	if a.climb != nil {
+		items = nil
+	}
+	for i := range items {
+		it := &items[i]
+		if it.MapKey != a.mapKey || now >= it.Until || it.Coin > 0 && !coins {
 			continue
 		}
 		d := cheb(a.x, a.y, it.X, it.Y)
-		if d > groundViewReach {
+		if d > reach {
 			continue
 		}
 		p, _ := it.priority(a.cid, pid, now)
@@ -373,13 +435,24 @@ func (n *nxConn) refreshGroundLocked(replay bool) {
 			ID: it.ID, Rev: it.Rev, Coin: it.Coin, Tpl: it.Tpl, X: it.X, Y: it.Y,
 			Grade: it.Grade, Plus: it.Plus, priority: p,
 		}
-		if len(visible) == groundPageRows {
-			overflow = groundBuffers.Get().(*groundOverflow)
-			visible = append(overflow[:0], visible...)
+		if len(visible) == cap(visible) {
+			if overflow == nil {
+				overflow = groundBuffers.Get().(*groundOverflow)
+				visible = append(overflow[:0], visible...)
+			} else {
+				// While uncrowded we retain every row in reach. Once
+				// crowded, adding rows cannot promote a discarded row
+				// or increase the number of spare duplicate slots.
+				// Carry the best page forward, keeping the total near count.
+				visible = groundPage(visible, near)
+			}
 		}
 		visible = append(visible, groundChoice{row, d, it.Bind})
 		if d <= pickReach {
 			near++
+			if near == groundPageRows+1 {
+				reach = pickReach
+			}
 		}
 	}
 	n.s.groundMu.Unlock()

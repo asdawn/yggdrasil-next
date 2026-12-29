@@ -13,6 +13,8 @@ const (
 	GuardGrade    = 6
 	GuardRevision = 1
 	HarmonyRecipe = 501
+	PatternRecipe = 504
+	GuardPattern  = 2000011
 	HarmonyShard  = 2000003
 	RunePowder    = 2000008
 	RecipeScrap   = 2000009
@@ -35,6 +37,8 @@ func GuardTpl(recipe int64) int {
 	switch recipe {
 	case HarmonyRecipe:
 		return GemHarmony
+	case PatternRecipe:
+		return HarmonyShard
 	case FeatherRecipe:
 		return FeatherCloak
 	case 532:
@@ -113,6 +117,11 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 	case recipe == HarmonyRecipe:
 		minBind = BindStarter
 		q.Costs[0] = GuardCost{Tpl: HarmonyShard, Qty: 3}
+	case recipe == PatternRecipe:
+		// Spare bound tower and throne patterns are also usable on a
+		// fixed hero outfit. Never spend tradable stock on this exchange.
+		minBind = BindStarter
+		q.Costs[0] = GuardCost{Tpl: GuardPattern, Qty: 4}
 	case RuneRecipe(recipe):
 		q.Costs[1] = GuardCost{Tpl: RunePowder, Qty: 2}
 		if recipe < 521 {
@@ -129,7 +138,7 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 		q.Costs = [2]GuardCost{{Tpl: ForestFeather, Qty: 3}, {Tpl: RunePowder, Qty: 4}}
 	default:
 		q.Grade, q.Fee = GuardGrade, GuardFee
-		q.Costs = [2]GuardCost{{Tpl: 2000011, Qty: 2}, {Tpl: RunePowder, Qty: 8}}
+		q.Costs = [2]GuardCost{{Tpl: GuardPattern, Qty: 2}, {Tpl: RunePowder, Qty: 8}}
 	}
 	// Keep tradable units if possible, then use smaller stacks to free a
 	// slot. Do not consume items from the vault, locker or another character.

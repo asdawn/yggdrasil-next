@@ -144,6 +144,7 @@ type NextPack struct {
 	Items         []NextItem
 	Runes         NextRuneRules
 	Terrain       map[string]*TerrainGrid
+	TerrainSHA    map[string]string // Relative terrain path to the verified digest used in SCENE.
 	World         nextWorldConfig
 	FileBytes     map[string][]byte // 相对 path → 原始字节（已校验哈希）
 }
@@ -186,6 +187,7 @@ func CompileNext(root string) (*NextPack, error) {
 	}
 
 	fileBytes := map[string][]byte{}
+	terrainSHA := map[string]string{}
 	var serverFiles, assetFiles, displayFiles []hashedFile
 	seenPath := map[string]bool{}
 	for i, f := range man.Files {
@@ -218,6 +220,9 @@ func CompileNext(root string) (*NextPack, error) {
 			return nil, fmt.Errorf("%s: sha256 不符 want=%s got=%s", f.Path, want, got)
 		}
 		fileBytes[f.Path] = raw
+		if f.Kind == "terrain" {
+			terrainSHA[f.Path] = got
+		}
 		hf := hashedFile{path: f.Path, raw: raw}
 		switch f.Visibility {
 		case "server":
@@ -249,6 +254,7 @@ func CompileNext(root string) (*NextPack, error) {
 		Enabled:       append([]string(nil), man.Enabled...),
 		Maps:          map[string]NextMap{},
 		Terrain:       map[string]*TerrainGrid{},
+		TerrainSHA:    terrainSHA,
 		FileBytes:     fileBytes,
 	}
 

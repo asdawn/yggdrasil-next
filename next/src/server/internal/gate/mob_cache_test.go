@@ -98,6 +98,63 @@ func TestMobCacheRetiredSlot(t *testing.T) {
 	}
 }
 
+func TestMobCacheRetireBorrowedSlot(t *testing.T) {
+	// A wild event ends, then its slot hosts a short-lived maze, all
+	// before the next tick. The last published row was in the wild.
+	s := &NxServer{}
+	wild := &mazeEvent{MazeEvent: nxstore.MazeEvent{ID: 6}}
+	m := night.MobActor{Zone: "elfwood.post", Name: "守卫", Kind: 'M', HP: 1, Max: 1}
+	s.addEventMob(wild, m)
+	s.freezeMobsAtLocked(0)
+	s.retire(wild, 0)
+	maze := &mazeEvent{MazeEvent: nxstore.MazeEvent{ID: 7, Plan: "0"}}
+	m.Zone = maze.key(1) + ".hall"
+	s.addEventMob(maze, m)
+	s.retire(maze, 0)
+	s.freezeMobsAtLocked(1)
+	if v := s.views["elfwood.post"]; len(v.rows) != 0 || v.revision != 2 {
+		t.Fatal("stale public row after a borrowed slot was retired", v)
+	}
+	if _, ok := s.views[m.Zone]; ok {
+		t.Fatal("retired floor published")
+	}
+}
+
+func TestMobCacheRetainedObjectives(t *testing.T) {
+	first := atlas.Bosses[0].spawnWild()
+	s := &NxServer{mobs: []night.MobActor{first}}
+	s.freezeMobsAtLocked(0)
+	old := s.views[first.Zone]
+	start := old.objectives[0]
+	// Leave spare capacity, as if a reader still held a longer view.
+	sentinel := respawnView{eid: 99}
+	prior := []respawnView{start, sentinel}
+	old.objectives = prior[:1]
+	s.views[first.Zone] = old
+	second := first
+	second.Name = "同区目标"
+	second.Hurt(1, second.Max)
+	s.mobs = append(s.mobs, second)
+	s.freezeMobsAtLocked(1)
+	both := s.views[first.Zone]
+	if len(both.objectives) != 2 || both.objectives[1].left != 900 || both.revision != old.revision || prior[1] != sentinel {
+		t.Fatal("new clock changed a published snapshot", prior, both)
+	}
+	s.freezeMobsAtLocked(2)
+	now := s.views[first.Zone]
+	if both.objectives[1].left != 900 || now.objectives[1].left != 899 || now.revision != old.revision {
+		t.Fatal("timer advanced a row or an old clock", both, now)
+	}
+	s.mobs = s.mobs[:1]
+	s.mobs[0].Hurt(3, first.Max)
+	s.freezeMobsAtLocked(3)
+	end := s.views[first.Zone]
+	if len(end.rows) != 0 || len(end.objectives) != 1 || !end.objectives[0].dead || end.revision != old.revision+1 ||
+		old.objectives[0] != start || now.objectives[0] != start || len(now.rows) != 1 || now.rows[0] != old.rows[0] {
+		t.Fatal("bad death snapshot", old, now, end)
+	}
+}
+
 func TestMobRowEncoding(t *testing.T) {
 	for _, m := range []night.MobActor{
 		{Kind: 'B', Name: "狱犬", HP: 123, Max: 123, Elite: true, Tactic: night.Pillar, AimX: -8, AimY: 11, HomeX: 2, HomeY: 4},

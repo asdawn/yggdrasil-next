@@ -5,6 +5,7 @@ import (
 
 	"reliquia/server/internal/contract"
 	"reliquia/server/internal/next/night"
+	"reliquia/server/internal/sim"
 	"reliquia/server/internal/wire"
 )
 
@@ -103,6 +104,46 @@ func TestRespawnCountdown(t *testing.T) {
 	}
 	if count != 6 {
 		t.Fatal("only public named objectives", count)
+	}
+}
+
+func TestRespawnInterleavedZones(t *testing.T) {
+	for _, count := range []int{7, 8, 9} {
+		first := atlas.Bosses[0].spawnWild()
+		other := atlas.Bosses[1].spawnWild()
+		first.Hurt(-899, first.Max)
+		other.Hurt(-899, other.Max)
+		s := &NxServer{
+			cap:        new(sim.Capital),
+			conns:      make(map[uint64]*nxConn),
+			mobs:       []night.MobActor{first, other, {}, first},
+			windTarget: map[int]int64{0: 1, 1: 2, 2: 1, 3: 1},
+		}
+		for i := 1; i <= count; i++ {
+			a := &actor{cid: int64(i), hp: 1, mapKey: parentOf(first.Zone), zoneKey: first.Zone, x: first.BornX - 4, y: first.BornY}
+			s.conns[uint64(i)] = &nxConn{s: s, act: a}
+		}
+		// Nobody nearby on the last waiting tick. Timers still advance
+		// and any stale single-target warning must be forgotten.
+		s.stepMobs()
+		clocks := s.views[first.Zone].objectives
+		if len(s.windTarget) != 0 || len(clocks) != 2 || clocks[0].left != 1 || clocks[1].left != 1 {
+			t.Fatal(count, s.windTarget, clocks)
+		}
+		for i := range s.mobs {
+			s.mobs[i].DeadAt = -900
+		}
+		a := s.conns[uint64(count)].act
+		a.x++
+		s.stepMobs()
+		if s.mobs[0].HP != 0 || s.mobs[3].HP != 0 || s.mobs[1].HP != other.Max {
+			t.Fatal("block both same-zone spawns at three cells only", count)
+		}
+		a.y++
+		s.stepMobs()
+		if s.mobs[0].HP != first.Max || s.mobs[3].HP != first.Max {
+			t.Fatal("resume both spawns outside the circle", count)
+		}
 	}
 }
 

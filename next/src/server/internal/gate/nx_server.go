@@ -58,6 +58,8 @@ type NxServer struct {
 
 	// Immutable after primeMobs. Excludes event and private slots.
 	practiceSpots []practiceSpot
+	zoneMobs      map[string][]int
+	eventStart    int
 
 	// 仅未拾取的地面件留在内存。已拾取的暂存物由 nxstore 保存。
 	groundMu   sync.Mutex
@@ -496,11 +498,34 @@ func (n *nxConn) startWriter() func() {
 	n.out = make(chan []byte, 256)
 	stop := make(chan struct{})
 	go func() {
+		// One private buffer, allocated only for a burst. Never wait for
+		// another frame or retain a reference to a different connection.
+		const maxFrames, maxBytes = 64, 8 << 10
+		var batch []byte
 		for {
 			select {
 			case <-stop:
 				return
 			case frame := <-n.out:
+				// This goroutine is the only reader. Take at most the frames
+				// already queued, leaving room for any legal next frame.
+				if pending := min(len(n.out), maxFrames-1); pending > 0 {
+					if batch == nil {
+						batch = make([]byte, 0, maxBytes)
+					}
+					batch = append(batch[:0], frame...)
+					for pending > 0 && maxBytes-len(batch) >= wire.HeadLen+wire.MaxBody {
+						batch = append(batch, (<-n.out)...)
+						pending--
+					}
+					frame = batch
+				}
+				// Both cases of the outer select can be ready on shutdown.
+				select {
+				case <-stop:
+					return
+				default:
+				}
 				if !n.writeFrame(frame) {
 					return
 				}
@@ -560,7 +585,8 @@ func readyBody(s *NxServer, offered uint32) []byte {
 		const directJobMastery, offhandBonus, accessories, fieldSales, mainHandReach = 1, 2, 4, 8, 16
 		flags := byte(directJobMastery | offhandBonus | accessories | mainHandReach)
 		if offered&contract.BitItems != 0 {
-			flags |= fieldSales
+			const guardSalvage = 64
+			flags |= fieldSales | guardSalvage
 		}
 		b.U8(24, flags)
 	}

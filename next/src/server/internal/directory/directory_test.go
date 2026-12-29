@@ -20,7 +20,13 @@ func TestDirectoryHasNoQueuePath(t *testing.T) {
 		"ClaimStarterSupplies", // 本人在线领取一次绑定药品，不涉及组队或排队。
 		"ClaimWellBook",
 		"ClearTower", // 按旅次和楼层结算，不能招募或排队。
-		"CommitExpedition", "CommitReassignment", "CommitRoadOutcome", "Consume", "Create", "CreateHero", "CreateHeroWithSatchel", "CreateWithSatchel", "Credit", "DeliverRescue", "Dig", "DropConn", "ElvenCraft", "Engrave", "ExchangeGold", "ExpeditionAction", "ExpireMazes", "FillVitals", "ForgeGuard", "Give", "GiveBound", "GiveChart", "GiveDrop", "GrantCoin", "Holdings", "Invested",
+		"CommitExpedition", "CommitReassignment", "CommitRoadOutcome", "Consume", "Create", "CreateHero", "CreateHeroWithSatchel", "CreateWithSatchel", "Credit", "DeliverRescue", "Dig", "DropConn", "ElvenCraft", "Engrave", "ExchangeGold", "ExpeditionAction", "ExpireMazes", "FillVitals",
+		"FilterPartyOnMap", // 仅从临时分配表中剔除离线或异图的队友。
+		"FitsAfterTidy",    // 同步只读试排本人行囊，判断整理后能否拾取。
+		"ForgeGuard", "Give", "GiveBound", "GiveChart", "GiveDrop", "GrantCoin",
+		"GrantPartyCoin",      // 同一只怪的队友分币同步提交一次，返回已保存的钱包和版本。
+		"GrantPartyCoinBatch", // 同一伤害段的队友分币，同步逐只结算并返回本段提交后的钱包。
+		"Holdings", "Invested",
 		"Leave", "LiveCount", "LoadRescue", "LoadRoadOutcome", "LoadTreasure", "LockerItems", "Login", "MazeEvents", "Mend", "MoveItem", "MoveVault", "Note",
 		"PickCoin", "PickDrop", // 当前连接手动拾取本人地面币或可拾取的物品。
 		"PlaceOf", "PrepareSatchel", "Query", "QuoteGuard", "QuoteReassignment", "Register", "Relocate", "RoadTool", "Roster",

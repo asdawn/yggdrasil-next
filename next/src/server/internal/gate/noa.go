@@ -45,14 +45,53 @@ func (n *nxConn) enterTemple(step moveStep) bool {
 	}
 	s.fieldMu.Unlock()
 	a.mazeRev = ^uint64(0)
+	a.reportedNoa = noaReport{}
 	a.maze = mazeVisit{noaVisit, nxstore.DigSite{Map: "sands", X: noaX, Y: noaY}, 1}
 	n.relocate(gateLink{noaMap, mazeStartX, mazeStartY})
-	n.noaMessage("九头蛇守着囚禁我的神殿。避开九格毒潮，来囚台找我。")
 	return true
 }
 
-func (n *nxConn) noaMessage(msg string) {
-	n.write(wire.MsgText, textBody(n.act.scene, 0, "Noa Titan", msg))
+type noaReport struct {
+	ready bool
+	stage byte
+}
+
+// Announce a visit once, then only a change of the character's own
+// blessing. The complete snapshot must precede this private message.
+func (n *nxConn) notifyNoa() {
+	a := n.act
+	if a.maze.ID != noaVisit || a.mazeRev != n.s.mazeRev.Load() {
+		return
+	}
+	current := noaReport{ready: true, stage: a.training.Noa}
+	if current == a.reportedNoa {
+		return
+	}
+	arrival := !a.reportedNoa.ready
+	a.reportedNoa = current
+	var msg string
+	switch a.training.Noa {
+	case progress.NoaBlessed:
+		if a.job == contract.HeroJob {
+			msg = "你获得了我的祝福。英灵保留自身的职业。"
+			if arrival {
+				msg = "英灵已获祝福，保留原职业，无需再战九头蛇。"
+			}
+		} else {
+			msg = "你获得了我的祝福。来囚台与我交谈，可转为无职。"
+			if arrival {
+				msg = "你已有祝福。想转为无职，可直接来囚台找我。"
+			}
+		}
+	case progress.Jobless:
+		msg = "已转无职，保留招式。经验和熟练度按一成获得。跨系时，打怪和挖宝的普通主手随所持武器。"
+		if arrival {
+			msg = "你已转为无职。主手可跨系，副手仍限原职业。"
+		}
+	default:
+		msg = "避开九格毒潮。九头蛇倒下前两秒内命中它，留在殿内获得祝福。"
+	}
+	n.write(wire.MsgText, textBody(a.scene, 0, "Noa Titan", msg))
 }
 
 // fieldMu serializes the lethal hit, the list of contributors and the
@@ -89,14 +128,6 @@ func (n *nxConn) refreshNoa() {
 		a.applyTraining(t)
 	}
 	a.mazeRev = rev
-	if a.training.Noa == progress.NoaBlessed && !a.noaNotified {
-		a.noaNotified = true
-		if a.job == contract.HeroJob {
-			n.noaMessage("你获得了我的祝福。英灵保留自身的职业。")
-		} else {
-			n.noaMessage("你获得了我的祝福。来囚台与我交谈，可转为无职。")
-		}
-	}
 }
 
 func (s *NxServer) templeScene(b *wire.Builder) {
@@ -131,7 +162,6 @@ func (n *nxConn) chooseJobless() int {
 	n.noteLocked()
 	n.writeSnapshot()
 	n.writeAxes()
-	n.noaMessage("你已转为无职。保留原有招式，经验和熟练度按一成积累。跨系持武时，野外和挖宝获得的普通主手跟随当前武器种类。")
 	return 0
 }
 

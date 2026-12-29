@@ -24,10 +24,11 @@ type mobView struct {
 	rowBytes    int
 }
 
-// One key per public EID. Compare only fields used on the wire, including
-// the projected aim rather than the AI's internal target. A dead slot is
-// empty even when its actor still remembers a previous occupant.
+// One key per public EID. Compare fields used on the wire or when
+// selecting the viewer's rows. A dead slot is empty even when its
+// actor still remembers a previous occupant.
 type mobViewKey struct {
+	target                     int64 // single-target warning priority only, never encoded
 	zone, name                 string
 	x, y, hp, max, wind, level int
 	tactic, aimX, aimY, after  int
@@ -84,9 +85,17 @@ func (v mobView) sameProjection(other mobView) bool {
 }
 
 type mobLock struct {
+	target           int64 // zero for ground effects
 	row, x, y, ticks int
 	inner, outer     int
 	cross            bool
+}
+
+func (l mobLock) threatens(cid int64, x, y int) bool {
+	if l.target != 0 {
+		return l.target == cid
+	}
+	return l.covers(x, y)
 }
 
 func (l mobLock) covers(x, y int) bool {
@@ -165,19 +174,28 @@ func (s *NxServer) freezeMobsAtLocked(now int) {
 		if i < len(s.mobs) {
 			m := &s.mobs[i]
 			key = publicMobKey(m)
+			if key.wind > 0 {
+				if _, area := areaMarker(m); !area {
+					key.target = s.windTarget[i]
+				}
+			}
 			if respawnObjective(m) {
-				clocks[m.Zone] = append(clocks[m.Zone], respawnView{eid: uint32(i + 1), name: m.Name, x: m.BornX, y: m.BornY, dead: m.HP <= 0, left: m.RespawnIn(now)})
-				if _, ok := s.views[m.Zone]; !ok {
+				v, ok := s.views[m.Zone]
+				clock := respawnView{eid: uint32(i + 1), name: m.Name, x: m.BornX, y: m.BornY, dead: m.HP <= 0, left: m.RespawnIn(now)}
+				group := clocks[m.Zone]
+				if len(group) == 0 && len(v.objectives) == 1 && v.objectives[0] == clock {
+					// One unchanged objective is common. Cap the shared slice
+					// so appending a second one cannot affect prior readers.
+					clocks[m.Zone] = v.objectives[:1:1]
+				} else {
+					clocks[m.Zone] = append(group, clock)
+				}
+				if !ok {
 					mark(m.Zone)
 				}
 			}
 		}
 		if key == old {
-			// A retired maze removes its view immediately. Reusing a
-			// slot before the next tick must also restore an identical row.
-			if key.hp > 0 && len(s.views[key.zone].rows) == 0 {
-				mark(key.zone)
-			}
 			continue
 		}
 		if old.hp > 0 && (key.hp == 0 || key.zone != old.zone) {
@@ -191,25 +209,17 @@ func (s *NxServer) freezeMobsAtLocked(now int) {
 		s.mobKeys[i] = key
 	}
 	s.mobKeys = s.mobKeys[:len(s.mobs)]
-	if len(dirty) == 0 {
-		// A stationary world only needs a new snapshot while a clock moves.
-		unchanged := true
-		for zone, v := range s.views {
-			if !slices.Equal(v.objectives, clocks[zone]) {
-				unchanged = false
-				break
-			}
-		}
-		if unchanged {
-			return
-		}
+	// Readers copy a zone's header under fieldMu, then release the lock.
+	// Replace changed entries only. Never mutate a previously published
+	// slice, even when just the objective countdown changed.
+	if s.views == nil && len(dirty) > 0 {
+		s.views = make(map[string]mobView, len(dirty))
 	}
-	// Copy the headers only. Readers may retain any previous slices after
-	// releasing fieldMu. A countdown changes neither a row nor its revision.
-	next := make(map[string]mobView, len(s.views))
 	for zone, v := range s.views {
-		v.objectives = clocks[zone]
-		next[zone] = v
+		if dirty[zone] == nil && !slices.Equal(v.objectives, clocks[zone]) {
+			v.objectives = clocks[zone]
+			s.views[zone] = v
+		}
 	}
 	if len(dirty) > 0 {
 		for i, key := range s.mobKeys {
@@ -220,7 +230,9 @@ func (s *NxServer) freezeMobsAtLocked(now int) {
 			m := &s.mobs[i]
 			v.positions = append(v.positions, [2]int{key.x, key.y})
 			v.appendMob(i+1, key)
-			if m.Wind > 0 || m.After > 0 {
+			if key.target != 0 {
+				v.locks = append(v.locks, mobLock{row: len(v.rows) - 1, target: key.target, ticks: key.wind})
+			} else if m.Wind > 0 || m.After > 0 {
 				if l, ok := areaMarker(m); ok {
 					l.row = len(v.rows) - 1
 					v.locks = append(v.locks, l)
@@ -232,14 +244,13 @@ func (s *NxServer) freezeMobsAtLocked(now int) {
 		for zone, v := range dirty {
 			v.revision = s.mobRevision
 			v.objectives = clocks[zone]
-			next[zone] = *v
+			s.views[zone] = *v
 		}
 	}
-	s.views = next
 }
 
 // Handheld clients accept at most 16 rows. Keep stable public IDs and row
-// order. A lock on the viewer's cell takes priority over nearby idle mobs.
+// order. Locks on the viewer or their cell outrank nearby idle mobs.
 // Allow 48 bytes for the header and zone, and size rows with all extensions.
 const mobPageLimit = 16
 const mobPageBytes = wire.MaxBody - 48
@@ -261,10 +272,10 @@ func (v mobView) nearby(x, y int) mobView {
 	if v.fits() {
 		return v
 	}
-	return v.selectPage(x, y, new(mobPage))
+	return v.selectPage(0, x, y, new(mobPage))
 }
 
-func (v mobView) selectPage(x, y int, page *mobPage) mobView {
+func (v mobView) selectPage(cid int64, x, y int, page *mobPage) mobView {
 	var deadline []int
 	if len(v.locks) != 0 {
 		// Most regions fit locally, even with additional event spawns.
@@ -278,7 +289,7 @@ func (v mobView) selectPage(x, y int, page *mobPage) mobView {
 			deadline[i] = math.MaxInt
 		}
 		for _, l := range v.locks {
-			if l.covers(x, y) {
+			if l.threatens(cid, x, y) {
 				deadline[l.row] = l.ticks
 			}
 		}
@@ -417,7 +428,7 @@ func (n *nxConn) sendMobViewLocked() {
 		a.lastMobPage = nil
 	} else {
 		var page mobPage
-		v = v.selectPage(a.x, a.y, &page)
+		v = v.selectPage(a.cid, a.x, a.y, &page)
 		// A distant fight can advance the zone revision without changing
 		// this page. Movement still refreshes client-facing directions.
 		if !changed && !moved && a.lastMobPage != nil && *a.lastMobPage == page {

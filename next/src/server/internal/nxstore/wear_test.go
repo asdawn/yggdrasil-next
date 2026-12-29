@@ -85,6 +85,65 @@ func TestCastWearScope(t *testing.T) {
 	}
 }
 
+func TestCampPenaltyBagRevision(t *testing.T) {
+	db, _, grid, legacy := mixedBagFixture(t, 1, 1001001)
+	for name, cid := range map[string]int64{"grid": grid, "legacy": legacy} {
+		t.Run(name, func(t *testing.T) {
+			hit := FieldImpact{MapKey: "grassland", X: 8, Y: 32, HP: 600, CampPenalty: true}
+			starter := func() Holding { return guardItem(t, db, cid, 1001001, BindStarter) }
+			bag := func() int64 {
+				rev, err := db.BagRev(cid)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return rev
+			}
+			before := bag()
+			db.Hook = func() error { return errors.New("camp rollback") }
+			rev, err := db.SaveImpact(cid, hit)
+			db.Hook = nil
+			if err == nil || rev != 0 || bag() != before || starter().Dur != 1000 {
+				t.Errorf("failed impact returned a revision or wore the hand: rev %d err %v", rev, err)
+			}
+			if rev, err = db.SaveImpact(cid, hit); err != nil || rev != before+1 || starter().Dur != 980 {
+				t.Fatal("hand-only penalty", rev, err)
+			}
+			if _, err = db.MoveItem(cid, satchelMove(t, db, cid, starter(), 3, BoxBag, 0)); err != nil {
+				t.Fatal(err)
+			}
+			noWear := func(op ItemMove) {
+				t.Helper()
+				hit.HP++
+				old := starter()
+				if rev, err := db.SaveImpact(cid, hit); err != nil || rev != 0 || bag() != op.BagRev || starter() != old {
+					t.Errorf("no wear: impact %d bag %d want %d err %v", rev, bag(), op.BagRev, err)
+				}
+				if hp, _, _, _, err := db.Trail(cid); err != nil || hp != hit.HP {
+					t.Fatal("missing camp return", hp, err)
+				}
+				if _, err := db.MoveItem(cid, op); err != nil {
+					t.Fatalf("unrelated bag action invalidated: %v", err)
+				}
+			}
+			noWear(satchelMove(t, db, cid, starter(), 2, BoxEquip, 1))
+			if err = db.SetDur(starter().IID, 0); err != nil {
+				t.Fatal(err)
+			}
+			noWear(satchelMove(t, db, cid, starter(), 3, BoxBag, 0))
+			chest := equipDrop(t, db, cid, 1042001, 4)
+			if err = db.SetDur(chest.IID, 1); err != nil {
+				t.Fatal(err)
+			}
+			before = bag()
+			// The direct hit broke the only intact item. Even if there is
+			// nothing left to penalize, that last point must still count.
+			if rev, err = db.SaveImpact(cid, hit); err != nil || rev != before+1 || bag() != rev || guardItem(t, db, cid, chest.Tpl, chest.Bind).Dur != 0 {
+				t.Fatal("lost last point of armour wear", rev, err)
+			}
+		})
+	}
+}
+
 func TestFieldWearAndMend(t *testing.T) {
 	root := t.TempDir()
 	if err := Init(root, "next"); err != nil {

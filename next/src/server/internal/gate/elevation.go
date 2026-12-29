@@ -21,8 +21,29 @@ type plane3 struct {
 }
 type elevation struct {
 	tiles  map[position3]plane3
-	edges  map[position3][]position3
 	digest string
+	w, h   int
+	ids    []uint32
+	nodes  []elevationNode
+}
+
+// The ground and deck can share coordinates, but never a node. ID 0
+// means absent, both in the immutable graph and in each search's parents.
+type elevationNode struct {
+	cell position3
+	next [8]uint32 // four directions, each with up to two destination layers
+}
+
+func (e *elevation) id(p position3) uint32 {
+	if p.x < 0 || p.x >= e.w || p.y < 0 || p.y >= e.h || p.level > 1 {
+		return 0
+	}
+	return e.ids[(int(p.level)*e.h+p.y)*e.w+p.x]
+}
+
+func (e *elevation) linked(a, b position3) bool {
+	i, j := e.id(a), e.id(b)
+	return i != 0 && j != 0 && slices.Contains(e.nodes[i].next[:], j)
 }
 
 func (p plane3) at(x, y int) float64 { return p.height + p.dx*float64(x) + p.dy*float64(y) }
@@ -63,7 +84,13 @@ func loadElevation(file string, g *dataspec.TerrainGrid) (*elevation, error) {
 	if rows == nil || g == nil {
 		return nil, fmt.Errorf("missing terrain")
 	}
-	e := &elevation{tiles: map[position3]plane3{}, edges: map[position3][]position3{}, digest: fmt.Sprintf("%x", sha256.Sum256(data))}
+	// Reserve one ID per layer and cell, plus zero for missing links.
+	const maxCells = min(math.MaxInt32, math.MaxInt/2)
+	if g.W < 1 || g.H < 1 || g.W > maxCells/g.H || len(g.Blocked) != g.W*g.H {
+		return nil, fmt.Errorf("invalid terrain dimensions %dx%d", g.W, g.H)
+	}
+	e := &elevation{tiles: map[position3]plane3{}, digest: fmt.Sprintf("%x", sha256.Sum256(data)), w: g.W, h: g.H}
+	decks := 0
 	for i, r := range rows {
 		invalid := fmt.Errorf("invalid terrain patch %d", i)
 		if r.Height == nil || math.Abs(*r.Height) > 128 || len(r.Rect) != 4 || (r.Layer != 0 && r.Layer != 1) || (r.Layer == 1) != (r.Surface == "deck") {
@@ -89,6 +116,9 @@ func loadElevation(file string, g *dataspec.TerrainGrid) (*elevation, error) {
 		if x1 > g.W || y1 > g.H || x1 <= x0 || y1 <= y0 {
 			return nil, invalid
 		}
+		if r.Layer == 1 {
+			decks += (x1 - x0) * (y1 - y0)
+		}
 		for y := y0; y < y1; y++ {
 			for x := x0; x < x1; x++ {
 				c := position3{x, y, byte(r.Layer)}
@@ -101,11 +131,17 @@ func loadElevation(file string, g *dataspec.TerrainGrid) (*elevation, error) {
 			}
 		}
 	}
+	e.ids = make([]uint32, 2*g.W*g.H)
+	e.nodes = make([]elevationNode, 1, 1+g.W*g.H+decks)
+	add := func(p position3) {
+		e.ids[(int(p.level)*e.h+p.y)*e.w+p.x] = uint32(len(e.nodes))
+		e.nodes = append(e.nodes, elevationNode{cell: p})
+	}
 	for y := 0; y < g.H; y++ {
 		for x := 0; x < g.W; x++ {
 			a := position3{x, y, 0}
 			if !g.BlockedAt(x, y) && e.tiles[a].surface != "water" {
-				e.edges[a] = nil
+				add(a)
 			}
 			b := position3{x, y, 1}
 			if p, exists := e.tiles[b]; exists {
@@ -114,89 +150,105 @@ func loadElevation(file string, g *dataspec.TerrainGrid) (*elevation, error) {
 						return nil, fmt.Errorf("bridge clearance %v", b)
 					}
 				}
-				e.edges[b] = nil
+				add(b)
 			}
 		}
 	}
-	for a := range e.edges {
+	for i := 1; i < len(e.nodes); i++ {
+		node := &e.nodes[i]
+		a := node.cell
+		n := 0
 		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			for level := byte(0); level <= 1; level++ {
 				b := position3{a.x + d[0], a.y + d[1], level}
-				if _, ok := e.edges[b]; ok && e.connects(a, b) {
-					e.edges[a] = append(e.edges[a], b)
+				if j := e.id(b); j != 0 && e.connects(a, b) {
+					node.next[n] = j
+					n++
 				}
 			}
 		}
 	}
-	seen := e.search(position3{48, 28, 0}, position3{-1, -1, 0})
+	seen := e.search(e.id(position3{48, 28, 0}), 0)
 	for _, b := range []position3{{48, 57, 0}, {46, 33, 0}, {50, 28, 0}, {48, 52, 0}} {
-		if _, ok := seen[b]; !ok {
+		if seen[e.id(b)] == 0 {
 			return nil, fmt.Errorf("unreachable station %v", b)
 		}
 	}
-	for b := range e.edges {
-		if _, ok := seen[b]; b.level == 1 && !ok {
+	for i := 1; i < len(e.nodes); i++ {
+		if b := e.nodes[i].cell; b.level == 1 && seen[i] == 0 {
 			return nil, fmt.Errorf("unreachable deck %v", b)
 		}
 	}
 	return e, nil
 }
-func (e *elevation) search(src, dst position3) map[position3]position3 {
-	prev := map[position3]position3{}
-	if _, ok := e.edges[src]; !ok {
+
+// Keep only two breadth-first frontiers. The order of the links above
+// determines which of two equal-length detours wins. A zero destination
+// requests the full flood used to validate stations and decks on load.
+func (e *elevation) search(src, dst uint32) []uint32 {
+	prev := make([]uint32, len(e.nodes))
+	if src == 0 {
 		return prev
 	}
 	prev[src] = src
-	queue := []position3{src}
+	queue, next := make([]uint32, 1, 192), make([]uint32, 0, 192)
+	queue[0] = src
 	for len(queue) > 0 {
-		a := queue[0]
-		queue = queue[1:]
-		if a == dst {
-			break
-		}
-		for _, b := range e.edges[a] {
-			if _, ok := prev[b]; !ok {
-				prev[b] = a
-				queue = append(queue, b)
+		for _, a := range queue {
+			if a == dst {
+				return prev
+			}
+			for _, b := range e.nodes[a].next {
+				if b == 0 {
+					break
+				}
+				if prev[b] == 0 {
+					prev[b] = a
+					next = append(next, b)
+				}
 			}
 		}
+		queue, next = next, queue[:0]
 	}
 	return prev
 }
+
 func (e *elevation) straight(src, dst position3, path []moveStep) ([]moveStep, bool) {
 	if src.level != dst.level {
 		// Only an existing ramp-to-deck edge can change the floor.
-		if !slices.Contains(e.edges[src], dst) {
+		if !e.linked(src, dst) {
 			return path, false
 		}
 		return append(path, moveStep{x: dst.x, y: dst.y, cost: cellMilli, level: dst.level}), true
 	}
 	return sampleLine(src.x, src.y, dst.x, dst.y, src.level, path, func(x, y, a, b int) bool {
-		return slices.Contains(e.edges[position3{x, y, src.level}], position3{a, b, src.level})
+		return e.linked(position3{x, y, src.level}, position3{a, b, src.level})
 	})
 }
 
 func (e *elevation) route(src, dst position3) ([]moveStep, bool) {
-	if _, ok := e.edges[dst]; !ok {
+	from, to := e.id(src), e.id(dst)
+	if from == 0 || to == 0 {
 		return nil, false
 	}
-	if path, ok := e.straight(src, dst, nil); ok {
+	path, ok := e.straight(src, dst, nil)
+	if ok {
 		return path, true
 	}
-	prev := e.search(src, dst)
-	if _, ok := prev[dst]; !ok {
+	prev := e.search(from, to)
+	if prev[to] == 0 {
 		return nil, false
 	}
 	// Keep the connected detour, skipping intermediate turns wherever a
 	// straight segment is legal. The reverse list starts at the destination.
-	var detour []position3
-	for p := dst; p != src; p = prev[p] {
+	detour := make([]uint32, 0, 128)
+	for p := to; p != from; p = prev[p] {
 		detour = append(detour, p)
 	}
-	var path []moveStep
 	for len(detour) > 0 {
 		var ok bool
-		for i, p := range detour {
+		for i, id := range detour {
+			p := e.nodes[id].cell
 			if path, ok = e.straight(src, p, path); ok {
 				src, detour = p, detour[:i]
 				break

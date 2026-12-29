@@ -1,12 +1,18 @@
 package night
 
+// CancelAttack drops the current target without losing the engagement.
+func (m *MobActor) CancelAttack() {
+	m.Wind, m.After, m.RingX, m.RingY = 0, 0, 0, 0
+}
+
 // Returning enemies walk back at their normal speed, without healing or
 // teleporting. Idle maps incur no path searches.
 func (m *MobActor) Disengage(blocked func(int, int) bool) {
-	m.Wind, m.After, m.RingX, m.RingY = 0, 0, 0, 0
+	m.CancelAttack()
+	m.frostUntil = 0
+	m.life = nil
 	if m.Chasing {
 		m.Chasing = false
-		m.life = nil
 		m.Returning = true
 		m.Detour = false
 	}

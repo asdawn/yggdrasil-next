@@ -2,6 +2,7 @@ package gate
 
 import (
 	"fmt"
+	"math/rand"
 	"slices"
 	"testing"
 
@@ -28,6 +29,41 @@ func TestCoinPileAndItemRights(t *testing.T) {
 	}
 	if (&nxConn{offered: contract.SupportedCaps &^ contract.BitLoot}).groundCoins() {
 		t.Fatal("old clients require automatic credit")
+	}
+}
+
+func TestGroundSweepMixedDeadlines(t *testing.T) {
+	s := &NxServer{cap: new(sim.Capital)}
+	var live []groundItem
+	for i := 0; i < 257; i++ {
+		age := int64(groundLifeTick - 1)
+		if i%3 == 0 || i%13 == 0 {
+			age++
+		}
+		item := groundItem{Tpl: 1001001 + i%20, X: 24, Y: 31, MapKey: "grassland"}
+		item.protect(&huntClaim{owner: int64(i + 1)})
+		got := s.spawnGround(item, -age)
+		if got.Until > 0 {
+			live = append(live, got)
+		}
+	}
+	backing := s.ground
+	s.sweepGround()
+	if !slices.Equal(live, s.ground) {
+		t.Fatal("reordered survivors", len(s.ground), len(live))
+	}
+	for _, it := range backing[len(live):] {
+		if it != (groundItem{}) {
+			t.Fatal("retained expired item", it.ID)
+		}
+	}
+	s.sweepGround()
+	if !slices.Equal(s.ground, live) {
+		t.Fatal("changed live drops on same tick")
+	}
+	s.ground = pruneGround(s.ground, 1)
+	if len(s.ground) != 0 {
+		t.Fatal("late expiry", len(s.ground))
 	}
 }
 
@@ -78,11 +114,13 @@ func TestGroundRollbackOrderAndExpiry(t *testing.T) {
 func TestLateCoinShareCannotUndoNewerWallet(t *testing.T) {
 	s, _, players := mazeFixture(t)
 	a := players[0].act
-	s.grantPeers([]coinGrant{
+	for _, g := range []coinGrant{
 		{cid: a.cid, coins: 180, rev: 3},
 		{cid: a.cid, coins: 110, rev: 2},
 		{cid: a.cid, coins: 90, rev: 3},
-	})
+	} {
+		s.refreshContributors(killSide{coins: []coinGrant{g}})
+	}
 	if a.coins != 180 || a.walletRev != 3 {
 		t.Fatal("stale wallet", a.coins, a.walletRev)
 	}
@@ -118,6 +156,59 @@ func TestGroundPageCutoff(t *testing.T) {
 	}
 	if got := page(drops); len(got) != 12 || got[11].ID != 12 {
 		t.Fatal("distinct items should stay nearest-first", got)
+	}
+}
+
+// Compare against directly sorting complete rows and reserving ID sets,
+// independently of the rank table or the in-place selection of indices.
+func TestGroundPageStableSelection(t *testing.T) {
+	rng := rand.New(rand.NewSource(104))
+	for _, count := range []int{0, 1, 3, 11, 12, 13, 48, 255, 256, 257, 520} {
+		for _, radius := range []int{0, pickReach, pickReach + 1, groundViewReach} {
+			for _, kinds := range []int{1, 6, 13, 160} {
+				rows := make([]groundChoice, count)
+				near := 0
+				for i := range rows {
+					k, d := rng.Intn(kinds), rng.Intn(radius+1)
+					rows[i] = groundChoice{groundRow: groundRow{ID: int64(i + 1), Rev: 1, Tpl: 1001001 + k%4, Grade: k / 4 % 4, Plus: k / 16 % 5, priority: byte(1 + rng.Intn(3))}, distance: d, bind: k / 80}
+					if k == 0 {
+						rows[i].Coin = int64(i + 1)
+						rows[i].Tpl = 0
+						rows[i].priority = 1
+					}
+					if d <= pickReach {
+						near++
+					}
+				}
+				got := groundPage(slices.Clone(rows), near)
+				slices.SortStableFunc(rows, func(a, b groundChoice) int {
+					if near > groundPageRows && a.distance == b.distance && a.distance <= pickReach {
+						return int(a.priority) - int(b.priority)
+					}
+					return a.distance - b.distance
+				})
+				keep := map[int64]bool{}
+				if near > groundPageRows {
+					seen := map[[4]int]bool{}
+					for _, it := range rows[:near] {
+						key := [4]int{it.Tpl, it.Grade, it.Plus, it.bind}
+						if !seen[key] && len(keep) < groundPageRows {
+							keep[it.ID] = true
+							seen[key] = true
+						}
+					}
+				}
+				for _, it := range rows {
+					if len(keep) < groundPageRows {
+						keep[it.ID] = true
+					}
+				}
+				want := slices.DeleteFunc(rows, func(it groundChoice) bool { return !keep[it.ID] })
+				if !slices.Equal(got, want) {
+					t.Fatalf("count %d radius %d kinds %d: got %v want %v", count, radius, kinds, got, want)
+				}
+			}
+		}
 	}
 }
 

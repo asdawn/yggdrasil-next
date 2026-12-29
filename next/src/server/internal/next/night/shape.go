@@ -85,12 +85,27 @@ func (sh Shape) PickAlong(ax, ay, ux, uy int, cands []Cand) []Cand {
 	if ux == 0 && uy == 0 {
 		uy = 1
 	}
-	cap := sh.Cap
-	if cap < 1 {
-		cap = 1
-	}
+	limit := min(len(cands), max(1, sh.Cap))
 	vx, vy := int64(ux), int64(uy)
 	den := vx*vx + vy*vy
+	// Select only among units still inside the area at this impact. A
+	// piercing ray cannot skip an intervening unit to reach its endpoint.
+	before := func(a, b Cand) bool {
+		if sh.Kind != KindLine && a.Selected != b.Selected {
+			return a.Selected
+		}
+		adx, ady := int64(a.X-ax), int64(a.Y-ay)
+		bdx, bdy := int64(b.X-ax), int64(b.Y-ay)
+		if sh.Kind == KindLine {
+			if pa, pb := adx*vx+ady*vy, bdx*vx+bdy*vy; pa != pb {
+				return pa < pb
+			}
+		}
+		// With equal projections sorting by squared radius is equivalent
+		// to sorting by squared perpendicular distance.
+		da, db := adx*adx+ady*ady, bdx*bdx+bdy*bdy
+		return da < db || da == db && a.Eid < b.Eid
+	}
 	var out []Cand
 	for _, c := range cands {
 		dx, dy := c.X-ax, c.Y-ay
@@ -112,33 +127,25 @@ func (sh Shape) PickAlong(ax, ay, ux, uy int, cands []Cand) []Cand {
 		default:
 			continue
 		}
-		out = append(out, c)
-	}
-	// Select only among units still inside the area at this impact. A
-	// piercing ray cannot skip an intervening unit to reach its endpoint.
-	before := func(a, b Cand) bool {
-		if sh.Kind != KindLine && a.Selected != b.Selected {
-			return a.Selected
+		// Keep the best hits in order, so later candidates compete
+		// with the last entry without growing a discarded tail.
+		if out == nil {
+			out = make([]Cand, 0, limit)
 		}
-		adx, ady := int64(a.X-ax), int64(a.Y-ay)
-		bdx, bdy := int64(b.X-ax), int64(b.Y-ay)
-		if sh.Kind == KindLine {
-			if pa, pb := adx*vx+ady*vy, bdx*vx+bdy*vy; pa != pb {
-				return pa < pb
+		i := len(out)
+		if i == limit {
+			if !before(c, out[i-1]) {
+				continue
 			}
+			i--
+		} else {
+			out = append(out, Cand{})
 		}
-		// With equal projections sorting by squared radius is equivalent
-		// to sorting by squared perpendicular distance.
-		da, db := adx*adx+ady*ady, bdx*bdx+bdy*bdy
-		return da < db || da == db && a.Eid < b.Eid
-	}
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && before(out[j], out[j-1]); j-- {
-			out[j], out[j-1] = out[j-1], out[j]
+		for i > 0 && before(c, out[i-1]) {
+			out[i] = out[i-1]
+			i--
 		}
-	}
-	if len(out) > cap {
-		out = out[:cap]
+		out[i] = c
 	}
 	return out
 }

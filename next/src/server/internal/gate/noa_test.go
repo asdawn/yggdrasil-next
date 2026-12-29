@@ -47,6 +47,70 @@ func templeEntry(t *testing.T, n *nxConn) {
 	}
 }
 
+func TestTempleReturnWithExistingBlessing(t *testing.T) {
+	_, db, players := mazeFixture(t)
+	n := players[0]
+	if err := db.BlessNoa([]int64{n.act.cid}); err != nil {
+		t.Fatal(err)
+	}
+	templeEntry(t, n)
+	checkPrivateHint(t, n, 1, "Noa Titan", "你已有祝福")
+	n.s.mazeRev.Add(1)
+	n.syncMaze()
+	checkPrivateHint(t, n, 0, "Noa Titan", "")
+}
+
+func TestTempleGuidance(t *testing.T) {
+	hero, ordinary := heroFieldFixture(t)
+	s := hero.s
+	for _, n := range []*nxConn{ordinary, hero} {
+		templeEntry(t, n)
+		checkPrivateHint(t, n, 1, "Noa Titan", "九格毒潮")
+		n.writeSnapshot()
+		checkPrivateHint(t, n, 0, "Noa Titan", "")
+		n.act.x, n.act.y = hydraX, hydraY-1
+	}
+	attack := func(n *nxConn) landHit { return s.strikeOne(n.act, night.B, 0, false, s.hydraEID) }
+	if attack(ordinary).dmg <= 0 {
+		t.Fatal("helper")
+	}
+	s.mobs[s.hydraEID-1].HP = 1
+	if !attack(hero).killed {
+		t.Fatal("guardian survived")
+	}
+
+	for _, n := range []*nxConn{ordinary, hero} {
+		n.syncMaze()
+		want := "可转为无职"
+		if n == hero {
+			want = "英灵保留自身的职业"
+		}
+		checkPrivateHint(t, n, 1, "Noa Titan", want)
+		if n.mazeAction(14) != 0 {
+			t.Fatal("return")
+		}
+		templeEntry(t, n)
+		want = "你已有祝福"
+		if n == hero {
+			want = "英灵已获祝福"
+		}
+		checkPrivateHint(t, n, 1, "Noa Titan", want)
+		n.act.x, n.act.y = mazeGoalX, mazeGoalY
+	}
+	if hero.mazeAction(15) != contract.CodeUnmet || ordinary.mazeAction(15) != 0 {
+		t.Fatal("job gating")
+	}
+	checkPrivateHint(t, hero, 0, "Noa Titan", "")
+	checkPrivateHint(t, ordinary, 1, "Noa Titan", "经验和熟练度按一成获得")
+	if ordinary.mazeAction(14) != 0 {
+		t.Fatal("leave")
+	}
+	templeEntry(t, ordinary)
+	checkPrivateHint(t, ordinary, 1, "Noa Titan", "副手仍限原职业")
+	ordinary.writeSnapshot()
+	checkPrivateHint(t, ordinary, 0, "Noa Titan", "")
+}
+
 func TestNoaTemple(t *testing.T) {
 	s, db, players := mazeFixture(t)
 	n, other := players[0], players[1]

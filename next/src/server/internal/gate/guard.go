@@ -18,7 +18,7 @@ func (n *nxConn) harmonyEnabled(a *actor) bool {
 }
 
 func (n *nxConn) smithRecipeEnabled(a *actor, recipe int64) bool {
-	if recipe == nxstore.HarmonyRecipe || nxstore.RuneRecipe(recipe) {
+	if recipe == nxstore.HarmonyRecipe || recipe == nxstore.PatternRecipe || nxstore.RuneRecipe(recipe) {
 		return n.harmonyEnabled(a)
 	}
 	return n.guardEnabled(a) && nxstore.GuardTpl(recipe) != 0

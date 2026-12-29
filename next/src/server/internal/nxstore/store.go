@@ -744,13 +744,37 @@ func readItems(db itemReader, filter string, args ...any) ([]Holding, error) {
 		return nil, err
 	}
 	defer rows.Close()
+	if !rows.Next() {
+		return nil, rows.Err()
+	}
+	// Scan reuses a single destination. Copy the scalar fields into a
+	// short local buffer before allocating the returned slice. Larger
+	// snapshots reserve room for a full bag plus all equipped slots.
+	// Vaults may have more rows, so this is only a capacity hint.
+	var first [24]Holding
+	n := 0
 	var out []Holding
-	for rows.Next() {
-		var h Holding
+	var h Holding
+	for {
 		if err := rows.Scan(&h.IID, &h.CID, &h.Tpl, &h.Slot, &h.Rev, &h.Bind, &h.Container, &h.Qty, &h.Dur, &h.MaxDur, &h.Grade, &h.Plus, &h.Rune1, &h.Rune2, &h.Site.Map, &h.Site.X, &h.Site.Y); err != nil {
 			return nil, err
 		}
-		out = append(out, h)
+		if n < len(first) {
+			first[n] = h
+			n++
+		} else {
+			if out == nil {
+				out = make([]Holding, n, 48+11)
+				copy(out, first[:])
+			}
+			out = append(out, h)
+		}
+		if !rows.Next() {
+			break
+		}
+	}
+	if out == nil {
+		out = append([]Holding(nil), first[:n]...)
 	}
 	return out, rows.Err()
 }

@@ -169,6 +169,13 @@ func NewBuilder(size int) Builder {
 	return Builder{buf: make([]byte, 0, min(MaxBody, max(0, size)))}
 }
 
+// Reset starts a new body using the same storage. Any bytes previously
+// returned by Bytes must be copied or consumed before the next write.
+func (b *Builder) Reset() {
+	b.buf = b.buf[:0]
+	b.n = 0
+}
+
 func (b *Builder) U8(tag, v byte) { b.raw(tag, []byte{v}) }
 func (b *Builder) U16(tag byte, v uint16) {
 	var x [2]byte

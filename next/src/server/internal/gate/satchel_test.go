@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"slices"
 	"testing"
 
 	"reliquia/server/internal/contract"
@@ -34,6 +35,95 @@ func TestSatchelPickupSpaceHint(t *testing.T) {
 		len(n.out) != 0 || len(players[1].out) != 0 || n.act.nextSpaceHint != n.s.cap.Tick()+3*contract.TickHz {
 		t.Fatal("missing, repeated or public advice", msg)
 	}
+}
+
+func TestSatchelPickupAfterManualTidy(t *testing.T) {
+	s, db, others := mazeFixture(t)
+	if err := db.PrepareSatchel(s.pack.Items); err != nil {
+		t.Fatal(err)
+	}
+	acc, err := db.Register("tidy", nxstore.HashPass("local"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	op := []byte("1234567812345678")
+	who, err := db.CreatePerson(acc.AID, op, op, nxstore.Person{Name: "tidy", MapKey: "grassland", Level: 1, Track: 1, Job: 1, Sex: 1, Look: 1, Satchel: true}, 1001001, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cid := who.CID
+	out, err := s.dir.SelectWithCaps(acc.AID, cid, 0, false, 3, contract.SupportedCaps)
+	if err != nil || !out.OK {
+		t.Fatal(out, err)
+	}
+	a := &actor{scene: out.Scene, cid: cid, job: 1, sex: 1, name: "tidy", mapKey: "grassland", zoneKey: "grassland.farm", x: 30, y: 32, hp: 500, maxHP: 500, level: 10, satchel: true}
+	n := &nxConn{s: s, act: a, aid: acc.AID, conn: 3, offered: contract.SupportedCaps, out: make(chan []byte, 200)}
+	s.conns[n.conn] = n
+	for range satchel.Cells {
+		if _, err := db.GiveBound(cid, 2100001, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 48 {
+		if _, stored, err := db.PickDrop(cid, nxstore.FieldDrop{Tpl: 1061001, Grade: 1}); err != nil || !stored {
+			t.Fatal(stored, err)
+		}
+	}
+	// Keep only the second and fourth rows. Every vertical 1×3 is blocked.
+	rows, err := db.Holdings(cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range rows {
+		if h.Container == nxstore.BoxBag && h.Slot/satchel.Columns%2 == 0 {
+			if _, err := db.Consume(cid, h.IID, h.Rev); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	before, err := db.Holdings(cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rev, err := db.BagRev(cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := s.spawnGround(groundItem{Tpl: 1001001, Grade: 3, Plus: 2, Owner: cid, X: a.x, Y: a.y, MapKey: a.mapKey}, 0)
+	pick := pickRequest(t, a, item)
+	n.onPick(pick)
+	n.onPick(pick)
+	leapFrame(t, n, wire.MsgReject)
+	msg, _ := wire.Str(leapFrame(t, n, wire.MsgText)[6])
+	leapFrame(t, n, wire.MsgReject)
+	if msg != "暂存已满。行囊点「大件优先整理」可腾出1×3空位，再拾取。" || len(n.out) != 0 || len(others[0].out) != 0 {
+		t.Fatal("unexpected advice", msg)
+	}
+	after, err := db.Holdings(cid)
+	if err != nil || !slices.Equal(before, after) || len(s.ground) != 1 || s.ground[0] != item {
+		t.Fatal("preview changed bag or ground", err)
+	}
+	person, err := db.Person(cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r, err := db.MoveItem(cid, nxstore.ItemMove{Verb: 18, CharRev: person.CharRev, BagRev: rev, From: nxstore.BoxBag, To: nxstore.BoxBag}); err != nil || r != rev+1 {
+		t.Fatal(r, err)
+	}
+	n.onPick(pick)
+	got, err := db.Holdings(cid)
+	if err != nil || len(got) != len(before)+1 || len(s.ground) != 0 || a.bagRev != rev+2 {
+		t.Fatal("retry failed", len(got), a.bagRev, err)
+	}
+	if _, total, err := db.LockerItems(cid); err != nil || total != 48 {
+		t.Fatal(total, err)
+	}
+	for _, h := range got {
+		if h.Container == nxstore.BoxBag && h.Tpl == item.Tpl && h.Slot == 16 && h.Grade == item.Grade && h.Plus == item.Plus {
+			return
+		}
+	}
+	t.Fatal("drop lost or changed")
 }
 
 func TestSatchelSelfFitsFrame(t *testing.T) {

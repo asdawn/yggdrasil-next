@@ -153,9 +153,7 @@ func (s *NxServer) installRescue(r nxstore.RescueRound) {
 			m.HP = hp
 			s.mobs[k] = m
 			delete(s.windTarget, k)
-			delete(s.threat, k)
-			delete(s.hitRoster, k)
-			delete(s.firstHit, k)
+			s.clearEncounter(k)
 		}
 	}
 }
@@ -252,9 +250,7 @@ func (s *NxServer) advanceRescue(now int64, snaps []mobSnap) {
 			c.HP = [4]int{}
 			for j := range c.HP {
 				s.mobs[first+j].HP = 0
-				delete(s.hitRoster, first+j)
-				delete(s.firstHit, first+j)
-				delete(s.threat, first+j)
+				s.clearEncounter(first + j)
 				delete(s.windTarget, first+j)
 			}
 		}

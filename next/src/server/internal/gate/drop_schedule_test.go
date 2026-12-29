@@ -85,6 +85,59 @@ func TestGroundListOverflow(t *testing.T) {
 	}
 }
 
+func TestGroundListMultipleOverflows(t *testing.T) {
+	s := &NxServer{cap: new(sim.Capital), parties: newCityParties(), conns: map[uint64]*nxConn{}}
+	n := dropClient(s, 24, 32, contract.SupportedCaps)
+	drop := groundItem{MapKey: "grassland", Owner: n.act.cid, X: 24, Y: 32}
+	coins := drop
+	coins.Coin = 50
+	for range groundPageRows {
+		s.spawnGround(coins, 0)
+	}
+	// The first two full buffers contain exactly twelve in reach.
+	// A late thirteenth switches both sorting and kind reservation.
+	far := drop
+	far.X, far.Tpl = 27, 1001001
+	for range 2 * len(groundOverflow{}) {
+		s.spawnGround(far, 0)
+	}
+	drop.X, drop.Tpl = 25, 2100001
+	shared := s.spawnGround(drop, -partyFreeTicks)
+	check := func(want ...groundItem) {
+		t.Helper()
+		n.sendGroundLocked()
+		leapFrame(t, n, wire.MsgGroundList)
+		page := n.act.lastGround
+		if page == nil || page.count != groundPageRows {
+			t.Fatal("expected a full page", page)
+		}
+		count := groundPageRows - len(want)
+		for i, row := range page.rows[:count] {
+			if row.ID != int64(i+1) || row.Coin != coins.Coin {
+				t.Fatal("changed coin order", i, row)
+			}
+		}
+		for i, item := range want {
+			if row := page.rows[count+i]; row.ID != item.ID || row.Grade != item.Grade {
+				t.Fatal("missing representative", i, row, item)
+			}
+		}
+		n.sendGroundLocked()
+		if len(n.out) != 0 {
+			t.Fatal("unchanged page repeated")
+		}
+	}
+	check(shared)
+	for range 2 * len(groundOverflow{}) {
+		s.spawnGround(coins, 0)
+	}
+	private := s.spawnGround(drop, 0)
+	check(private)
+	drop.Grade = 2
+	other := s.spawnGround(drop, 0)
+	check(private, other)
+}
+
 func BenchmarkGroundRefresh(b *testing.B) {
 	for name, count := range map[string]int{"full": groundPageRows, "crowded": 4 * groundPageRows} {
 		b.Run(name, func(b *testing.B) {

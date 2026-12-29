@@ -330,6 +330,9 @@ func (e *expeditionLab) fight(pack []night.MobActor, rotation bool) {
 				dmg = night.BasicDamage(dmg, ticks)
 			}
 			m.Hurt(e.now, dmg)
+			if skill.ID == night.FrostNova && dmg > 0 && !respawnObjective(m) {
+				m.BindFrost(e.now)
+			}
 			if skill.ID == night.Fireball && dmg > 0 && m.HP > 0 {
 				a.ignite(m, c.Eid, pendSeg{at: e.now}, power)
 			}

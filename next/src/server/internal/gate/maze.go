@@ -100,10 +100,11 @@ func (s *NxServer) retire(e *mazeEvent, killingBlow uint32) {
 		s.mobs[i].Zone = ""
 		s.mobs[i].HP = 0
 		delete(s.windTarget, i)
-		delete(s.threat, i)
 		// resolveHit consumes the lord's ledger immediately after hurtMob.
-		if uint32(i+1) != killingBlow {
-			delete(s.hitRoster, i)
+		if uint32(i+1) == killingBlow {
+			delete(s.threat, i)
+		} else {
+			s.clearEncounter(i)
 		}
 		s.freeMobs = append(s.freeMobs, i)
 	}
@@ -113,6 +114,14 @@ func (s *NxServer) retire(e *mazeEvent, killingBlow uint32) {
 			key := e.key(f)
 			delete(s.views, key+".hall")
 			floors[key] = true
+		}
+		// The view is gone even if a new event reuses the same EID and
+		// row before the next freeze. Invalidate only keys on these floors.
+		// A freshly borrowed slot can still carry a public zone's old key.
+		for _, i := range e.slots {
+			if i < len(s.mobKeys) && floors[parentOf(s.mobKeys[i].zone)] {
+				s.mobKeys[i] = mobViewKey{}
+			}
 		}
 		// All visitors are evacuated together, even those still looting a
 		// different floor. Never renew the expiry or ownership windows.

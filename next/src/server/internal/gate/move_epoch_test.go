@@ -24,6 +24,11 @@ func sceneOrigin(t *testing.T, n *nxConn) uint32 {
 
 func fieldMove(t *testing.T, n *nxConn, mode byte, x, y int, source uint32) {
 	t.Helper()
+	fieldMoveAtPace(t, n, mode, x, y, source, 0)
+}
+
+func fieldMoveAtPace(t *testing.T, n *nxConn, mode byte, x, y int, source uint32, pace byte) {
+	t.Helper()
 	var req wire.Builder
 	req.U32(1, n.act.scene)
 	req.U32(2, n.act.seq+1)
@@ -32,6 +37,9 @@ func fieldMove(t *testing.T, n *nxConn, mode byte, x, y int, source uint32) {
 	req.U16(5, uint16(4*x+2))
 	req.U16(6, uint16(4*y+2))
 	req.U32(7, 0)
+	if pace != 0 {
+		req.U8(8, pace)
+	}
 	if source != 0 {
 		req.U32(10, source)
 	}

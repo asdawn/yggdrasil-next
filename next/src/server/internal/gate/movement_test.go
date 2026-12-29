@@ -30,7 +30,7 @@ func TestFieldStraightAndCorners(t *testing.T) {
 		}
 	}
 	g.Blocked[10*24+11] = true
-	if _, ok := straight(g, "royalia", 10, 10, 11, 11, nil); ok {
+	if _, ok := movementGrid(g, "royalia").straight(10, 10, 11, 11, nil); ok {
 		t.Fatal("cut past a fixture")
 	}
 	g.Blocked[11*24+10] = true
@@ -38,6 +38,57 @@ func TestFieldStraightAndCorners(t *testing.T) {
 	g.Blocked[10*24+9] = true
 	if _, ok := route(g, 10, 10, 11, 11, "royalia"); ok {
 		t.Fatal("escaped a closed corner")
+	}
+}
+
+func TestRouteGridBounds(t *testing.T) {
+	// The only way across this wall is outside the map. A taller or wider
+	// test grid must not let a route use cells in an unassigned zone.
+	for _, tc := range []struct {
+		key  string
+		w, h int
+	}{{"royalia", 96, 64}, {"grassland", 576, 128}, {"maze0_1", 64, 48}} {
+		g := &dataspec.TerrainGrid{W: tc.w + 1, H: tc.h, Blocked: make([]bool, (tc.w+1)*tc.h)}
+		for x := 0; x < tc.w; x++ {
+			g.Blocked[3*g.W+x] = true
+		}
+		if _, ok := route(g, tc.w-2, 2, tc.w-2, 4, tc.key); ok {
+			t.Fatal("detour left map", tc.key)
+		}
+		if _, ok := route(g, tc.w-2, 2, tc.w, 2, tc.key); ok {
+			t.Fatal("accepted out-of-map destination", tc.key)
+		}
+		g.Blocked[3*g.W+tc.w-1] = false
+		if _, ok := route(g, tc.w-2, 2, tc.w-2, 4, tc.key); !ok {
+			t.Fatal("ignored open passage", tc.key)
+		}
+
+		g = &dataspec.TerrainGrid{W: tc.w, H: tc.h + 1, Blocked: make([]bool, tc.w*(tc.h+1))}
+		for y := 0; y < tc.h; y++ {
+			g.Blocked[y*g.W+5] = true
+		}
+		if _, ok := route(g, 4, tc.h-1, 6, tc.h-1, tc.key); ok {
+			t.Fatal("detour crossed southern edge", tc.key)
+		}
+	}
+}
+
+func TestRouteGridFrontier(t *testing.T) {
+	w, h, _ := dataspec.PublicMapSize("wasteland")
+	g := &dataspec.TerrainGrid{W: w, H: h, Blocked: make([]bool, w*h)}
+	view := movementGrid(g, "wasteland")
+	if !view.covered {
+		t.Fatal("complete field should cover all slots")
+	}
+	path, ok := view.detour(0, 0, w-1, h-1)
+	if !ok || len(path) != w+h-2 {
+		t.Fatal("cross-map path", len(path), ok)
+	}
+	for i, cell := range path {
+		want := [2]int{min(w-1, i+1), max(0, i+2-w)}
+		if cell != want {
+			t.Fatalf("search order changed at %d: got %v want %v", i, cell, want)
+		}
 	}
 }
 

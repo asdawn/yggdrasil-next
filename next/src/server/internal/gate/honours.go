@@ -2,6 +2,7 @@ package gate
 
 import (
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/directory"
 	"reliquia/server/internal/nxstore"
 	"reliquia/server/internal/wire"
 )
@@ -46,20 +47,42 @@ func (side *killSide) addProof(cid int64, proof int) {
 	side.proofs[cid] |= proof
 }
 
+// Check only the hit ledger. Unrelated players and their outfits do not
+// affect proof eligibility. Freeze all positions in one directory read.
+func (s *NxServer) proofHelpers(a *actor, hits attackers) []int64 {
+	if len(hits) < 2 || a.mapKey == "" {
+		return nil
+	}
+	var local [8]directory.PartyVital
+	rows := local[:0]
+	if len(hits) > len(local) {
+		rows = make([]directory.PartyVital, 0, len(hits))
+	}
+	for cid := range hits {
+		if cid != a.cid {
+			rows = append(rows, directory.PartyVital{CID: cid})
+		}
+	}
+	s.dir.FillVitals(rows)
+	var helpers []int64
+	for _, p := range rows {
+		if p.MapKey != a.mapKey || p.HP <= 0 {
+			continue
+		}
+		if zoneAt(p.MapKey, p.X, p.Y) == a.zoneKey && !campAt(p.MapKey, p.X, p.Y) {
+			if helpers == nil {
+				helpers = make([]int64, 0, len(rows))
+			}
+			helpers = append(helpers, p.CID)
+		}
+	}
+	return helpers
+}
+
 // Only the detached ledger of this spawn counts. XP can be zero or shared
 // with party spectators, so its payout is not evidence of participation.
 func (n *nxConn) awardBossProof(side *killSide, hits attackers, proof int) {
-	var helpers []int64
-	if len(hits) >= 2 {
-		for _, p := range n.s.dir.SeenOnMap(n.act.cid, n.act.mapKey) {
-			if _, ok := hits[p.CID]; !ok || p.HP <= 0 {
-				continue
-			}
-			if zoneAt(p.MapKey, p.X, p.Y) == n.act.zoneKey && !campAt(p.MapKey, p.X, p.Y) {
-				helpers = append(helpers, p.CID)
-			}
-		}
-	}
+	helpers := n.s.proofHelpers(n.act, hits)
 	if len(helpers) == 0 && n.act.advances&proof == proof {
 		return
 	}

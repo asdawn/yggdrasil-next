@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"reliquia/server/internal/next/night"
+	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/sim"
 )
 
@@ -42,6 +43,47 @@ func TestCooperationShares(t *testing.T) {
 	if got := splitXP(137, 1, attackers{1: {job: 1}, 2: {job: 1}}, map[int64]int64{1: 0, 2: 0}, &shares); got != 110 || shares[2] != 55 {
 		t.Fatal(got, shares)
 	}
+}
+
+func TestCooperationRecipients(t *testing.T) {
+	n, member, outsider := clericParty(t)
+	s, a := n.s, n.act
+	b, c := member.act, outsider.act
+	n.noteLocked()
+	hit := landHit{level: a.level, hits: attackers{a.cid: {job: a.job}, c.cid: {job: c.job}}}
+	// A helper outside the party and a non-attacking teammate on the same
+	// map both receive XP. Another floor, road or held seat cannot receive it.
+	check := func(eligible ...int64) {
+		t.Helper()
+		var got, want xpShares
+		last := s.killXP(a, hit, &got)
+		ids := map[int64]int64{a.cid: s.parties.partyOf(a.cid)}
+		for _, id := range eligible {
+			ids[id] = s.parties.partyOf(id)
+		}
+		expected := splitXP(progress.FieldXP(a.level, hit.level, false), a.cid, hit.hits, ids, &want)
+		if last != expected || !maps.Equal(got, want) {
+			t.Fatal("recipient mismatch", last, got, expected, want)
+		}
+	}
+	check(b.cid, c.cid)
+	member.roadID = 1
+	member.noteLocked()
+	check(c.cid)
+	member.roadID = 0
+	member.noteLocked()
+	c.mapKey = "cave"
+	outsider.noteLocked()
+	check(b.cid)
+	c.mapKey = a.mapKey
+	outsider.noteLocked()
+	// Large hit ledgers take the population-dependent saturation path.
+	for i := int64(10000); i < 10200; i++ {
+		hit.hits[i] = contribution{job: 4}
+	}
+	check(b.cid, c.cid)
+	s.dir.DropConn(member.conn)
+	check(c.cid)
 }
 
 func TestCooperationWindow(t *testing.T) {

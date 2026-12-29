@@ -3,6 +3,8 @@ package nxstore
 import (
 	"errors"
 	"testing"
+
+	"reliquia/server/internal/next/satchel"
 )
 
 func pendingSatchel(t *testing.T, d *DB, cid int64, drop FieldDrop) (Holding, ItemMove) {
@@ -32,6 +34,9 @@ func TestSatchelTidyClaimKeepsIdentities(t *testing.T) {
 	}
 	chest, move := pendingSatchel(t, d, cid, FieldDrop{Tpl: 1052006, Grade: 4, Plus: 2, Bind: BindStarter})
 	unchanged := checkUnchanged(t, d, cid)
+	if d.FitsAfterTidy(cid, satchel.Size{W: 2, H: 3}) {
+		t.Fatal("ordinary tidy cannot fit this pickup without including it in the sort")
+	}
 	if rev, err := d.MoveItem(cid, ItemMove{Verb: 18, CharRev: move.CharRev, BagRev: move.BagRev, From: BoxBag, To: BoxBag}); err != nil || rev != move.BagRev {
 		t.Fatal("already tidy", rev, err)
 	}

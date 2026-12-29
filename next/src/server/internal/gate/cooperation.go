@@ -3,6 +3,7 @@ package gate
 import (
 	"math"
 	"slices"
+	"strconv"
 	"time"
 
 	"reliquia/server/internal/contract"
@@ -89,16 +90,47 @@ func (s *NxServer) killXP(a *actor, h landHit, peers *xpShares) int {
 	if len(h.hits) < 2 || base == 0 {
 		return base
 	}
-	onMap := map[int64]int64{a.cid: 0}
-	for _, seat := range s.dir.SeenOnMap(a.cid, a.mapKey) {
-		onMap[seat.CID] = 0
+	onMap := map[int64]int64{}
+	// At most one job per attacker can contribute to the multiplier.
+	// Only a pool large enough to reach the saturation guard in splitXP
+	// can depend on the count of unrelated bystanders.
+	if float64(base)*math.Pow(1.1, 2*float64(len(h.hits))) >= float64(progress.Total(200)) {
+		onMap[a.cid] = 0
+		for _, seat := range s.dir.SeenOnMap(a.cid, a.mapKey) {
+			onMap[seat.CID] = 0
+		}
+		s.parties.mu.Lock()
+		for id := range onMap {
+			onMap[id] = s.parties.who[id]
+		}
+		s.parties.mu.Unlock()
+	} else {
+		s.parties.hitParties(onMap, a.cid, h.hits)
+		s.dir.FilterPartyOnMap(a.cid, a.mapKey, onMap)
 	}
-	s.parties.mu.Lock()
-	for id := range onMap {
-		onMap[id] = s.parties.who[id]
-	}
-	s.parties.mu.Unlock()
 	return splitXP(base, a.cid, h.hits, onMap, peers)
+}
+
+// Collect whole parties even when a teammate did not attack. Filter by
+// map separately, without holding both the party and directory locks.
+func (c *cityParties) hitParties(roster map[int64]int64, killer int64, hits attackers) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for id := range hits {
+		if _, seen := roster[id]; seen {
+			continue
+		}
+		pid := c.who[id]
+		roster[id] = pid
+		if slot := c.parties[pid]; slot != nil {
+			for _, raw := range slot.p.Members {
+				if cid, err := strconv.ParseInt(raw, 10, 64); err == nil && c.who[cid] == pid {
+					roster[cid] = pid
+				}
+			}
+		}
+	}
+	roster[killer] = c.who[killer]
 }
 
 // Round down once for the whole pool. Award the killer at least 80% of
@@ -170,12 +202,17 @@ func splitXP(base int, killer int64, hits attackers, parties map[int64]int64, pe
 	return last
 }
 
-// Both XP and proofs are durable before this best-effort notification.
+// All three rewards are durable. Publish one complete snapshot per character
+// so that a first wallet update doesn't show the previous XP or boss seals.
 func (s *NxServer) refreshContributors(side killSide) {
 	refresh := func(c *nxConn, a *actor) {
 		proof := side.proofs[a.cid] &^ a.advances
 		a.advances |= proof
 		changed := proof != 0
+		if g := side.coinFor(a.cid); g != nil && c.roadID == 0 && g.rev > a.walletRev {
+			a.coins, a.walletRev = g.coins, g.rev
+			changed = true
+		}
 		if c.roadID == 0 && side.xp[a.cid] > 0 {
 			if t, err := s.dir.Training(a.cid); err == nil {
 				if a.applyTraining(t) {
@@ -189,11 +226,18 @@ func (s *NxServer) refreshContributors(side killSide) {
 			c.writeSnapshot()
 		}
 	}
+	// Preserve wallet delivery order. The other two sets may also include
+	// contributors outside the killer's party or a disconnected player.
+	for _, g := range side.coins {
+		s.withPlayer(g.cid, refresh)
+	}
 	for cid := range side.xp {
-		s.withPlayer(cid, refresh)
+		if side.coinFor(cid) == nil {
+			s.withPlayer(cid, refresh)
+		}
 	}
 	for cid := range side.proofs {
-		if _, seen := side.xp[cid]; !seen {
+		if _, seen := side.xp[cid]; !seen && side.coinFor(cid) == nil {
 			s.withPlayer(cid, refresh)
 		}
 	}

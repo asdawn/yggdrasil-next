@@ -39,6 +39,28 @@ func (s *NxServer) aimLocked(a *actor, target uint32, reach int) (spellAim, uint
 	return spellAim{night.DirTo(a.x, a.y, m.X, m.Y), m.X, m.Y}, uint32(i + 1)
 }
 
+// Public spawns keep their zone and EID for the lifetime of the server.
+// Event slots can move or be reused, and tower fights own a private list.
+// Always visit in global slot order to preserve ties and auto targeting.
+func (s *NxServer) visitZone(a *actor, mobs []night.MobActor, visit func(int, *night.MobActor)) {
+	start := 0
+	if a.climb == nil && len(mobs) >= s.eventStart {
+		for _, i := range s.zoneMobs[a.zoneKey] {
+			m := &mobs[i]
+			if m.HP > 0 && m.Zone == a.zoneKey {
+				visit(i, m)
+			}
+		}
+		start = s.eventStart
+	}
+	for i := start; i < len(mobs); i++ {
+		m := &mobs[i]
+		if m.HP > 0 && m.Zone == a.zoneKey {
+			visit(i, m)
+		}
+	}
+}
+
 // Both windup and impact check the current list under fieldMu. Do not
 // redirect an explicit click when its spawn is gone, blocked or out of reach.
 func (s *NxServer) pointTarget(a *actor, mobs []night.MobActor, target uint32, reach int) int {
@@ -49,12 +71,11 @@ func (s *NxServer) pointTarget(a *actor, mobs []night.MobActor, target uint32, r
 		return int(target - 1)
 	}
 	best, bestD := -1, 1<<30
-	for i := range mobs {
-		m := &mobs[i]
+	s.visitZone(a, mobs, func(i int, m *night.MobActor) {
 		if d := cellDistanceSquared(a.x, a.y, m.X, m.Y); d < bestD && s.canHit(a, m, reach) {
 			best, bestD = i, d
 		}
-	}
+	})
 	return best
 }
 

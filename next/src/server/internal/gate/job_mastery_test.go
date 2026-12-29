@@ -26,6 +26,8 @@ func TestJobMasteryReady(t *testing.T) {
 			t.Fatal("missing mastery, offhand, accessory or main-hand range flag", caps, v)
 		} else if (v&8 != 0) != (caps&contract.BitItems != 0) {
 			t.Fatal("field sales require item and training capabilities", caps)
+		} else if (v&64 != 0) != (caps&contract.BitItems != 0) {
+			t.Fatal("guard salvage requires item and training capabilities", caps, v)
 		}
 		if _, present := m[23]; present != contract.SupportsSatchel(caps) {
 			t.Fatal("satchel flags changed", caps)

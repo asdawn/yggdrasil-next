@@ -99,6 +99,55 @@ func TestCombatWaitSegmentsAndWeapon(t *testing.T) {
 	expectCombatWait(t, n, 0, 1, contract.CodeBusy, 24, uint16(a.castE+a.castCD))
 }
 
+func TestCombatWaitWeaponSwitchTarget(t *testing.T) {
+	n := leapFixture(t)
+	s, a := n.s, n.act
+	s.mobs = []night.MobActor{leapMob(25, 32), leapMob(24, 33)}
+	sendFieldAction(t, n, 1, 0)
+	leapFrame(t, n, wire.MsgHit)
+	if !a.swing.Ready || s.mobs[0].HP >= s.mobs[0].Max {
+		t.Fatal("first basic did not start")
+	}
+	first, mp, tr, swing := s.mobs[0].HP, a.mp, a.training, a.swing
+	expectCombatWait(t, n, 0, 2, contract.CodeBusy, uint16(swing.NextAt()), 0)
+	expectCombatWait(t, n, 0, 0, contract.CodeBusy, uint16(swing.NextAt()), 0)
+	if a.swing != swing {
+		t.Fatal("early click restarted the interval")
+	}
+	// One tick left on the original interval, independent of the new weapon.
+	a.swing.Began = 1 - swing.Interval
+	a.mainTemplate = 1021001
+	expectCombatWait(t, n, 0, 2, contract.CodeBusy, 1, 0)
+	a.swing.Began--
+	n.step()
+	if s.mobs[0].HP != first || s.mobs[1].HP != s.mobs[1].Max || a.mp != mp || a.training != tr {
+		t.Fatal("early clicks spent resources or queued a strike")
+	}
+	sendFieldAction(t, n, 2, 0)
+	hit := leapFrame(t, n, wire.MsgHit)
+	if target, _ := wire.U32(hit[4]); target != 2 || s.mobs[0].HP != first || s.mobs[1].HP >= s.mobs[1].Max {
+		t.Fatal("new basic did not hit the selected target")
+	}
+	ticks, _ := night.BasicProfile(1021001)
+	expectCombatWait(t, n, 0, 1, contract.CodeBusy, uint16(ticks), 0)
+}
+
+func TestCombatWaitWeaponLegacy(t *testing.T) {
+	n := leapFixture(t)
+	n.offered &^= contract.BitFieldUI
+	n.s.mobs = []night.MobActor{leapMob(25, 32)}
+	a := n.act
+	a.swing.BeginWeapon(0, 20)
+	sendFieldAction(t, n, 1, 0)
+	if len(n.out) != 1 {
+		t.Fatal("expected a single legacy reply", len(n.out))
+	}
+	f, _, err := wire.Decode(<-n.out)
+	if err != nil || f.ID != wire.MsgHit || !bytes.Equal(f.Body, hitBody(a)) || n.s.mobs[0].HP != n.s.mobs[0].Max {
+		t.Fatal("legacy empty hit changed", f.ID, err)
+	}
+}
+
 func TestCombatWaitCompatibility(t *testing.T) {
 	n := leapFixture(t)
 	n.act.castNext = 999

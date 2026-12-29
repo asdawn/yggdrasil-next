@@ -465,7 +465,7 @@ func (ev *bossEvasion) step(a *actor, mobs []night.MobActor) bool {
 		if occupied || delta >= best {
 			continue
 		}
-		if _, ok := straight(ev.grid, ev.key, a.x, a.y, nx, ny, nil); ok {
+		if _, ok := movementGrid(ev.grid, ev.key).straight(a.x, a.y, nx, ny, nil); ok {
 			x, y, best = nx, ny, delta
 		}
 	}

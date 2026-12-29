@@ -649,6 +649,14 @@ func (d *Directory) GrantCoin(cid, delta int64) (int64, int64, error) {
 	return d.db.GrantCoin(cid, delta)
 }
 
+func (d *Directory) GrantPartyCoin(members []int64, delta int64) ([]nxstore.PartyWallet, error) {
+	return d.db.GrantPartyCoin(members, delta)
+}
+
+func (d *Directory) GrantPartyCoinBatch(shares []nxstore.PartyShare) ([]nxstore.PartyWallet, error) {
+	return d.db.GrantPartyCoinBatch(shares)
+}
+
 func (d *Directory) LiveCount() int {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -674,6 +682,21 @@ func (d *Directory) Note(cid int64, x, y, hp, maxHP int, name, mapKey string, st
 
 func (d *Directory) Seen(except int64) []Seat {
 	return d.seen(except, "")
+}
+
+// FilterPartyOnMap keeps only live, same-map CIDs in the caller's party map.
+// The active source is already known and may not have published a map yet.
+func (d *Directory) FilterPartyOnMap(source int64, key string, roster map[int64]int64) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for id := range roster {
+		if id == source {
+			continue
+		}
+		if p := d.byCID[id]; p == nil || p.Conn == 0 || p.MapKey == "" || p.MapKey != key {
+			delete(roster, id)
+		}
+	}
 }
 
 // SeenOnMap filters by the internal map key before copying public seats.
@@ -804,11 +827,13 @@ func (d *Directory) Consume(aid, cid int64, conn uint64, iid, expectRev int64, p
 	return d.db.ConsumeAt(cid, iid, expectRev, place)
 }
 
-// PartyVital contains just the public fields used in the party list.
+// PartyVital is an internal snapshot for the party list and support skills.
+// Coordinates are used only for range checks, never sent in roster packets.
 type PartyVital struct {
 	CID            int64
 	MapKey         string
 	Job, HP, MaxHP int
+	X, Y           int
 }
 
 // FillVitals reads a group in one lock. Reused rows must lose stale
@@ -820,7 +845,7 @@ func (d *Directory) FillVitals(rows []PartyVital) {
 		cid := rows[i].CID
 		rows[i] = PartyVital{CID: cid}
 		if p := d.byCID[cid]; p != nil && p.Conn != 0 && p.MapKey != "" {
-			rows[i] = PartyVital{CID: cid, MapKey: p.MapKey, Job: p.Job, HP: p.HP, MaxHP: p.MaxHP}
+			rows[i] = PartyVital{CID: cid, MapKey: p.MapKey, Job: p.Job, HP: p.HP, MaxHP: p.MaxHP, X: p.X, Y: p.Y}
 		}
 	}
 }

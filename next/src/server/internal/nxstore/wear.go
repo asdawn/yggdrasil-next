@@ -75,7 +75,10 @@ func (d *DB) SaveImpact(cid int64, hit FieldImpact) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return rev, d.commit(tx)
+	if err := d.commit(tx); err != nil {
+		return 0, err
+	}
+	return rev, nil
 }
 
 func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error) {
@@ -84,7 +87,11 @@ func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error
 	if err != nil {
 		return 0, err
 	}
-	var armour []int64
+	// A return can wear the hands even when there is no armour. With
+	// no intact gear at all, persist the camp without invalidating moves.
+	var equipped bool
+	var slots [9]int64
+	armour := slots[:0]
 	for rows.Next() {
 		var iid int64
 		var slot int
@@ -92,6 +99,7 @@ func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error
 			rows.Close()
 			return 0, err
 		}
+		equipped = true
 		if slot >= 3 && slot <= 11 {
 			armour = append(armour, iid)
 		}
@@ -100,7 +108,7 @@ func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
-	if len(armour) == 0 && !campPenalty {
+	if !equipped || len(armour) == 0 && !campPenalty {
 		return 0, nil
 	}
 	if len(armour) > 0 {

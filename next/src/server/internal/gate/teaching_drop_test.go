@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"reliquia/server/internal/next/night"
+	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/nxstore"
 )
 
@@ -56,6 +57,57 @@ func TestTeachingDropsAfterGreyKills(t *testing.T) {
 	if err != nil || kit != initial {
 		t.Fatal("residual flag", kit, err)
 	}
+}
+
+func TestAreaHuntTrail(t *testing.T) {
+	s, db, players := mazeFixture(t)
+	n := players[0]
+	a := n.act
+	tr, err := db.Train(a.cid, progress.Reward{XP: progress.Total(40)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.setTraining(tr)
+	a.castTrained = true // A later segment with zero XP will not call trainField.
+	const initial = 48 | 1<<6 | 1<<10 | nxstore.TowerCrownFlag
+	a.advances = initial
+	a.hunt.Book2, a.hunt.Choice = true, "move"
+	first := &huntClaim{owner: players[1].act.cid, job: 3, level: 180}
+	segment := func(levels []int, wantBeasts, pending int, want ...int) {
+		t.Helper()
+		var lands []landHit
+		for i, lv := range levels {
+			lands = append(lands, landHit{level: lv, eid: uint32(i + 1), dmg: 1, killed: true, mx: a.x + i, my: a.y, first: first})
+		}
+		var side killSide
+		hits := n.settleCast(pendSeg{skill: 103}, lands, nil, &side)
+		if len(hits) != len(levels) {
+			t.Fatal("missing hits", len(hits))
+		}
+		var got []int
+		for _, it := range side.drops {
+			if nxstore.IsGem(it.Tpl) || it.Tpl >= 2000031 && it.Tpl <= 2000036 || it.Tpl == nxstore.RunePowder {
+				checkRights(t, s, it, a.cid, 0, 1)
+				checkRights(t, s, it, first.owner, 0, 4)
+				got = append(got, it.Tpl)
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatal("lesson order", got, want)
+		}
+		a.advances, a.hunt = 0, night.Hunt{}
+		n.loadTrail()
+		if a.hunt.Beasts != wantBeasts || a.hunt.Fangs != min(wantBeasts/2, 5) || a.advances != initial|pending ||
+			!a.hunt.Book2 || a.hunt.Choice != "move" {
+			t.Fatal("reloaded", a.hunt, a.advances)
+		}
+	}
+	segment([]int{1, 1, 1, 1, 1, 1}, 6, lessonLife|lessonFirstRune)
+	segment([]int{1, 1, 1}, 9, pendingLessons)
+	// Kill 10 earns the gem and first rune. Grey 11 delays the second
+	// until 12, still in the same damage segment.
+	segment([]int{40, 1, 40}, 12, 0, nxstore.GemLife, 2000033, nxstore.RunePowder, 2000034, nxstore.RunePowder)
+	segment([]int{40, 40}, 14, 0)
 }
 
 func TestTeachingDropOrder(t *testing.T) {

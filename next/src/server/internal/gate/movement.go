@@ -34,6 +34,8 @@ func (a *actor) resetLifeMotion() {
 	a.stepTicks, a.stepOffset = 0, 0
 	a.peerRefresh = true
 	a.casting = false
+	// Drop unresolved damage at the same recovery deadline as reconnect.
+	a.busyUntil, _ = a.committedRecovery()
 	a.segs = nil
 	a.embers = nil
 	a.lastMobZone, a.groundCheck = "", 0
@@ -42,9 +44,36 @@ func (a *actor) resetLifeMotion() {
 	a.focus.Reset()
 }
 
-func straight(g *dataspec.TerrainGrid, key string, x, y, tx, ty int, path []moveStep) ([]moveStep, bool) {
+// A zone spans a horizontal field slot for the full map height. Check one
+// cell per slot once, instead of building a zone name for every cell on
+// every attempted segment. Oversized grids retain the per-cell check.
+type routeGrid struct {
+	*dataspec.TerrainGrid
+	key     string
+	covered bool
+}
+
+func movementGrid(g *dataspec.TerrainGrid, key string) routeGrid {
+	r := routeGrid{TerrainGrid: g, key: key}
+	if g == nil || g.W < 1 || g.H < 1 {
+		return r
+	}
+	for x := g.W - 1; x >= 0; x -= dataspec.FieldWidth {
+		if zoneAt(key, x, g.H-1) == "" {
+			return r
+		}
+	}
+	r.covered = true
+	return r
+}
+
+func (g routeGrid) inZone(x, y int) bool {
+	return g.covered || zoneAt(g.key, x, y) != ""
+}
+
+func (g routeGrid) straight(x, y, tx, ty int, path []moveStep) ([]moveStep, bool) {
 	return sampleLine(x, y, tx, ty, 0, path, func(_, _, a, b int) bool {
-		return !g.BlockedAt(a, b) && zoneAt(key, a, b) != ""
+		return !g.BlockedAt(a, b) && g.inZone(a, b)
 	})
 }
 
@@ -80,20 +109,21 @@ func route(g *dataspec.TerrainGrid, x, y, tx, ty int, key string) ([]moveStep, b
 	if g.BlockedAt(tx, ty) || zoneAt(key, tx, ty) == "" {
 		return nil, false
 	}
-	path, ok := straight(g, key, x, y, tx, ty, nil)
+	view := movementGrid(g, key)
+	path, ok := view.straight(x, y, tx, ty, nil)
 	if ok {
 		return path, true
 	}
 	// A grid detour guarantees connectivity. Pull it taut by keeping only
 	// the farthest reachable waypoint at each bend.
-	grid, ok := gridRoute(g, x, y, tx, ty, key)
+	grid, ok := view.detour(x, y, tx, ty)
 	if !ok {
 		return nil, false
 	}
 	for len(grid) > 0 {
 		for j := len(grid) - 1; j >= 0; j-- {
 			dest := grid[j]
-			path, ok = straight(g, key, x, y, dest[0], dest[1], path)
+			path, ok = view.straight(x, y, dest[0], dest[1], path)
 			if ok {
 				x, y = dest[0], dest[1]
 				grid = grid[j+1:]

@@ -352,6 +352,112 @@ func TestClericMembershipAtImpact(t *testing.T) {
 	}
 }
 
+// Split the tick at the same unlock as nxConn.step. A packet fanout
+// or a busy teammate can delay delivery after the successful hit.
+func TestClericImpactEligibility(t *testing.T) {
+	for _, condition := range []string{"present", "join during windup", "join after hit", "walk in", "change map", "return from road", "walk out", "leave party", "reform party"} {
+		t.Run(condition, func(t *testing.T) {
+			n, peer, other := clericParty(t)
+			a := n.act
+			a.hp, a.charge = a.maxHP, 2
+			if condition == "join during windup" || condition == "join after hit" {
+				peer.act.hp = peer.act.maxHP
+				peer = other
+			}
+			b := peer.act
+			team := func(who *actor, verb byte, target int64) {
+				t.Helper()
+				if _, code := n.s.parties.act(who.cid, who.name, verb, target); code != 0 {
+					t.Fatal(verb, code)
+				}
+			}
+			join := func() { team(a, 2, b.cid); team(b, 3, 0) }
+			switch condition {
+			case "walk in":
+				b.x = a.x + 7
+			case "change map":
+				b.mapKey, b.zoneKey = "cave", "cave.well"
+			case "return from road":
+				peer.roadID = 2
+			}
+			peer.noteLocked()
+			before, mp := b.hp, a.mp
+			sendFieldAction(t, n, 1, 405)
+			if !a.casting {
+				t.Fatal("windup")
+			}
+			if condition == "join during windup" {
+				join()
+			}
+			n.mu.Lock()
+			a.castE = 0
+			_, side := n.stepCastLocked(0)
+			n.mu.Unlock()
+			if a.mp >= mp || a.training.Skills[4] != 1 || a.charge != 2 || b.hp != before {
+				t.Fatal("wrong commitment", a.mp, mp, a.charge, b.hp, before)
+			}
+			switch condition {
+			case "join after hit":
+				join()
+			case "walk in":
+				b.x = a.x + 6
+			case "walk out":
+				b.x = a.x + 7
+			case "change map":
+				b.mapKey, b.zoneKey = a.mapKey, a.zoneKey
+			case "return from road":
+				peer.roadID = 0
+			case "leave party":
+				team(b, 5, 0)
+			case "reform party":
+				team(b, 5, 0)
+				team(a, 5, 0)
+				joinBossParty(t, n.s, a, b)
+			}
+			peer.noteLocked()
+			n.blessPeers(side.blessing)
+			want, charge := before, 2
+			if condition == "present" || condition == "join during windup" {
+				want += b.maxHP * 6 / 100
+				charge++
+			}
+			if b.hp != want || a.charge != charge {
+				t.Fatalf("hp %d→%d want %d, charge %d want %d", before, b.hp, want, a.charge, charge)
+			}
+		})
+	}
+}
+
+func TestClericSupportAtFirstHit(t *testing.T) {
+	n, peer, _ := clericParty(t)
+	a, b := n.act, peer.act
+	a.hp, a.charge = a.maxHP-1, 2
+	before := b.hp
+	clericCast(t, n, 405, 1)
+	if a.hp != a.maxHP || a.charge != 3 || b.hp <= before {
+		t.Fatal("self and party healing must grant only one point", a.hp, a.charge, b.hp)
+	}
+	// A late arrival cannot receive the shield either.
+	a.castNext, a.busyUntil = 0, 0
+	b.x = a.x + 7
+	peer.noteLocked()
+	sendFieldAction(t, n, 1, 402)
+	if !a.casting {
+		t.Fatal("missing shield cast")
+	}
+	n.mu.Lock()
+	a.castE = 0
+	_, side := n.stepCastLocked(0)
+	n.mu.Unlock()
+	before = b.hp
+	b.x = a.x + 6
+	peer.noteLocked()
+	n.blessPeers(side.blessing)
+	if a.barrier == 0 || a.charge != 4 || b.hp != before || b.barrier != 0 {
+		t.Fatal("late shield", a.charge, a.barrier, b.hp, b.barrier)
+	}
+}
+
 func TestClericAssistTakeover(t *testing.T) {
 	n, peer, _ := clericParty(t)
 	a := n.act

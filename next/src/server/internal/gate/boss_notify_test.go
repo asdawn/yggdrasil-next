@@ -4,9 +4,50 @@ import (
 	"errors"
 	"testing"
 
+	"reliquia/server/internal/directory"
 	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/wire"
 )
+
+func TestBossProofParticipants(t *testing.T) {
+	s, _, players := mazeFixture(t)
+	a, b := players[0].act, players[1].act
+	a.mapKey, a.zoneKey = "elfwood", "elfwood.post"
+	// Include enough expired or missing seats to force the large roster path.
+	hits := attackers{a.cid: {}, b.cid: {}}
+	for i := int64(1); i < 20; i++ {
+		hits[b.cid+i] = contribution{}
+	}
+	check := func(want bool) {
+		t.Helper()
+		got := s.proofHelpers(a, hits)
+		if want && (len(got) != 1 || got[0] != b.cid) || !want && len(got) > 0 {
+			t.Fatal("proof candidate", got, b.cid, want)
+		}
+	}
+	for _, tc := range []struct {
+		key   string
+		x, hp int
+		ok    bool
+	}{
+		{"elfwood", 72, 20, true},
+		{"elfwood", 72, 0, false},
+		{"elfwood", 8, 20, false},   // camp
+		{"elfwood", 240, 20, false}, // same map, another zone
+		{"cave", 72, 20, false},
+		{"", 72, 20, false},
+		{"elfwood", 72, 20, true},
+	} {
+		s.dir.Note(b.cid, tc.x, 32, tc.hp, 50, b.name, tc.key, 0, 0, 0, directory.Outfit{})
+		check(tc.ok)
+	}
+	delete(hits, b.cid)
+	check(false)
+	hits = attackers{a.cid: {}, b.cid: {}}
+	check(true)
+	s.dir.DropConn(players[1].conn)
+	check(false)
+}
 
 func TestBossProofDeliveryOnlyAfterCommit(t *testing.T) {
 	s, db, players := mazeFixture(t)

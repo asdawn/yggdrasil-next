@@ -166,19 +166,16 @@ func gearBoost(h nxstore.Holding) int {
 	return max(0, h.Grade-1)*(1+h.Tpl%1000/40) + 3*h.Plus + max(0, h.Plus-9)*(max(0, h.Plus-9)+1)/2
 }
 
-func (n *nxConn) engrave(body []byte, verb byte, box int64, slot uint32, iid, rev int64) {
-	if n.roadID != 0 || n.act.hp <= 0 || n.act.layer != 0 || box != nxstore.BoxBag || !dataspec.Town(n.act.mapKey) || n.s.pack == nil {
+func (n *nxConn) engrave(r itemRequest) {
+	if n.roadID != 0 || n.act.hp <= 0 || n.act.layer != 0 || !dataspec.Town(n.act.mapKey) || n.s.pack == nil ||
+		r.srcBox != nxstore.BoxBag || r.dstBox != nxstore.BoxEquip || r.dstSlot != 1 {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeRange, 0, 0))
 		return
 	}
-	fs, err := wire.Parse(body)
-	if err != nil {
-		return
+	op := nxstore.Etch{
+		Source: r.iid, SourceRev: r.revision, Slot: int(r.srcSlot),
+		Weapon: r.q16, WeaponRev: r.q22, Clear: r.verb == 12,
 	}
-	m := wire.FieldMap(fs)
-	weapon, _ := qOf(m, 16)
-	weaponRev, _ := qOf(m, 22)
-	op := nxstore.Etch{Source: iid, SourceRev: rev, Weapon: weapon, WeaponRev: weaponRev, Slot: int(slot), Clear: verb == 12}
 	bag, err := n.s.dir.Engrave(n.aid, n.act.cid, n.conn, op, n.s.pack.Runes)
 	if err != nil {
 		n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))

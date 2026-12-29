@@ -122,7 +122,7 @@ func (d *DB) ClearTower(cid int64, entry TowerEntry) (TowerClear, error) {
 	}
 	c.Gain = progress.Total(c.Training.Level) - progress.Total(before.Level) + c.Training.XP - before.XP
 	if floor == progress.TowerHeight {
-		c.Flag, c.Tpl = TowerCrownFlag, 2000011
+		c.Flag, c.Tpl = TowerCrownFlag, GuardPattern
 	} else if floor%3 == 0 {
 		c.Flag, c.Tpl = 1<<(5+floor/3), HarmonyShard
 	}

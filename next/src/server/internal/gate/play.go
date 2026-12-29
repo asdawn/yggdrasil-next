@@ -40,7 +40,7 @@ const (
 
 type actor struct {
 	maze                                 mazeVisit
-	noaNotified                          bool
+	reportedNoa                          noaReport
 	mazeRev                              uint64
 	rescue                               rescueViewer
 	mobOrigin                            [2]int
@@ -157,9 +157,9 @@ type actor struct {
 	killPending bool       // 当前出手或本拍有击杀，尚未发送结果。
 	pots        night.Pots // 只用冷却字段：HPUntil/MPUntil，血法分开计
 	shortDose   bool       // 本次在线最后一瓶小生命药没有补满，只用于回营提示。
+	bigDoseGain int        // 上次中生命药换大瓶最多可多保留的生命值，仅用于本次在线提示。
 	restReady   int
 	restHint    bool
-	wellHint    bool
 	huntAdvice  huntAdvice
 }
 
@@ -236,7 +236,7 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	x, y, mapKey := placeOf(p)
 	var level byte
 	if mapKey == "royalia" && n.s.elevation != nil && p.Layer == 1 {
-		if _, ok := n.s.elevation.edges[position3{x, y, 1}]; ok {
+		if n.s.elevation.id(position3{x, y, 1}) != 0 {
 			level = 1
 		}
 	}
@@ -479,7 +479,6 @@ func (n *nxConn) step() {
 	}
 	// 掉落投影要先于命中帧到达，与 onAction 的旧次序一致（readUntilHit 靠它）。
 	n.blessPeers(side.blessing)
-	n.s.grantPeers(side.coins)
 	n.s.refreshContributors(side)
 	n.s.pushDrops(side.drops)
 	for _, h := range hits {
@@ -635,25 +634,40 @@ func (n *nxConn) stepCastLocked(now int) ([]hitOut, killSide) {
 // Only the first effective native hit can train or change cast state.
 func (n *nxConn) settleCast(seg pendSeg, lands []landHit, hits []hitOut, side *killSide) []hitOut {
 	a := n.act
+	beforeKills := a.hunt.Beasts
 	var shares xpShares
+	var cuts []nxstore.PartyShare
 	reward := progress.Reward{SkillNo: seg.skill % 100, Unarmed: seg.power.hands[0] == 0}
 	for _, ld := range lands {
-		if ld.dmg > 0 && !ld.ember && !a.castTrained {
+		if ld.dmg > 0 && !ld.ember && !a.castTrained && !reward.Practice {
 			reward.Practice = true
+			// A lethal hit may block on loot and progress writes before delivery.
+			side.blessing = n.s.captureBlessing(a.blessingFor(seg.skill, seg.power))
 		}
 		if ld.killed {
 			reward.XP += n.s.killXP(a, ld, &shares)
-			ks := n.settleHuntKill(ld)
-			for id, proof := range ks.proofs {
-				side.addProof(id, proof)
+			n.recordHuntKill(ld)
+			if cut := n.allocateKill(ld, side); len(cut.Members) > 0 {
+				cuts = append(cuts, cut)
 			}
-			side.coins = append(side.coins, ks.coins...)
-			side.drops = append(side.drops, ks.drops...)
 		}
 	}
+	if len(cuts) > 0 {
+		wallets, err := n.s.dir.GrantPartyCoinBatch(cuts)
+		n.publishPartyCoin(side, wallets, err)
+	}
+	// All kills here belong to one resolved damage segment under n.mu.
+	// Roll each milestone in hit order, then persist the final hunt state
+	// before training or receipts, even when none of the kills gave XP.
+	if a.hunt.Beasts != beforeKills {
+		n.saveTrail()
+	}
 	if reward.Practice {
-		side.blessing = a.blessingFor(seg.skill, seg.power)
+		before := a.charge
 		a.rally(seg.skill, seg.at, len(lands), seg.power)
+		if side.blessing != nil && a.charge != before {
+			side.blessing.assist = false
+		}
 	}
 	// Later strikes and burns can still heal on a tower kill, even with
 	// both practice and experience already accounted for elsewhere.
@@ -749,6 +763,7 @@ func (n *nxConn) onMove(body []byte) {
 	if n.act.casting {
 		n.act.casting = false // 移动指令接管即取消前摇：零扣、零 CD（C03 §2.2）
 	}
+	n.adviseDetour(x, y)
 }
 
 func (n *nxConn) onInteract(body []byte) {
@@ -963,6 +978,28 @@ type coinGrant struct {
 	rev   int64
 }
 
+// A group spell can settle several kills in one tick. Each share is
+// already committed. Keep just the newest absolute wallet per teammate,
+// in first delivery order. A party has at most four other recipients.
+func (side *killSide) addCoin(g coinGrant) {
+	if prev := side.coinFor(g.cid); prev != nil {
+		if g.rev > prev.rev {
+			*prev = g
+		}
+		return
+	}
+	side.coins = append(side.coins, g)
+}
+
+func (side *killSide) coinFor(cid int64) *coinGrant {
+	for i := range side.coins {
+		if side.coins[i].cid == cid {
+			return &side.coins[i]
+		}
+	}
+	return nil
+}
+
 func (n *nxConn) onAction(body []byte) {
 	n.mu.Lock()
 	id, resp, side := n.onActionLocked(body)
@@ -974,7 +1011,6 @@ func (n *nxConn) onAction(body []byte) {
 		return
 	}
 	n.mu.Unlock()
-	n.s.grantPeers(side.coins)
 	n.s.refreshContributors(side)
 	n.s.pushDrops(side.drops)
 	n.send(id, resp)
@@ -1070,7 +1106,10 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 	// 前摇、尚未结束的连续攻击及后摇不接受新动作（C03 §1、§2.1）。
 	// 后摇自 e 起算且移动不清（C03 §2「已生效后摇不清」）。
 	nowTick := int(n.s.cap.Tick())
-	if until, pending := n.act.committedRecovery(); n.act.casting || pending || nowTick < until {
+	// An early basic is still waiting on the previous weapon even when
+	// skill recovery has ended. Legacy clients expect an empty hit here.
+	swingBusy := skill == 0 && n.offered&contract.BitFieldUI != 0 && n.act.swing.Ready && nowTick < n.act.swing.NextAt()
+	if until, pending := n.act.committedRecovery(); n.act.casting || pending || nowTick < until || swingBusy {
 		return wire.MsgReject, n.combatReject(seq, skill, target, contract.CodeBusy, nowTick), killSide{}
 	}
 	coeff, reach := night.B, 0
@@ -1181,14 +1220,19 @@ func (n *nxConn) trainField(r progress.Reward, peers xpShares, hands *nxstore.Ca
 }
 
 func (n *nxConn) writeCombatSnapshot(xp int) {
-	a := n.act
-	a.killPending = false
-	batch, learned := a.batch, a.reportedSkills.learned
-	n.writeSnapshot()
-	// Keep skill and durability notices visible for their full batch.
-	if a.batch != batch && a.wearNoticeBatch != a.batch && a.reportedSkills.learned == learned && n.offered&contract.BitFieldUI != 0 {
+	n.act.killPending = false
+	if n.writeSnapshotBeforeAdvice() {
 		n.notifyHuntLevel(xp)
 	}
+}
+
+// Publish the action first. Leave a newly learned skill or a durability
+// notice visible for its full batch, and never send advice on a failed read.
+func (n *nxConn) writeSnapshotBeforeAdvice() bool {
+	a := n.act
+	batch, learned := a.batch, a.reportedSkills.learned
+	n.writeSnapshot()
+	return a.batch != batch && a.wearNoticeBatch != a.batch && a.reportedSkills.learned == learned && n.offered&contract.BitFieldUI != 0
 }
 
 // Use the revision committed with this snapshot, including any earlier
@@ -1215,32 +1259,85 @@ func (a *actor) setTraining(t progress.Training) bool {
 
 // Tower waves can heal and roll a chart, but do not roll field equipment
 // or runes. Never spend a player's next field milestone on those kills.
-func (n *nxConn) settleHuntKill(hit landHit) killSide {
+func (n *nxConn) recordHuntKill(hit landHit) {
 	n.act.killPending = true
 	n.trackHuntLevel(hit)
-	if n.act.climb != nil {
-		return n.payKill(hit)
+	if n.act.climb == nil {
+		n.act.recordBeast()
 	}
-	n.act.recordBeast()
+}
+
+func (n *nxConn) settleHuntKill(hit landHit) killSide {
+	n.recordHuntKill(hit)
 	side := n.payKill(hit)
-	n.saveTrail()
+	if n.act.climb == nil {
+		n.saveTrail()
+	}
 	return side
+}
+
+// Freeze everyone's map eligibility in one directory read. Suspended
+// seats and players in private rooms have no public map key.
+func (s *NxServer) coinMates(a *actor) []int64 {
+	ids := s.parties.mates(a.cid)
+	if len(ids) < 2 || a.mapKey == "" {
+		return nil
+	}
+	var peers [4]directory.PartyVital
+	rows := peers[:0]
+	for _, id := range ids {
+		if id != a.cid {
+			rows = append(rows, directory.PartyVital{CID: id})
+		}
+	}
+	s.dir.FillVitals(rows)
+	same := ids[:0]
+	for _, row := range rows {
+		if row.MapKey == a.mapKey {
+			same = append(same, row.CID)
+		}
+	}
+	return same
 }
 
 // payKill 结算击杀：币按同图在线队员均分、余数归击杀者（V09 裁定）；
 // 物品先落地面件，不直接入包（V11）。掷值用 night.Basis，装备/药行按
 // night 权重表（luck.go）结算。成长和刻纹提供的幸运只作用于品质。
 func (n *nxConn) payKill(hit landHit) killSide {
-	elite, level, eid, mx, my := hit.elite, hit.level, hit.eid, hit.mx, hit.my
 	var side killSide
+	share := n.allocateKill(hit, &side)
+	if len(share.Members) > 0 {
+		wallets, err := n.s.dir.GrantPartyCoin(share.Members, share.Amount)
+		n.publishPartyCoin(&side, wallets, err)
+	}
+	return side
+}
+
+func (n *nxConn) publishPartyCoin(side *killSide, wallets []nxstore.PartyWallet, err error) {
+	if err != nil {
+		if n.offered&contract.BitFieldUI != 0 {
+			n.write(wire.MsgText, textBody(n.act.scene, 0, "猎场", "本次队友分币保存失败。"))
+		}
+		return
+	}
+	for _, w := range wallets {
+		side.addCoin(coinGrant{cid: w.CID, coins: w.Coins, rev: w.Rev})
+	}
+}
+
+// Freeze a separate list of eligible teammates for every kill. Only their
+// automatic wallet credits may be grouped with the rest of this segment.
+func (n *nxConn) allocateKill(hit landHit, side *killSide) nxstore.PartyShare {
+	elite, level, eid, mx, my := hit.elite, hit.level, hit.eid, hit.mx, hit.my
+	var shareForParty nxstore.PartyShare
 	tick := int64(n.s.cap.Tick())
-	n.dropChartFor(eid, int(tick), mx, my, &side, hit.first)
+	n.dropChartFor(eid, int(tick), mx, my, side, hit.first)
 	if n.act.climb != nil {
 		n.act.fieldRecovery(level, elite)
-		return side
+		return shareForParty
 	}
 	if n.act.maze.ID == 0 && !night.OpenHunt(n.act.zoneKey) {
-		return side
+		return shareForParty
 	}
 	roll := fieldRoll{first: hit.first}
 	coin, items := roll.rewards(n.act, level, elite, eid, int(tick))
@@ -1263,36 +1360,21 @@ func (n *nxConn) payKill(hit landHit) killSide {
 					}
 					items = append(items, night.Grant{Tpl: 2000004, Bind: 1})
 					if b.Zone == "wasteland.throne" {
-						items = append(items, night.Grant{Tpl: 2000011, Bind: 1})
+						items = append(items, night.Grant{Tpl: nxstore.GuardPattern, Bind: nxstore.BindStarter})
 					}
 				}
 			}
 		}
 		n.s.fieldMu.Unlock()
 		if proof != 0 {
-			n.awardBossProof(&side, hit.hits, proof)
+			n.awardBossProof(side, hit.hits, proof)
 		}
 	}
 	if coin > 0 {
-		var same []int64
-		for _, m := range n.s.parties.mates(n.act.cid) {
-			if m == n.act.cid {
-				continue
-			}
-			if mk, ok := n.s.dir.PlaceOf(m); ok && mk == n.act.mapKey {
-				same = append(same, m)
-			}
-		}
-		killer := int64(coin)
-		shares := map[int64]int64{}
-		if len(same) > 0 {
-			cnt := int64(len(same) + 1)
-			share := int64(coin) / cnt
-			killer = share + int64(coin)%cnt
-			for _, m := range same {
-				shares[m] = share
-			}
-		}
+		same := n.s.coinMates(n.act)
+		cnt := int64(len(same) + 1)
+		share := int64(coin) / cnt
+		killer := share + int64(coin)%cnt
 		// Only the killer's own share lands at the monster. Teammates may
 		// be across the map and retain their automatic payout.
 		if n.groundCoins() {
@@ -1301,10 +1383,8 @@ func (n *nxConn) payKill(hit landHit) killSide {
 			n.act.coins = next
 			n.act.walletRev = rev
 		}
-		for _, m := range same {
-			if next, rev, err := n.s.dir.GrantCoin(m, shares[m]); err == nil {
-				side.coins = append(side.coins, coinGrant{cid: m, coins: next, rev: rev})
-			}
+		if len(same) > 0 && share > 0 {
+			shareForParty = nxstore.PartyShare{Members: same, Amount: share}
 		}
 	}
 	pid := n.s.parties.partyOf(n.act.cid)
@@ -1323,20 +1403,7 @@ func (n *nxConn) payKill(hit landHit) killSide {
 		}
 		side.drops = append(side.drops, n.placeLoot(drop, tick))
 	}
-	return side
-}
-
-// grantPeers 在锁外刷新同队分币成员的钱包投影。
-func (s *NxServer) grantPeers(grants []coinGrant) {
-	for _, g := range grants {
-		s.withPlayer(g.cid, func(c *nxConn, a *actor) {
-			if c.roadID == 0 && g.rev > a.walletRev {
-				a.coins = g.coins
-				a.walletRev = g.rev
-				c.writeSnapshot()
-			}
-		})
-	}
+	return shareForParty
 }
 
 // Full-list clients can discover distant loot on approach. Preserve the
@@ -1500,8 +1567,24 @@ func (s *NxServer) takeGround(id, rev, cid, pid int64, mapKey string, x, y, now 
 func (s *NxServer) sweepGround() {
 	now := int64(s.cap.Tick())
 	s.groundMu.Lock()
-	s.ground = slices.DeleteFunc(s.ground, func(it groundItem) bool { return it.Until <= now })
+	s.ground = pruneGround(s.ground, now)
 	s.groundMu.Unlock()
+}
+
+// Read just the deadline unless a survivor actually needs moving. A failed
+// pickup can restore a drop anywhere in ID order, so check the entire list.
+func pruneGround(items []groundItem, now int64) []groundItem {
+	keep := 0
+	for i := range items {
+		if items[i].Until <= now {
+			continue
+		}
+		if i != keep {
+			items[keep] = items[i]
+		}
+		keep++
+	}
+	return slices.Delete(items, keep, len(items))
 }
 
 // onDrink 是 5106 nx_drink：group 1生命/2法力（3增益未接）。
@@ -1555,6 +1638,7 @@ func (n *nxConn) onDrink(body []byte) {
 	if group == 2 {
 		limit = n.act.maxMP
 	}
+	missing := n.act.maxHP - n.act.hp
 	drank := p.Drink(now, limit, h.Tpl)
 	if !drank {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeUnmet, 0, 0))
@@ -1567,6 +1651,11 @@ func (n *nxConn) onDrink(body []byte) {
 	}
 	n.act.pots = p
 	if group == 1 {
+		n.act.bigDoseGain = 0
+		if h.Tpl == potHP+1 && p.Life < limit {
+			large, _ := night.PotionOf(potHP + 2)
+			n.act.bigDoseGain = min(limit, n.act.hp+large.Restore) - p.Life
+		}
 		n.act.hp = p.Life
 		n.act.shortDose = h.Tpl == potHP && p.Life < limit
 	} else if group == 2 {
@@ -1574,7 +1663,9 @@ func (n *nxConn) onDrink(body []byte) {
 	}
 	n.act.bagRev = bag
 	n.noteLocked()
-	n.writeSnapshot()
+	if n.writeSnapshotBeforeAdvice() && h.Tpl == potHP {
+		n.notifyShoalDose(missing)
+	}
 }
 
 func potGroup(tpl int, group byte) bool {
@@ -1594,6 +1685,9 @@ func (n *nxConn) pickupSpaceHint(err error) {
 	}
 	a.nextSpaceHint = now + 3*contract.TickHz
 	msg := fmt.Sprintf("暂存已满。行囊留出%d×%d空位，或先领回%d件再拾取。", full.Size.W, full.Size.H, full.Need)
+	if n.s.dir.FitsAfterTidy(a.cid, full.Size) {
+		msg = fmt.Sprintf("暂存已满。行囊点「大件优先整理」可腾出%d×%d空位，再拾取。", full.Size.W, full.Size.H)
+	}
 	n.write(wire.MsgText, textBody(a.scene, 0, "拾取", msg))
 }
 
@@ -2295,18 +2389,12 @@ func (n *nxConn) writeEquippedSnapshot(holds []nxstore.Holding) {
 		n.write(wire.MsgEntity, entityBody(a, page, seat, n.offered&contract.BitFormation != 0))
 		page++
 	}
-	for _, h := range holds {
-		n.write(wire.MsgCell, cellBody(a, page, h))
-		page++
-	}
-	for _, lk := range lockers {
-		n.write(wire.MsgCell, cellBody(a, page, lk))
-		page++
-	}
+	page = n.writeCells(a, page, holds, lockers)
 	n.write(wire.MsgObjective, objectiveBody(n, a, page))
 	n.write(wire.MsgEnd, endBody(n, a, pages))
 	n.notifyWear(holds)
 	n.notifySkills()
+	n.notifyNoa()
 }
 
 func beginBody(n *nxConn, a *actor, pages int) []byte {
@@ -2339,7 +2427,14 @@ func sceneBody(n *nxConn, a *actor, page int) []byte {
 	if g != nil {
 		w, h = g.W, g.H
 	}
-	var b wire.Builder
+	// Reserve the common case. The optional entrance list can grow it.
+	size := 224
+	if a.maze.ID != 0 && n.offered&contract.BitMaze != 0 {
+		size = 448 // floor description and walk mask
+	} else if n.s.elevation != nil && a.mapKey == "royalia" {
+		size = 288 // 3D terrain digest
+	}
+	b := wire.NewBuilder(size)
 	putP(&b, a, page)
 	_ = b.Str(7, a.wireMap())
 	b.U32(8, n.s.zoneID(a.zoneKey))
@@ -2397,7 +2492,7 @@ func sceneBody(n *nxConn, a *actor, page int) []byte {
 			services |= 2
 		}
 		if n.harmonyEnabled(a) {
-			services |= 4 | 8 // bound harmony shards and optional rune recipes
+			services |= 4 | 8 | 64 // harmony, rune and bound pattern recipes
 		}
 		if a.starterPending && n.starterSupplyGate(a) == 0 {
 			services |= starterSuppliesService
@@ -2544,11 +2639,19 @@ func terrainHex(n *nxConn) string {
 	if n.act != nil && n.act.mapKey != "" {
 		key = n.act.mapKey
 	}
-	raw := n.s.pack.FileBytes["terrain/"+key+".terrain"]
-	if key == noaMap {
+	var raw []byte
+	switch {
+	case key == noaMap:
 		raw = []byte(n.s.pack.Temple.Mask)
-	} else if mazeKey(key) {
+	case mazeKey(key):
 		raw = []byte(n.s.pack.Mazes[key[4]-'0'].Mask)
+	default:
+		path := "terrain/" + key + ".terrain"
+		if digest := n.s.pack.TerrainSHA[path]; digest != "" {
+			return digest
+		}
+		// Hand-built packs and unknown keys retain the raw-byte fallback.
+		raw = n.s.pack.FileBytes[path]
 	}
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
@@ -2561,8 +2664,8 @@ func cellOf(q uint16) (int, bool) {
 	return (int(q) - 2) / 4, true
 }
 
-func gridRoute(g *dataspec.TerrainGrid, x0, y0, x1, y1 int, mapKey string) ([][2]int, bool) {
-	if g == nil || x1 < 0 || y1 < 0 || x1 >= g.W || y1 >= g.H || g.BlockedAt(x1, y1) || zoneAt(mapKey, x1, y1) == "" {
+func (g routeGrid) detour(x0, y0, x1, y1 int) ([][2]int, bool) {
+	if g.BlockedAt(x1, y1) || !g.inZone(x1, y1) {
 		return nil, false
 	}
 	if x0 == x1 && y0 == y1 {
@@ -2571,21 +2674,28 @@ func gridRoute(g *dataspec.TerrainGrid, x0, y0, x1, y1 int, mapKey string) ([][2
 	if x0 < 0 || y0 < 0 || x0 >= g.W || y0 >= g.H {
 		return nil, false
 	}
-	// Store one incoming direction per cell instead of two maps of (x,y)
-	// pairs. Even the largest open field requires at most W*H queue slots.
+	// Keep incoming directions for backtracking. The search queue only
+	// needs its live frontier, not the cells already visited.
 	offsets := [...]int{1, -1, g.W, -g.W}
 	start, goal := y0*g.W+x0, y1*g.W+x1
 	via := make([]byte, g.W*g.H)
 	via[start] = 255
-	queue := make([]int32, 1, min(len(via), 2*g.W))
+	queue := make([]int32, 1, min(len(via), 4*min(g.W, g.H)))
 	queue[0] = int32(start)
-	for head := 0; head < len(queue) && via[goal] == 0; head++ {
+	head := 0
+	for head < len(queue) && via[goal] == 0 {
 		cur := int(queue[head])
+		head++
+		// Compact only after at least half the buffer has been consumed.
+		if head >= (cap(queue)+1)/2 {
+			queue = queue[:copy(queue, queue[head:])]
+			head = 0
+		}
 		x, y := cur%g.W, cur/g.W
 		for i, delta := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			nx, ny := x+delta[0], y+delta[1]
 			idx := cur + offsets[i]
-			if g.BlockedAt(nx, ny) || via[idx] != 0 || zoneAt(mapKey, nx, ny) == "" {
+			if g.BlockedAt(nx, ny) || via[idx] != 0 || !g.inZone(nx, ny) {
 				continue
 			}
 			via[idx] = byte(i + 1)
@@ -2706,44 +2816,53 @@ func questFields(body []byte) (scene, quest uint32, verb byte, ok bool) {
 	return scene, quest, verb, ok1 && ok5 && ok8
 }
 
-func drinkFields(body []byte) (scene uint32, group byte, iid, irev int64, ok bool) {
+// Each required item tag must appear exactly once. Ignore newer extensions.
+func itemFieldMap(body []byte, required byte) map[byte]wire.Field {
 	fs, err := wire.Parse(body)
 	if err != nil {
+		return nil
+	}
+	m := make(map[byte]wire.Field, required)
+	for _, f := range fs {
+		if f.Tag > required {
+			continue
+		}
+		if _, duplicate := m[f.Tag]; duplicate {
+			return nil
+		}
+		m[f.Tag] = f
+	}
+	if len(m) != int(required) {
+		return nil
+	}
+	return m
+}
+
+// Drinking and picking up share the same required tags, except that
+// tag 7 is a potion group or a ground entity. Legacy requests explicitly
+// encode revision zero. A missing half of a revision must never imply it.
+func fieldItemFields(body []byte) (scene uint32, action wire.Field, id, rev int64, ok bool) {
+	m := itemFieldMap(body, 11)
+	if m == nil || !qPresent(m, 3) || !qPresent(m, 5) {
 		return
 	}
-	m := wire.FieldMap(fs)
-	scene, ok1 := wire.U32(m[1])
-	if _, okOp := wire.Str(m[2]); !okOp {
-		return
-	}
-	if !qPresent(m, 3) || !qPresent(m, 5) {
-		return
-	}
-	group, ok2 := u8(m[7])
-	iid, ok3 := qOf(m, 8)
-	irev, _ = qOf(m, 10)
-	return scene, group, iid, irev, ok1 && ok2 && ok3
+	scene, okScene := wire.U32(m[1])
+	_, okOp := wire.Str(m[2])
+	id, okID := qOf(m, 8)
+	rev, okRev := qOf(m, 10)
+	return scene, m[7], id, rev, okScene && okOp && okID && okRev && rev >= 0
+}
+
+func drinkFields(body []byte) (scene uint32, group byte, iid, irev int64, ok bool) {
+	scene, action, iid, irev, complete := fieldItemFields(body)
+	group, valid := u8(action)
+	return scene, group, iid, irev, complete && valid
 }
 
 func pickFields(body []byte) (scene uint32, dropID, dropRev int64, ok bool) {
-	fs, err := wire.Parse(body)
-	if err != nil {
-		return
-	}
-	m := wire.FieldMap(fs)
-	scene, ok1 := wire.U32(m[1])
-	if _, okOp := wire.Str(m[2]); !okOp {
-		return
-	}
-	if !qPresent(m, 3) || !qPresent(m, 5) {
-		return
-	}
-	if _, okEid := wire.U32(m[7]); !okEid {
-		return
-	}
-	dropID, ok2 := qOf(m, 8)
-	dropRev, _ = qOf(m, 10)
-	return scene, dropID, dropRev, ok1 && ok2
+	scene, action, dropID, dropRev, complete := fieldItemFields(body)
+	_, valid := wire.U32(action)
+	return scene, dropID, dropRev, complete && valid
 }
 
 type actionPoint struct {
@@ -2781,65 +2900,37 @@ func actionFields(body []byte) (scene, seq uint32, phase, act byte, skill, targe
 }
 
 func priceFields(body []byte) (req, scene uint32, kind byte, npc uint32, object, revision int64, qty uint32, unit int64, ok bool) {
-	fs, err := wire.Parse(body)
-	if err != nil {
+	m := itemFieldMap(body, 14)
+	if m == nil {
 		return
 	}
-	m := wire.FieldMap(fs)
-	req, ok1 := wire.U32(m[1])
-	scene, ok2 := wire.U32(m[2])
-	kind, ok3 := u8(m[3])
-	npc, ok4 := wire.U32(m[4])
-	lo, ok5 := wire.U32(m[5])
-	hi, ok6 := wire.U32(m[6])
+	req, okReq := wire.U32(m[1])
+	scene, okScene := wire.U32(m[2])
+	kind, okKind := u8(m[3])
+	npc, okNPC := wire.U32(m[4])
+	object, okObj := qOf(m, 5)
 	revision, okRev := qOf(m, 7)
-	if !okRev {
-		return
-	}
-	qty, ok9 := wire.U32(m[9])
+	qty, okQty := wire.U32(m[9])
 	option, okOpt := wire.U32(m[10])
 	extra, okEx := qOf(m, 11)
-	if !okOpt || !okEx || kind == guardRecipe && (revision != nxstore.GuardRevision || option != 0 || extra != 0) {
+	unit, okUnit := qOf(m, 13)
+	if kind == guardRecipe && (revision != nxstore.GuardRevision || option != 0 || extra != 0) {
 		return
 	}
-	ulo, ok13 := wire.U32(m[13])
-	uhi, ok14 := wire.U32(m[14])
-	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 || !ok9 || !ok13 || !ok14 {
-		return
-	}
-	return req, scene, kind, npc, contract.JoinQ(lo, hi), revision, qty, contract.JoinQ(ulo, uhi), true
+	ok = okReq && okScene && okKind && okNPC && okObj && okRev && okQty && okOpt && okEx && okUnit
+	return
 }
 
 func confirmFields(body []byte) (scene uint32, quote, quoteRev, walletRev int64, ok bool) {
-	fs, err := wire.Parse(body)
-	if err != nil {
+	m := itemFieldMap(body, 12)
+	if m == nil || !qPresent(m, 3) || !qPresent(m, 5) {
 		return
 	}
-	m := wire.FieldMap(fs)
-	scene, ok1 := wire.U32(m[1])
-	if _, okOp := wire.Str(m[2]); !okOp {
-		return
-	}
-	if _, okLo := wire.U32(m[3]); !okLo {
-		return
-	}
-	if _, okHi := wire.U32(m[4]); !okHi {
-		return
-	}
-	if _, okLo := wire.U32(m[5]); !okLo {
-		return
-	}
-	if _, okHi := wire.U32(m[6]); !okHi {
-		return
-	}
-	qlo, ok7 := wire.U32(m[7])
-	qhi, ok8 := wire.U32(m[8])
-	rlo, ok9 := wire.U32(m[9])
-	rhi, ok10 := wire.U32(m[10])
-	wlo, ok11 := wire.U32(m[11])
-	whi, ok12 := wire.U32(m[12])
-	if !ok1 || !ok7 || !ok8 || !ok9 || !ok10 || !ok11 || !ok12 {
-		return
-	}
-	return scene, contract.JoinQ(qlo, qhi), contract.JoinQ(rlo, rhi), contract.JoinQ(wlo, whi), true
+	scene, okScene := wire.U32(m[1])
+	_, okOp := wire.Str(m[2])
+	quote, okQuote := qOf(m, 7)
+	quoteRev, okRev := qOf(m, 9)
+	walletRev, okWallet := qOf(m, 11)
+	ok = okScene && okOp && okQuote && okRev && okWallet
+	return
 }

@@ -2,13 +2,15 @@ package gate
 
 import (
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/directory"
 	"reliquia/server/internal/next/progress"
 )
 
 const divineAvailable byte = 1 << 5
 
 type partyBlessing struct {
-	source             int64
+	source, party      int64
+	recipients         []int64
 	zone               string
 	x, y, heal, shield int
 	mastery            jobMastery
@@ -37,9 +39,9 @@ func (a *actor) blessingFor(skill int, power strikePower) *partyBlessing {
 	default:
 		return nil
 	}
-	// A wounded cleric already earns one point in rally. Only a full
-	// caster needs to wait for proof of actual healing on a party member.
-	if (skill == 403 || skill == 405) && a.hp >= a.maxHP && a.charge < 5 {
+	// Reserve at most one assist. Settlement cancels it when the caster
+	// already gained a point from self-healing after kill recovery.
+	if (skill == 403 || skill == 405) && a.charge < 5 {
 		b.assist = true
 		b.scene, b.origin, b.seq = a.scene, a.moveOrigin(), a.castSeq
 	}
@@ -56,23 +58,44 @@ func (b *partyBlessing) apply(a *actor) bool {
 	return hp != a.hp || shield != a.barrier
 }
 
+// Capture party and range before releasing the caster lock. The delivery
+// pass may run much later, after movement fanout or a teammate's busy tick.
+// Use the last published positions so we never lock two players together.
+func (s *NxServer) captureBlessing(b *partyBlessing) *partyBlessing {
+	if b == nil {
+		return nil
+	}
+	pid, ids := s.parties.partyMembers(b.source)
+	if len(ids) < 2 {
+		return nil
+	}
+	var local [5]directory.PartyVital
+	rows := local[:0]
+	for _, id := range ids {
+		if id != b.source {
+			rows = append(rows, directory.PartyVital{CID: id})
+		}
+	}
+	s.dir.FillVitals(rows)
+	b.party, b.recipients = pid, ids[:0]
+	for _, p := range rows {
+		if p.HP > 0 && zoneAt(p.MapKey, p.X, p.Y) == b.zone && cheb(p.X, p.Y, b.x, b.y) <= 6 {
+			b.recipients = append(b.recipients, p.CID)
+		}
+	}
+	return b
+}
+
 func (n *nxConn) blessPeers(b *partyBlessing) {
 	if b == nil {
 		return
 	}
 	s := n.s
-	mates := s.parties.mates(b.source)
-	if len(mates) < 2 {
-		return
-	}
 	healed := false
-	for _, cid := range mates {
-		if cid == b.source {
-			continue
-		}
+	for _, cid := range b.recipients {
 		s.withPlayer(cid, func(c *nxConn, a *actor) {
 			before := a.hp
-			if c.roadID == 0 && b.apply(a) {
+			if c.roadID == 0 && s.parties.stillTogether(b.party, b.source, cid) && b.apply(a) {
 				healed = healed || a.hp > before
 				c.savePlace()
 				c.noteLocked()

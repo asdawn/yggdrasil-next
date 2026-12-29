@@ -80,6 +80,11 @@ func TestMazeLayoutsAndCharts(t *testing.T) {
 
 func mazeFixture(t *testing.T) (*NxServer, *nxstore.DB, []*nxConn) {
 	t.Helper()
+	return mazePartyFixture(t, 2)
+}
+
+func mazePartyFixture(t *testing.T, count int) (*NxServer, *nxstore.DB, []*nxConn) {
+	t.Helper()
 	root := t.TempDir()
 	if err := nxstore.Init(root, "next"); err != nil {
 		t.Fatal(err)
@@ -95,7 +100,7 @@ func mazeFixture(t *testing.T) (*NxServer, *nxstore.DB, []*nxConn) {
 		t.Fatal(err)
 	}
 	var players []*nxConn
-	for i := 1; i <= 2; i++ {
+	for i := 1; i <= count; i++ {
 		name := fmt.Sprintf("hunter%d", i)
 		acc, err := db.Register(name, nxstore.HashPass("local"))
 		if err != nil {

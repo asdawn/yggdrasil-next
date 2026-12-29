@@ -18,6 +18,43 @@ type SatchelPreview struct {
 	table  satchel.Catalog
 }
 
+// FitsAfterTidy checks the actual verb 18 layout without the ground item.
+// Including the item in the sort would instead preview a locker claim (19).
+// The caller rate-limits this extra read to one hint per character.
+func (d *DB) FitsAfterTidy(cid int64, size satchel.Size) bool {
+	if !d.multi.Load() || size.W*size.H <= 1 {
+		return false
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.sql == nil || d.table == nil {
+		return false
+	}
+	tx, err := d.sql.BeginTx(context.Background(), &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return false
+	}
+	defer tx.Rollback()
+	state, err := d.bagState(tx, cid)
+	if err != nil || !state.multi {
+		return false
+	}
+	_, layout, err := carriedItems(tx, cid)
+	if err != nil {
+		return false
+	}
+	grid, err := d.table.Inspect(layout)
+	if err != nil || grid.First(size) != satchel.Auto {
+		return false
+	}
+	sorted, err := d.table.TidyBag(layout)
+	if err != nil {
+		return false
+	}
+	grid, err = d.table.Inspect(sorted)
+	return err == nil && grid.First(size) != satchel.Auto
+}
+
 // PreviewSatchel reads the roster and all carried items in one snapshot.
 // It does not activate a new layout, bump revisions or move overflow to storage.
 func (d *DB) PreviewSatchel(cid int64, table satchel.Catalog) (SatchelPreview, error) {

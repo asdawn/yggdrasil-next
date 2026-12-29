@@ -2,6 +2,7 @@ package gate
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -57,6 +58,150 @@ func hitTowerWave(t *testing.T, n *nxConn, i int) {
 	default:
 		t.Fatal("unexpected opening wave size", i)
 	}
+}
+
+// A floor clear can cross an unlock level. Verify the two private
+// receipts follow the complete snapshot and match XP and item delivery.
+func TestTowerUnlockReceipts(t *testing.T) {
+	for _, tc := range []struct {
+		floor, level, tpl int
+		item              string
+		stored, sized     bool
+	}{
+		{1, 80, 0, "", false, false},
+		{3, 80, nxstore.HarmonyShard, "谐音碎片", false, false},
+		{3, 80, nxstore.HarmonyShard, "谐音碎片", false, true},
+		{10, 140, 2000011, "卫队图样", false, false},
+		{10, 140, 2000011, "卫队图样", true, false},
+		{10, 140, 2000011, "卫队图样", true, true},
+	} {
+		t.Run(fmt.Sprintf("floor%d/stored=%t/sized=%t", tc.floor, tc.stored, tc.sized), func(t *testing.T) {
+			n, other := heroFieldBagFixture(t, tc.sized)
+			a := n.act
+			towerExit(t, n, tc.floor)
+			if !n.trainField(progress.Reward{XP: (progress.Total(tc.level) - 2) / 2}, nil, nil) || a.level != tc.level-1 {
+				t.Fatal("training", a.training)
+			}
+			for len(n.out) > 0 {
+				<-n.out
+			}
+			if tc.stored {
+				fillTowerBag(t, n)
+			}
+			before := progress.Total(a.level) + a.training.XP
+			gain := 2 * progress.TowerXP(a.level, tc.floor, true)
+			if code := n.towerAction(10); code != 0 || a.level != tc.level {
+				t.Fatal("level crossing", code, a.training)
+			}
+			saved, err := n.s.dir.Training(a.cid)
+			if err != nil || saved.Training != a.training || progress.Total(saved.Training.Level)+saved.Training.XP != before+gain {
+				t.Fatal("tower XP", saved, err)
+			}
+			reward := fmt.Sprintf("第 %d 层首通，经验 +%d。", tc.floor, gain)
+			if tc.tpl != 0 {
+				reward += checkTowerDelivery(t, n, tc.tpl, tc.item, tc.stored)
+			}
+			checkTowerUnlockFrames(t, n, other, reward)
+		})
+	}
+}
+
+// At the final exit only the previous floors' 1x1 material stack is
+// already in the bag. Use 1x1 rings to fill every remaining cell.
+func fillTowerBag(t *testing.T, n *nxConn) {
+	t.Helper()
+	a := n.act
+	holds, err := n.s.dir.Holdings(a.cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	free := 48
+	if a.satchel {
+		free = 40
+	}
+	for _, h := range holds {
+		if h.Container == nxstore.BoxBag {
+			free--
+		}
+	}
+	for range free {
+		if _, stored, err := n.s.dir.PickDrop(n.aid, a.cid, n.conn, nxstore.FieldDrop{Tpl: 1061001, Grade: 1}); err != nil || stored {
+			t.Fatal("fill bag", stored, err)
+		}
+	}
+}
+
+func checkTowerDelivery(t *testing.T, n *nxConn, tpl int, item string, stored bool) string {
+	t.Helper()
+	a := n.act
+	holds, err := n.s.dir.Holdings(a.cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	locker, _, err := n.s.dir.LockerItems(a.cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	box, dest := nxstore.BoxBag, "已收入背包"
+	if stored {
+		box, dest = nxstore.BoxLocker, "已存入背包 → 暂存"
+	}
+	qty := 0
+	for _, h := range append(holds, locker...) {
+		if h.Tpl == tpl {
+			if h.Container != box || h.Bind != nxstore.BindStarter {
+				t.Fatal("delivery", h)
+			}
+			qty += h.Qty
+		}
+	}
+	if qty != 1 {
+		t.Fatal("reward count", qty)
+	}
+	return item + " ×1 " + dest + "。"
+}
+
+func checkTowerUnlockFrames(t *testing.T, n, other *nxConn, reward string) {
+	t.Helper()
+	slot, mask := 5, byte(31)
+	if n.act.level == 140 {
+		slot, mask = 6, 63
+	}
+	want := []string{fmt.Sprintf("技能  第%d招已解锁。点击技能格可绑定右键。", slot), "高塔  " + reward}
+	seen, ended, count := false, false, 0
+	for len(n.out) > 0 {
+		frame, _, err := wire.Decode(<-n.out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fields, err := wire.Parse(frame.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := wire.FieldMap(fields)
+		switch frame.ID {
+		case wire.MsgSelf:
+			slots, ok := u8(f[32])
+			seen = ok && slots == mask
+		case wire.MsgEnd:
+			ended = true
+		case wire.MsgText:
+			cid, ok := qOf(f, 3)
+			sender, _ := wire.Str(f[5])
+			msg, _ := wire.Str(f[6])
+			full := sender + "  " + msg
+			if !seen || !ended || !ok || cid != 0 || count >= len(want) || full != want[count] {
+				t.Fatal(seen, ended, count, full, want)
+			}
+			t.Log(full)
+			count++
+		}
+	}
+	if count != len(want) || len(other.out) != 0 {
+		t.Fatal("private notices", count, len(other.out))
+	}
+	n.writeSnapshot()
+	checkSkillNotice(t, n, mask, "")
 }
 
 func TestTowerKillsWaitForExit(t *testing.T) {

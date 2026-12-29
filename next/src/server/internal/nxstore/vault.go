@@ -60,7 +60,7 @@ func storable(tpl, bind, grade int, shared bool) bool {
 		return bind == 0 || (!shared && bind == BindStarter)
 	}
 	if bind != 0 {
-		if tpl == HarmonyShard || tpl == GemHarmony || tpl == RunePowder || tpl == ForestFeather || tpl == 2000011 ||
+		if tpl == HarmonyShard || tpl == GemHarmony || tpl == RunePowder || tpl == ForestFeather || tpl == GuardPattern ||
 			tpl == RecipeScrap || tpl >= 2000021 && tpl <= 2000023 || tpl >= 2000031 && tpl <= 2000036 {
 			return !shared && bind == BindStarter && grade == 0
 		}

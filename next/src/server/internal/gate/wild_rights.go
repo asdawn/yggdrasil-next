@@ -76,7 +76,7 @@ func (it *groundItem) protect(claim *huntClaim) {
 
 // A single decision supplies both the drop packet and the pickup check.
 // Private rooms keep their existing party-number rule. Coins never go public.
-func (it groundItem) priority(cid, pid, now int64) (byte, int64) {
+func (it *groundItem) priority(cid, pid, now int64) (byte, int64) {
 	if it.Coin > 0 {
 		if it.Owner == cid {
 			return 1, it.Until

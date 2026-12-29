@@ -58,8 +58,7 @@ func (s *NxServer) walkable(mapKey string, x, y int) bool {
 		return false
 	}
 	if s.elevation != nil && mapKey == "royalia" {
-		_, ok := s.elevation.edges[position3{x, y, 0}]
-		return ok
+		return s.elevation.id(position3{x, y, 0}) != 0
 	}
 	g := s.terrain(mapKey)
 	return g != nil && !g.BlockedAt(x, y)
@@ -180,6 +179,10 @@ func gateTo(mapKey string, x, y int) (gateLink, bool) {
 	return gateLink{}, false
 }
 
+func shoalTooHigh(from, to string, level int) bool {
+	return from == "greenmarch" && to == "sands" && level < night.ReefCrabLevel && progress.FieldXP(level, night.ReefCrabLevel, false) == 0
+}
+
 func (n *nxConn) travel(to gateLink) {
 	if !n.s.walkable(to.toMap, to.toX, to.toY) {
 		n.write(wire.MsgReject, rejectBody(n.act.seq, nil, contract.CodeRange, 0, 0))
@@ -200,7 +203,7 @@ func (n *nxConn) travel(to gateLink) {
 	switch {
 	case dataspec.Town(a.mapKey) && !dataspec.Town(from):
 		n.notifyHuntBoard()
-	case from == "greenmarch" && a.mapKey == "sands" && a.level < night.ReefCrabLevel && progress.FieldXP(a.level, night.ReefCrabLevel, false) == 0:
+	case shoalTooHigh(from, a.mapKey, a.level):
 		n.write(wire.MsgText, textBody(a.scene, 0, "浅海", "等级偏低，单独击杀无经验。走到(8,27)回林地。"))
 	case from == "sands" && a.mapKey == "greenmarch" && a.level <= 20:
 		n.write(wire.MsgText, textBody(a.scene, 0, "林地", "沿林地走到(183,37)可去狼谷。"))
@@ -298,6 +301,12 @@ func (s *NxServer) primeMobs() {
 			s.mobs = append(s.mobs, boss.spawnWild())
 		}
 	}
+	s.eventStart = len(s.mobs)
+	s.zoneMobs = make(map[string][]int)
+	for i := range s.mobs {
+		zone := s.mobs[i].Zone
+		s.zoneMobs[zone] = append(s.zoneMobs[zone], i)
+	}
 	s.freezeMobsLocked()
 }
 
@@ -332,61 +341,107 @@ func (sn mobSnap) canTakeHit() bool {
 		a.scene == sn.scene && a.returns == sn.returns && a.zoneKey == sn.zone && !campAt(a.mapKey, a.x, a.y)
 }
 
-// Use the same circular distances as the AI. Only check sight lines for
-// contested pulls. A committed single-target attack never switches victims.
+type focusPriority struct {
+	target           *mobSnap
+	taunted          bool
+	damage, distance int
+}
+
+func (p focusPriority) beats(q focusPriority) bool {
+	switch {
+	case p.taunted != q.taunted:
+		return p.taunted
+	case p.damage != q.damage:
+		return p.damage > q.damage
+	case p.distance != q.distance:
+		return p.distance < q.distance
+	default:
+		return p.target.cid < q.target.cid
+	}
+}
+
+// Only check sight lines for contested pulls. A committed single-target
+// attack never switches victims, even if another player just taunted.
 func mobFocus(m *night.MobActor, snaps []mobSnap, locked int64, marked bool, blocked func(int, int) bool, threat threatWindow) (mobSnap, bool) {
-	var best mobSnap
-	distance := func(sn mobSnap) int {
-		dx, dy := sn.x-m.X, sn.y-m.Y
-		return dx*dx + dy*dy
-	}
-	closer := func(a, b mobSnap) bool {
-		if m.Wind == 0 && len(threat) > 0 {
-			if left, right := threat.tauntedBy(a.cid), threat.tauntedBy(b.cid); left != right {
-				return left
-			}
-			if left, right := threat.damage(a.cid), threat.damage(b.cid); left != right {
-				return left > right
+	if len(snaps) <= 1 {
+		// A lone player needs neither priority comparisons nor a sight test.
+		if len(snaps) == 1 {
+			sn := &snaps[0]
+			if sn.zone == m.Zone && !sn.safe && (m.Wind == 0 || marked || sn.cid == locked) {
+				return *sn, sn.cid != 0
 			}
 		}
-		da, db := distance(a), distance(b)
-		return da < db || da == db && a.cid < b.cid
+		return mobSnap{}, false
 	}
-	contested := false
-	for _, sn := range snaps {
-		if sn.zone != m.Zone || sn.safe {
-			continue
-		}
-		if m.Wind > 0 && !marked {
-			if sn.cid == locked {
-				return sn, true
+	if m.Wind > 0 && !marked {
+		for i := range snaps {
+			sn := &snaps[i]
+			if sn.cid == locked && sn.zone == m.Zone && !sn.safe {
+				return *sn, true
 			}
-			continue
 		}
-		if best.cid == 0 {
-			best = sn
-			continue
-		}
-		contested = true
-		if closer(sn, best) {
-			best = sn
-		}
+		return mobSnap{}, false
 	}
-	if m.Wind == 0 && contested && !m.CanFocus(best.x, best.y, blocked) {
-		var alternative mobSnap
-		for _, sn := range snaps {
-			if sn.zone != m.Zone || sn.safe || sn.cid == best.cid || (alternative.cid != 0 && !closer(sn, alternative)) {
+	if m.Wind != 0 {
+		threat = nil
+	}
+	// Keep the winning rank instead of reading both threat records for
+	// every comparison. On retry, skip the blocked winner and test sight.
+	pick := func(skip *mobSnap) (*mobSnap, bool) {
+		var best focusPriority
+		contested := false
+		for i := range snaps {
+			sn := &snaps[i]
+			if sn.zone != m.Zone || sn.safe || skip != nil && skip.cid == sn.cid {
 				continue
 			}
-			if m.CanFocus(sn.x, sn.y, blocked) {
-				alternative = sn
+			dx, dy := sn.x-m.X, sn.y-m.Y
+			p := focusPriority{target: sn, distance: dx*dx + dy*dy}
+			if len(threat) > 0 {
+				if source := threat[sn.cid]; source != nil {
+					p.taunted, p.damage = source.tauntUntil != 0, source.total
+				}
+			}
+			if best.target != nil {
+				contested = true
+				if !p.beats(best) {
+					continue
+				}
+			}
+			if skip == nil || m.CanFocus(sn.x, sn.y, blocked) {
+				best = p
 			}
 		}
-		if alternative.cid != 0 {
-			return alternative, true
+		return best.target, contested
+	}
+	best, contested := pick(nil)
+	if best == nil {
+		return mobSnap{}, false
+	}
+	if m.Wind == 0 && contested && !m.CanFocus(best.x, best.y, blocked) {
+		if alternative, _ := pick(best); alternative != nil {
+			return *alternative, true
 		}
 	}
-	return best, best.cid != 0
+	return *best, true
+}
+
+// Losing a single-target windup does not end a fight if another player
+// is still in pursuit range. That player needs a new, full warning.
+func otherTarget(m *night.MobActor, snaps []mobSnap, blocked func(int, int) bool) bool {
+	for _, sn := range snaps {
+		if sn.zone == m.Zone && !sn.safe && m.CanFocus(sn.x, sn.y, blocked) {
+			return true
+		}
+	}
+	return false
+}
+
+// The three windows differ in length, but none can outlive the fight.
+func (s *NxServer) clearEncounter(index int) {
+	delete(s.threat, index)
+	delete(s.hitRoster, index)
+	delete(s.firstHit, index)
 }
 
 // Resolve every occupant from the same final windup tick. Commit one
@@ -431,9 +486,15 @@ type mobSpan struct{ first, end int }
 // on connection order. Indices let small fields keep the snapshots local.
 func indexMobSnaps(snaps []mobSnap, zones map[string]mobSpan) {
 	if len(snaps) < 8 {
-		return
+		// Skip sorting a small group but still index a lone party.
+		for i := 1; i < len(snaps); i++ {
+			if snaps[i].zone != snaps[0].zone {
+				return
+			}
+		}
+	} else {
+		slices.SortFunc(snaps, func(a, b mobSnap) int { return strings.Compare(a.zone, b.zone) })
 	}
-	slices.SortFunc(snaps, func(a, b mobSnap) int { return strings.Compare(a.zone, b.zone) })
 	for i := 0; i < len(snaps); {
 		end := i + 1
 		for end < len(snaps) && snaps[end].zone == snaps[i].zone {
@@ -453,14 +514,17 @@ func (s *NxServer) stepMobs() {
 	if len(conns) > cap(snaps) {
 		snaps = make([]mobSnap, 0, len(conns))
 	}
+	hasTargets := false
 	for _, c := range conns {
 		// 在场连接的网络写已移出锁。略过目标会误清怪物的攻击前摇。
 		c.mu.Lock()
 		if c.act != nil && c.act.hp > 0 && c.roadID == 0 && c.act.climb == nil && !dataspec.Town(c.act.mapKey) {
+			safe := campAt(c.act.mapKey, c.act.x, c.act.y)
+			hasTargets = hasTargets || !safe
 			snaps = append(snaps, mobSnap{
 				scene: c.act.scene, returns: c.act.returns,
 				c: c, cid: c.act.cid, x: c.act.x, y: c.act.y, arm: c.act.arm, level: c.act.level,
-				zone: c.act.zoneKey, safe: campAt(c.act.mapKey, c.act.x, c.act.y),
+				zone: c.act.zoneKey, safe: safe,
 			})
 		}
 		c.mu.Unlock()
@@ -474,9 +538,15 @@ func (s *NxServer) stepMobs() {
 	s.expireEvents(wall)
 	s.advanceRescue(wall, snaps)
 	round := s.rescue.current
+	// Cached only for this tick. Adjacent spawns usually share a zone,
+	// while bosses and reused event slots may return to a previous one.
+	indexed := len(byZone) > 0
+	local := snaps
+	var lastZone string
 	for i := range s.mobs {
 		m := &s.mobs[i]
-		if m.Zone == "" || m.HP <= 0 && m.Elite && mazeKey(m.Zone) && m.Zone != noaZone {
+		// Before the minimum respawn time no player can affect this slot.
+		if m.Zone == "" || m.HP <= 0 && (m.RespawnIn(now) > 0 || m.Elite && mazeKey(m.Zone) && m.Zone != noaZone) {
 			delete(s.windTarget, i)
 			continue
 		}
@@ -484,9 +554,9 @@ func (s *NxServer) stepMobs() {
 			delete(s.windTarget, i)
 			continue
 		}
-		local := snaps
-		if len(byZone) > 0 {
-			span := byZone[m.Zone]
+		if indexed && lastZone != m.Zone {
+			lastZone = m.Zone
+			span := byZone[lastZone]
 			local = snaps[span.first:span.end]
 		}
 		if m.HP <= 0 {
@@ -515,10 +585,21 @@ func (s *NxServer) stepMobs() {
 			return zoneAt(parent, x, y) != m.Zone || !s.walkable(parent, x, y) || mazeKey(parent) && campAt(parent, x, y)
 		}
 		threat := s.recentThreat(i, uint64(now), m.Zone, local)
-		target, found := mobFocus(m, local, s.windTarget[i], marked, blocked, threat)
+		var target mobSnap
+		var found bool
+		if hasTargets && len(local) > 0 {
+			target, found = mobFocus(m, local, s.windTarget[i], marked, blocked, threat)
+		}
 		if !found {
-			m.Disengage(blocked)
 			delete(s.windTarget, i)
+			if m.Wind > 0 && !marked && otherTarget(m, local, blocked) {
+				m.CancelAttack()
+				continue
+			}
+			if m.Engaged() || s.hitRoster[i] != nil {
+				s.clearEncounter(i)
+			}
+			m.Disengage(blocked)
 			continue
 		}
 		px, py, arm, level, cid := target.x, target.y, target.arm, target.level, target.cid
@@ -536,7 +617,12 @@ func (s *NxServer) stepMobs() {
 		if m.Tactic == night.Flank {
 			m.PlanFlank(px, py, s.mobs, blocked)
 		}
+		engaged := m.Engaged()
 		dmg := m.Tick(now, px, py, arm, false, blocked)
+		if engaged && !m.Engaged() {
+			// A player can leave the leash without leaving this zone.
+			s.clearEncounter(i)
+		}
 		if m.Wind > 0 {
 			s.windTarget[i] = cid
 		} else {
@@ -629,13 +715,24 @@ func (n *nxConn) hurt(dmg int) {
 		return
 	}
 	a := n.act
+	// Check before this hit, not after a lethal hit refills HP at camp.
+	// A level-up or a teammate may have closed the original deficit.
+	if a.hp >= a.maxHP {
+		a.shortDose = false
+		a.bigDoseGain = 0
+	} else if a.bigDoseGain > 0 {
+		// A partial heal can erase part of the difference between doses.
+		// Later injuries cannot bring it back.
+		a.bigDoseGain = min(a.bigDoseGain, a.maxHP-a.hp)
+	}
 	now := int(n.s.cap.Tick())
 	dmg = a.fieldDamage(dmg, now)
 	if dmg == 0 {
 		n.writeSnapshot()
 		return
 	}
-	down := a.hp <= dmg
+	overkill := dmg - a.hp
+	down := overkill >= 0
 	hit := nxstore.FieldImpact{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: a.hp - dmg, Layer: a.layer, CampPenalty: down && a.level > 20 && a.job != 90}
 	if a.climb != nil {
 		hit.X, hit.Y = 48, 32
@@ -695,7 +792,7 @@ func (n *nxConn) hurt(dmg int) {
 	n.noteLocked()
 	n.writeSnapshot()
 	if down {
-		n.notifyHuntReturn(now)
+		n.notifyHuntReturn(now, overkill)
 	}
 }
 
@@ -864,32 +961,35 @@ func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locke
 	x, y := a.x, a.y
 	if locked {
 		x, y = aim.x, aim.y
+		// A walk can change hunting zones without loading another map.
+		// Recheck each pulse against its centre. Private tower floors
+		// have their own monster list and do not use the public grid.
+		if a.climb == nil && zoneAt(a.mapKey, x, y) != a.zoneKey {
+			return []landHit{{}}
+		}
 	}
 	if coeff <= 0 {
 		coeff = night.B
 	}
-	var cands []night.Cand
-	for i := range mobs {
-		m := &mobs[i]
-		if m.Zone != a.zoneKey || m.HP <= 0 {
-			continue
-		}
+	var near [8]night.Cand
+	cands := near[:0]
+	s.visitZone(a, mobs, func(i int, m *night.MobActor) {
 		dx, dy := m.X-x, m.Y-y
 		if locked {
 			if !night.InReach(dx, dy, sh.R1) || !clearRay(x, y, m.X, m.Y, func(x, y int) bool { return a.canStand(s, x, y) }) {
-				continue
+				return
 			}
 		} else if !s.canHit(a, m, reach) {
-			continue
+			return
 		}
 		// A ground step ends at the selected cell, even on a short click.
 		// Clip by exact projection before the usual line width and cap.
 		if seg.skill == shadowSkill && a.castStep && (m.X-aim.x)*(aim.x-x)+(m.Y-aim.y)*(aim.y-y) > 0 {
-			continue
+			return
 		}
 		eid := uint32(i + 1)
 		cands = append(cands, night.Cand{Eid: eid, Selected: eid == seg.target, X: dx * 1000, Y: dy * 1000})
-	}
+	})
 	picked := aim.pick(sh, a.x, a.y, cands)
 	if len(picked) == 0 {
 		return []landHit{{}}
@@ -906,6 +1006,9 @@ func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locke
 		before := m.HP
 		hit := s.resolveHit(a, m, index, dealt)
 		hit.critical = crit
+		if seg.skill == night.FrostNova && a.job == 2 && a.climb == nil && m.HP < before && !respawnObjective(m) {
+			m.BindFrost(seg.at)
+		}
 		if seg.skill == 104 && a.job == 1 && a.climb == nil && !m.Elite && !m.WorldBoss && m.HP > 0 && m.HP < before {
 			s.threat[index].warCry(a.cid)
 		}

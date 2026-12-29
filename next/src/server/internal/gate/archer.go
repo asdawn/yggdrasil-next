@@ -6,6 +6,9 @@ const focusAvailable byte = 1 << 2
 
 func (a *actor) fieldSkillCaps() byte {
 	bits := a.stepSkills()
+	if a.job == 2 {
+		bits |= 1 << 7 // SELF.63: Frost Nova can bind public monsters.
+	}
 	if a.job == 3 && a.knows(night.PiercingShot) {
 		bits |= focusAvailable
 	}

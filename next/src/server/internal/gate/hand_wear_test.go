@@ -12,21 +12,31 @@ import (
 
 func heroFieldFixture(t *testing.T) (*nxConn, *nxConn) {
 	t.Helper()
+	return heroFieldBagFixture(t, false)
+}
+
+func heroFieldBagFixture(t *testing.T, sized bool) (*nxConn, *nxConn) {
+	t.Helper()
 	s, db, players := mazeFixture(t)
+	if sized {
+		if err := db.PrepareSatchel(s.pack.Items); err != nil {
+			t.Fatal(err)
+		}
+	}
 	acc, err := db.Register("hero_training", nxstore.HashPass("local"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	op := []byte("hero-training-01")
-	who, err := db.CreatePerson(acc.AID, op, op, nxstore.Person{Name: "Hero", Track: contract.TrackHero, Job: contract.HeroJob, Look: 16, Sex: 2, Level: 1, MapKey: "grassland"}, 1090001, 1)
+	who, err := db.CreatePerson(acc.AID, op, op, nxstore.Person{Name: "Hero", Track: contract.TrackHero, Job: contract.HeroJob, Look: 16, Sex: 2, Level: 1, MapKey: "grassland", Satchel: sized}, 1090001, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := s.dir.Select(acc.AID, who.CID, 0, false, 7)
+	out, err := s.dir.SelectWithCaps(acc.AID, who.CID, 0, false, 7, contract.SupportedCaps)
 	if err != nil || !out.OK {
 		t.Fatal(out, err)
 	}
-	a := &actor{scene: out.Scene, cid: who.CID, job: contract.HeroJob, sex: 2, level: 1, mapKey: "grassland", zoneKey: "grassland.farm", x: 24, y: 32}
+	a := &actor{satchel: sized, scene: out.Scene, cid: who.CID, job: contract.HeroJob, sex: 2, level: 1, mapKey: "grassland", zoneKey: "grassland.farm", x: 24, y: 32}
 	n := &nxConn{s: s, act: a, conn: 7, aid: acc.AID, offered: contract.SupportedCaps, out: make(chan []byte, 200)}
 	n.loadPurse(a.cid)
 	n.writeSnapshot()

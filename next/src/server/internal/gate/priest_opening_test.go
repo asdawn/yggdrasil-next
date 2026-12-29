@@ -128,6 +128,24 @@ func checkPrivateHint(t *testing.T, n *nxConn, want int, sender, text string) {
 	}
 }
 
+func giveCampPotion(t *testing.T, db *nxstore.DB, a *actor, tpl int) nxstore.Holding {
+	t.Helper()
+	if _, err := db.GiveDrop(a.cid, tpl, nxstore.BindStarter, 0, 0); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := db.Holdings(a.cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range rows {
+		if h.Tpl == tpl && h.Container == nxstore.BoxBag {
+			return h
+		}
+	}
+	t.Fatal("potion missing", tpl)
+	return nxstore.Holding{}
+}
+
 func TestShortDoseCampHint(t *testing.T) {
 	_, db, players := mazeFixture(t)
 	n := players[0]
@@ -137,23 +155,7 @@ func TestShortDoseCampHint(t *testing.T) {
 	a.zoneKey = zoneAt(a.mapKey, a.x, a.y)
 	a.loadEquipment(nil, n.s.pack.Runes)
 	a.hp, a.mp = 500, 10
-	give := func(tpl int) nxstore.Holding {
-		t.Helper()
-		if _, err := db.GiveDrop(a.cid, tpl, 1, 0, 0); err != nil {
-			t.Fatal(err)
-		}
-		rows, err := db.Holdings(a.cid)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, h := range rows {
-			if h.Tpl == tpl && h.Container == nxstore.BoxBag {
-				return h
-			}
-		}
-		t.Fatal("potion missing", tpl)
-		return nxstore.Holding{}
-	}
+	give := func(tpl int) nxstore.Holding { return giveCampPotion(t, db, a, tpl) }
 	small, medium, mana := give(2100001), give(2100002), give(2100011)
 	check := func(want int) { checkCampHint(t, n, want, "中生命药回800点") }
 	drinkHeld(t, n, small, 1, small.Rev+1)
@@ -196,7 +198,8 @@ func TestShortDoseCampHint(t *testing.T) {
 
 	for _, tc := range []struct{ level, until, want int }{{39, 100, 0}, {40, 100, 1}, {160, 0, 0}} {
 		a.level, a.returns, a.shortDose, a.pots.HPUntil = tc.level, 0, true, tc.until
-		a.huntAdvice.returned = false
+		a.hp = a.maxHP - 1
+		a.huntAdvice = huntAdvice{} // Each boundary case is a fresh login.
 		n.hurt(50000)
 		check(tc.want)
 	}
@@ -243,20 +246,9 @@ func TestFirstPublicCampHint(t *testing.T) {
 			if a.mapKey != dest.toMap || a.maze.ID != 0 || a.climb != nil {
 				t.Fatal("return to field", a.mapKey)
 			}
-			if _, err := db.GiveDrop(a.cid, 2100001, 1, 0, 0); err != nil {
-				t.Fatal(err)
-			}
-			rows, err := db.Holdings(a.cid)
-			if err != nil {
-				t.Fatal(err)
-			}
+			small := giveCampPotion(t, db, a, potHP)
 			a.hp = 500
-			for _, h := range rows {
-				if h.Tpl == 2100001 && h.Container == nxstore.BoxBag {
-					drinkHeld(t, n, h, 1, h.Rev)
-					break
-				}
-			}
+			drinkHeld(t, n, small, 1, small.Rev)
 			if !a.shortDose || a.hp != 632 {
 				t.Fatal("small dose", a.hp)
 			}
@@ -270,6 +262,67 @@ func TestFirstPublicCampHint(t *testing.T) {
 				t.Fatal("second public return", a.returns)
 			}
 			checkCampHint(t, n, 0, "")
+		})
+	}
+}
+
+func TestRecoveryClearsShortDoseHint(t *testing.T) {
+	for _, source := range []string{"level", "blessing", "partial"} {
+		t.Run(source, func(t *testing.T) {
+			s, db, players := mazeFixture(t)
+			n, peer := players[0], players[1]
+			a := n.act
+			xp := progress.Total(40)
+			if source == "level" {
+				xp--
+			}
+			tr, err := db.Train(a.cid, progress.Reward{XP: xp})
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.setTraining(tr)
+			n.writeSnapshot()
+			small := giveCampPotion(t, db, a, potHP)
+			short := 1
+			if source == "partial" {
+				short = a.maxHP / 8
+			}
+			a.hp = a.maxHP - 132 - short
+			drinkHeld(t, n, small, 1, small.Rev)
+			until := a.pots.HPUntil
+			if !a.shortDose || a.hp != a.maxHP-short || until <= int(s.cap.Tick()) {
+				t.Fatal("small potion did not leave the intended deficit", a.hp, a.maxHP, until)
+			}
+			if source == "level" {
+				if !n.trainField(progress.Reward{XP: 1}, nil, nil) || a.level != 40 {
+					t.Fatal("level crossing", a.training)
+				}
+			} else {
+				priest := actor{job: 4, hp: 1, cid: peer.act.cid, zoneKey: a.zoneKey, x: a.x, y: a.y}
+				if !priest.blessingFor(403, strikePower{}).apply(a) {
+					t.Fatal("missing party heal")
+				}
+			}
+			if (a.hp < a.maxHP) != (source == "partial") {
+				t.Fatal("recovery", source, a.hp, a.maxHP)
+			}
+			for len(n.out) > 0 {
+				<-n.out
+			}
+			// A new injury after reaching full health must not revive the warning.
+			if source != "level" {
+				n.hurt(10)
+			}
+			n.hurt(50000)
+			if a.returns != 1 || a.pots.HPUntil != until {
+				t.Fatal("camp return or cooldown changed", a.returns, a.pots.HPUntil)
+			}
+			want := 0
+			if source == "partial" {
+				want = 1
+			}
+			checkCampHint(t, n, want, "中生命药回800点")
+			checkCampHint(t, peer, 0, "")
 		})
 	}
 }

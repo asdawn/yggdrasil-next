@@ -67,6 +67,22 @@ func TestRoundTripHello(t *testing.T) {
 	}
 }
 
+func TestBuilderReset(t *testing.T) {
+	b := NewBuilder(144)
+	for range MaxField + 1 {
+		b.U8(1, 42)
+	}
+	if _, err := b.Bytes(); err != ErrBody {
+		t.Fatal("missing field limit", err)
+	}
+	b.Reset()
+	b.U8(3, 9)
+	body, err := b.Bytes()
+	if err != nil || string(body) != "\x03\x01\x09" {
+		t.Fatalf("residual fields or bytes: %x %v", body, err)
+	}
+}
+
 func TestRejectOversizeBody(t *testing.T) {
 	_, err := Encode(MsgHello, 1, make([]byte, MaxBody+1))
 	if err != ErrBody {

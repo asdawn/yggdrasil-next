@@ -92,18 +92,23 @@ func (c *cityParties) partyOf(cid int64) int64 {
 
 // mates 返回同队成员的 cid，含本人；没有队返回空。
 func (c *cityParties) mates(cid int64) []int64 {
+	_, mates := c.partyMembers(cid)
+	return mates
+}
+
+func (c *cityParties) partyMembers(cid int64) (int64, []int64) {
 	if c == nil {
-		return nil
+		return 0, nil
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	pid, ok := c.who[cid]
 	if !ok {
-		return nil
+		return 0, nil
 	}
 	slot := c.parties[pid]
 	if slot == nil {
-		return nil
+		return 0, nil
 	}
 	out := make([]int64, 0, len(slot.p.Members))
 	for _, id := range slot.p.Members {
@@ -112,7 +117,13 @@ func (c *cityParties) mates(cid int64) []int64 {
 			out = append(out, m)
 		}
 	}
-	return out
+	return pid, out
+}
+
+func (c *cityParties) stillTogether(pid, source, target int64) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return pid != 0 && c.who[source] == pid && c.who[target] == pid
 }
 
 // A change of captain invalidates every outstanding invitation from that captain,
@@ -684,7 +695,7 @@ func (n *nxConn) onItem(body []byte) {
 		return
 	}
 	if verb == 14 {
-		outfitChanged = n.applyGem(body, srcBox, srcSlot, iid, revision)
+		outfitChanged = n.applyGem(request)
 		return
 	}
 	if verb == 15 {
@@ -697,7 +708,8 @@ func (n *nxConn) onItem(body []byte) {
 			return
 		}
 		// No destination: these two fields acknowledge the powder preview.
-		quote := nxstore.SalvageQuote{IID: iid, Revision: revision, Slot: int(srcSlot), Bind: int(dstBox), Powder: int(dstSlot)}
+		quote := nxstore.SalvageQuote{IID: iid, Revision: revision, Slot: int(srcSlot), Bind: int(dstBox), Powder: int(dstSlot),
+			AllowGuard: n.offered&contract.BitTraining != 0}
 		bag, err := n.s.dir.Salvage(n.aid, n.act.cid, n.conn, quote)
 		if err != nil {
 			n.write(wire.MsgReject, rejectBody(0, nil, shopCode(err), 0, 0))
@@ -708,7 +720,7 @@ func (n *nxConn) onItem(body []byte) {
 		return
 	}
 	if verb == 11 || verb == 12 {
-		n.engrave(body, verb, srcBox, srcSlot, iid, revision)
+		n.engrave(request)
 		return
 	}
 	if verb == 8 || verb == 9 {
@@ -917,9 +929,25 @@ func entityBody(a *actor, page int, seat directory.Seat, formation bool) []byte 
 	return out
 }
 
-func cellBody(a *actor, page int, h nxstore.Holding) []byte {
-	var b wire.Builder
-	putP(&b, a, page)
+func (n *nxConn) writeCells(a *actor, page int, holds, lockers []nxstore.Holding) int {
+	if len(holds)+len(lockers) == 0 {
+		return page
+	}
+	// Ordinary cells are 116 bytes plus optional grade, runes or chart.
+	// n.write copies each body into its own frame before the next reset.
+	b := wire.NewBuilder(144)
+	for _, group := range [][]nxstore.Holding{holds, lockers} {
+		for _, h := range group {
+			b.Reset()
+			n.write(wire.MsgCell, cellBody(&b, a, page, h))
+			page++
+		}
+	}
+	return page
+}
+
+func cellBody(b *wire.Builder, a *actor, page int, h nxstore.Holding) []byte {
+	putP(b, a, page)
 	b.Q(7, int64(h.Container))
 	b.U32(9, uint32(h.Slot))
 	b.U8(10, 1)
@@ -1075,11 +1103,10 @@ type itemRequest struct {
 }
 
 func itemFields(body []byte) (r itemRequest, ok bool) {
-	fs, err := wire.Parse(body)
-	if err != nil {
+	m := itemFieldMap(body, 23)
+	if m == nil {
 		return
 	}
-	m := wire.FieldMap(fs)
 	if r.scene, ok = wire.U32(m[1]); !ok {
 		return
 	}
@@ -1127,7 +1154,11 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	if r.q22, ok = qOf(m, 22); !ok {
 		return
 	}
-	if r.verb == 18 || r.verb == 19 {
+	switch r.verb {
+	case 13:
+		// The powder preview confirms one piece and has no destination.
+		ok = qty == 1 && mode == 0
+	case 18, 19:
 		validQty := r.verb == 18 && qty == 0 || r.verb == 19 && qty == 1
 		ok = validQty && mode == 0 && r.q16 == 0 && r.q22 == 0
 	}

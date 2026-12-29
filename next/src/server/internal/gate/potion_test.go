@@ -107,21 +107,117 @@ func TestMediumPotionShopAtLevelOne(t *testing.T) {
 	}
 }
 
-func drinkHeld(t *testing.T, n *nxConn, h nxstore.Holding, group byte, rev int64) {
+func potionRequest(t *testing.T, scene uint32, group byte, iid, rev int64) []byte {
 	t.Helper()
 	var b wire.Builder
-	b.U32(1, n.act.scene)
-	b.Str(2, "drink")
+	b.U32(1, scene)
+	_ = b.Str(2, "drink")
 	b.Q(3, 1)
 	b.Q(5, 1)
 	b.U8(7, group)
-	b.Q(8, h.IID)
+	b.Q(8, iid)
 	b.Q(10, rev)
 	body, err := b.Bytes()
 	if err != nil {
 		t.Fatal(err)
 	}
-	n.onDrink(body)
+	return body
+}
+
+func drinkHeld(t *testing.T, n *nxConn, h nxstore.Holding, group byte, rev int64) {
+	t.Helper()
+	n.onDrink(potionRequest(t, n.act.scene, group, h.IID, rev))
+}
+
+func TestShoalDoseAdvice(t *testing.T) {
+	_, db, players := mazeFixture(t)
+	n, peer := players[0], players[1]
+	a := n.act
+	a.level, a.mapKey, a.zoneKey, a.x, a.y = 75, "sands", "sands.shoal", 23, 32
+	n.writeSnapshot()
+	checkPrivateHint(t, n, 0, "补给", "")
+	a.hp = a.maxHP - 800
+	small := giveCampPotion(t, db, a, potHP)
+	medium := giveCampPotion(t, db, a, potHP+1)
+	drinkHeld(t, n, small, 1, small.Rev+1)
+	checkPrivateHint(t, n, 0, "补给", "")
+	drinkHeld(t, n, small, 1, small.Rev)
+	checkPrivateHint(t, n, 1, "补给", "这瓶回132点。中生命药回800点，比小瓶贵300 AQUA。生命药共用5秒冷却。")
+	if a.hp != a.maxHP-668 || !a.shortDose || a.pots.HPUntil == 0 {
+		t.Fatal("small dose changed", a.hp, a.maxHP, a.pots)
+	}
+	drinkHeld(t, n, medium, 1, medium.Rev)
+	if h, ok := n.holding(medium.IID); !ok || h.Rev != medium.Rev || a.hp != a.maxHP-668 {
+		t.Fatal("shared cooldown or manual inventory", h, a.hp)
+	}
+	checkPrivateHint(t, n, 0, "补给", "")
+	n.hurt(50000)
+	checkCampHint(t, n, 0, "")
+	a.hp, a.pots.HPUntil = a.maxHP-1200, 0
+	small = giveCampPotion(t, db, a, potHP)
+	drinkHeld(t, n, small, 1, small.Rev)
+	checkPrivateHint(t, n, 0, "补给", "")
+	checkPrivateHint(t, peer, 0, "补给", "")
+}
+
+func TestShoalDoseAfterCamp(t *testing.T) {
+	_, db, players := mazeFixture(t)
+	n := players[0]
+	a := n.act
+	a.level, a.mapKey, a.zoneKey, a.x, a.y = 75, "elfwood", "elfwood.post", 23, 32
+	n.writeSnapshot()
+	checkCampHint(t, n, 0, "")
+	useSmall := func() {
+		t.Helper()
+		a.hp, a.pots.HPUntil = a.maxHP-900, 0
+		small := giveCampPotion(t, db, a, potHP)
+		drinkHeld(t, n, small, 1, small.Rev)
+		checkPrivateHint(t, n, 0, "补给", "")
+	}
+	useSmall()
+	n.hurt(50000)
+	checkCampHint(t, n, 1, "中生命药回800点")
+	a.mapKey, a.zoneKey, a.x, a.y = "sands", "sands.shoal", 23, 32
+	useSmall()
+}
+
+func TestShoalDoseWindow(t *testing.T) {
+	_, db, players := mazeFixture(t)
+	n := players[0]
+	a := n.act
+	a.mapKey, a.x, a.y = "sands", 23, 32
+	for _, tc := range []struct {
+		level, missing, tpl int
+		zone                string
+		legacy              bool
+		want                int
+	}{
+		{74, 900, potHP, "sands.shoal", false, 0},
+		{91, 900, potHP, "sands.shoal", false, 0},
+		{83, 799, potHP, "sands.shoal", false, 0},
+		{83, 900, potHP, "sands.coral", false, 0},
+		{83, 900, potHP, "sands.shoal", true, 0},
+		{83, 900, potHP + 1, "sands.shoal", false, 0},
+		{83, 900, potHP + 10, "sands.shoal", false, 0},
+		{90, 900, potHP, "sands.shoal", false, 1},
+	} {
+		a.level, a.zoneKey, a.pots.HPUntil, a.pots.MPUntil = tc.level, tc.zone, 0, 0
+		a.huntAdvice.returned = true
+		n.offered = contract.SupportedCaps
+		if tc.legacy {
+			n.offered &^= contract.BitFieldUI
+		}
+		n.writeSnapshot()
+		checkPrivateHint(t, n, 0, "补给", "")
+		a.hp, a.mp = a.maxHP-tc.missing, 1
+		h := giveCampPotion(t, db, a, tc.tpl)
+		dose, _ := night.PotionOf(tc.tpl)
+		drinkHeld(t, n, h, dose.Group, h.Rev)
+		if _, found := n.holding(h.IID); found {
+			t.Fatalf("unconsumed potion %+v", tc)
+		}
+		checkPrivateHint(t, n, tc.want, "补给", "回800点")
+	}
 }
 
 func TestGalleryDrinkOnMove(t *testing.T) {
@@ -339,5 +435,79 @@ func TestPotionSupplyModel(t *testing.T) {
 	e.supply()
 	if e.a.hp != 3400 || e.bought != [3]int{0, 0, 1} || e.buy != 1000 {
 		t.Fatal("purchased dose and charge disagree", e.bought, e.buy)
+	}
+}
+
+func TestMediumDoseCampHint(t *testing.T) {
+	const hint = "缺血超800可试大生命药，回2400点，比中瓶多花600 AQUA。生命药共用5秒冷却。"
+	for _, tc := range []struct {
+		name                           string
+		level, missing, overkill, want int
+	}{
+		{"one left", 110, 900, 99, 1},
+		{"exactly zero", 110, 900, 100, 0},
+		{"recovered", 160, 800, 0, 0},
+		{"early", 109, 900, 0, 0},
+		{"limited", 197, 2600, 1600, 0},
+		{"last point", 197, 2600, 1599, 1},
+		{"expired", 197, 1200, 1, 0},
+		{"full heal", 197, 1200, 1, 0},
+		{"partial heal", 197, 1200, 50, 0},
+		{"partial survived", 197, 1200, 49, 1},
+		{"other drinks", 197, 1200, 50, 1},
+		{"replaced", 197, 1200, 50, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, db, players := mazeFixture(t)
+			n, peer := players[0], players[1]
+			a := n.act
+			a.job, a.sex, a.level = 3, 2, tc.level
+			a.mapKey, a.zoneKey, a.x, a.y = "wasteland", "wasteland.throne", 836, 32
+			a.loadEquipment(nil, s.pack.Runes)
+			a.hp, a.mp = a.maxHP-tc.missing, 1
+			if a.hp <= 0 || zoneAt(a.mapKey, a.x, a.y) != a.zoneKey {
+				t.Fatal("invalid fixture", a.hp, a.maxHP)
+			}
+			medium := giveCampPotion(t, db, a, 2100002)
+			drinkHeld(t, n, medium, 1, medium.Rev+1)
+			if a.bigDoseGain != 0 || a.pots.HPUntil != 0 || a.hp != a.maxHP-tc.missing {
+				t.Fatal("stale dose affected camp advice")
+			}
+			drinkHeld(t, n, medium, 1, medium.Rev)
+			if a.hp != a.maxHP-tc.missing+800 || a.pots.HPUntil != 100 {
+				t.Fatal("medium dose", a.hp, a.maxHP, a.pots)
+			}
+			switch tc.name {
+			case "expired":
+				a.pots.HPUntil = 0
+			case "full heal", "partial heal", "partial survived":
+				a.hp = a.maxHP
+				if tc.name != "full heal" {
+					a.hp -= 50
+				}
+				n.hurt(100)
+			case "other drinks", "replaced":
+				large := giveCampPotion(t, db, a, 2100003)
+				if tc.name == "replaced" {
+					a.pots.HPUntil = 0
+					a.hp = a.maxHP - 2600
+				}
+				drinkHeld(t, n, large, 1, large.Rev)
+				if _, left := n.holding(large.IID); left != (tc.name == "other drinks") {
+					t.Fatal("large dose cooldown", left)
+				}
+				mp := giveCampPotion(t, db, a, 2100011)
+				drinkHeld(t, n, mp, 2, mp.Rev)
+			}
+			until := a.pots.HPUntil
+			n.hurt(a.hp + tc.overkill)
+			if a.returns != 1 || a.pots.HPUntil != until || a.hp != a.maxHP {
+				t.Fatal("camp or cooldown", a.returns, a.pots)
+			}
+			checkCampHint(t, n, tc.want, hint)
+			checkCampHint(t, peer, 0, "")
+			n.hurt(a.hp)
+			checkCampHint(t, n, 0, "")
+		})
 	}
 }
