@@ -1,6 +1,41 @@
 package wire
 
-import "testing"
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+func TestReservedTextField(t *testing.T) {
+	var regular Builder
+	prepared := NewBuilder(MaxBody + 100)
+	payload := []byte(strings.Repeat("界", 85))
+	if err := regular.Str(4, string(payload)); err != nil {
+		t.Fatal(err)
+	}
+	if err := prepared.StrBytes(4, payload); err != nil {
+		t.Fatal(err)
+	}
+	payload[0] = '!'
+	for _, invalid := range [][]byte{{0xff}, bytes.Repeat([]byte{'x'}, 256)} {
+		if err := prepared.StrBytes(5, invalid); err != ErrUTF8 {
+			t.Fatal(err)
+		}
+	}
+	want, _ := regular.Bytes()
+	got, err := prepared.Bytes()
+	if err != nil || !bytes.Equal(got, want) {
+		t.Fatal("temporary string or failed field changed encoded bytes", err)
+	}
+	for i := 0; i < 3; i++ {
+		if err := prepared.StrBytes(5, bytes.Repeat([]byte{'x'}, 255)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := prepared.Bytes(); err != ErrBody {
+		t.Fatal("body limit", err)
+	}
+}
 
 func TestRoundTripHello(t *testing.T) {
 	var b Builder

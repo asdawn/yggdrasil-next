@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"bytes"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"reliquia/server/internal/nxstore"
 	"reliquia/server/internal/repo"
 	"reliquia/server/internal/sim"
+	"reliquia/server/internal/wire"
 )
 
 func TestMobCacheProjection(t *testing.T) {
@@ -106,6 +108,35 @@ func TestMobRowEncoding(t *testing.T) {
 		tell := fmt.Sprintf(",%d,%d,%d,%d", m.Tactic, m.AimX, m.AimY, m.After)
 		if v.rows[0] != row || v.tells[0] != tell || v.hits[0] != m.ObstacleHits {
 			t.Fatal(v)
+		}
+	}
+}
+
+func TestMobViewFieldFormats(t *testing.T) {
+	const zone = "maze.hall"
+	var v mobView
+	v.revision = 27
+	v.appendMob(42, mobViewKey{x: 51, y: 20, hp: 500, max: 1000, wind: 12, level: 45, kind: 'B', elite: true, name: "层主·泥潭巨鳄", aimX: 52, aimY: 21, after: 13, hits: 255})
+	const base = "42,51,20,500,1000,12,45,B,true,层主·泥潭巨鳄"
+	const tell = base + ",0,52,21,13"
+	for _, test := range []struct {
+		tactics, collisions bool
+		want                string
+	}{{false, false, base}, {false, true, base}, {true, false, tell}, {true, true, tell + ",255"}} {
+		var expected wire.Builder
+		expected.U32(1, 84)
+		expected.U32(2, v.revision)
+		if err := expected.Str(3, zone); err != nil {
+			t.Fatal(err)
+		}
+		expected.U8(4, 1)
+		if err := expected.Str(5, test.want); err != nil {
+			t.Fatal(err)
+		}
+		want, _ := expected.Bytes()
+		got, err := v.project(84, zone, test.tactics, test.collisions)
+		if err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("got %q want %q: %v", got, want, err)
 		}
 	}
 }

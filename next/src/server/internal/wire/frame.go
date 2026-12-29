@@ -163,6 +163,12 @@ type Builder struct {
 	n   int
 }
 
+// NewBuilder reserves a bounded capacity for a body. Bytes still checks
+// both the final byte length and the field count.
+func NewBuilder(size int) Builder {
+	return Builder{buf: make([]byte, 0, min(MaxBody, max(0, size)))}
+}
+
 func (b *Builder) U8(tag, v byte) { b.raw(tag, []byte{v}) }
 func (b *Builder) U16(tag byte, v uint16) {
 	var x [2]byte
@@ -181,6 +187,17 @@ func (b *Builder) Str(tag byte, s string) error {
 	b.raw(tag, []byte(s))
 	return nil
 }
+
+// StrBytes appends a UTF-8 field from temporary storage. The caller may
+// reuse the bytes on return.
+func (b *Builder) StrBytes(tag byte, s []byte) error {
+	if len(s) > 255 || !utf8.Valid(s) {
+		return ErrUTF8
+	}
+	b.raw(tag, s)
+	return nil
+}
+
 func (b *Builder) Q(tagLo byte, v int64) {
 	lo := uint32(uint64(v) & 0xffffffff)
 	hi := uint32(uint64(v) >> 32)

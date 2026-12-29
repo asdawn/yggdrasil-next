@@ -2,7 +2,6 @@ package gate
 
 import (
 	"cmp"
-	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -305,21 +304,38 @@ func (v mobView) encode(scene uint32, zone string, tactics bool) ([]byte, error)
 }
 
 func (v mobView) project(scene uint32, zone string, tactics, collisions bool) ([]byte, error) {
-	var b wire.Builder
+	// Scene, revision, zone and count precede the variable-length rows.
+	size := 17 + len(zone)
+	for i, row := range v.rows {
+		size += 2 + len(row)
+		if tactics {
+			size += len(v.tells[i])
+			if collisions && i < len(v.hits) {
+				size += 4 // comma and at most three decimal digits
+			}
+		}
+	}
+	b := wire.NewBuilder(size)
 	b.U32(1, scene)
 	b.U32(2, v.revision)
 	if err := b.Str(3, zone); err != nil {
 		return nil, err
 	}
 	b.U8(4, byte(len(v.rows)))
+	var buf [255]byte
 	for i, row := range v.rows {
-		if tactics {
-			row += v.tells[i]
-			if collisions && i < len(v.hits) {
-				row += fmt.Sprintf(",%d", v.hits[i])
+		if !tactics {
+			if err := b.Str(byte(i+5), row); err != nil {
+				return nil, err
 			}
+			continue
 		}
-		if err := b.Str(byte(i+5), row); err != nil {
+		line := append(buf[:0], row...)
+		line = append(line, v.tells[i]...)
+		if collisions && i < len(v.hits) {
+			line = strconv.AppendUint(append(line, ','), uint64(v.hits[i]), 10)
+		}
+		if err := b.StrBytes(byte(i+5), line); err != nil {
 			return nil, err
 		}
 	}
