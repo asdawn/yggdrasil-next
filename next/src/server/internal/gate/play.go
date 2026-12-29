@@ -51,6 +51,7 @@ type actor struct {
 	lastMobView                          uint32
 	lastMobZone                          string
 	lastMobScene                         uint32
+	lastMobPage                          *mobPage
 	lastRespawn                          map[uint32]respawnStamp
 	lastGround                           *groundList
 	groundCheck                          uint64

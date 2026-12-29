@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"reliquia/server/internal/contract"
 	"reliquia/server/internal/dataspec"
 	"reliquia/server/internal/next/night"
 	"reliquia/server/internal/nxstore"
@@ -110,6 +111,93 @@ func TestMobRowEncoding(t *testing.T) {
 			t.Fatal(v)
 		}
 	}
+}
+
+func TestMobViewHiddenChanges(t *testing.T) {
+	s := &NxServer{pack: atlasPack(t)}
+	s.primeMobs()
+	var boss night.MobActor
+	for _, m := range s.mobs {
+		if respawnObjective(&m) && m.Slam() {
+			boss = m
+			break
+		}
+	}
+	if boss.HP == 0 {
+		t.Fatal("missing slam boss")
+	}
+	a := &actor{scene: 12, hp: 1, zoneKey: boss.Zone, mapKey: parentOf(boss.Zone), x: boss.X - 6, y: boss.Y}
+	n := &nxConn{s: s, act: a, offered: contract.SupportedCaps, out: make(chan []byte, 16)}
+	s.mobs = nil
+	for i := 0; i < mobPageLimit+1; i++ {
+		s.mobs = append(s.mobs, night.Encounter(boss.Zone, "守卫", 'M', 20, i, false, a.x, a.y))
+	}
+	s.mobs = append(s.mobs, boss)
+	eid := uint32(len(s.mobs))
+	m := &s.mobs[eid-1]
+	var serial uint32
+	page := func(hasBoss bool) {
+		t.Helper()
+		frame := spawnFrame(t, n, wire.MsgMobView)
+		fs, err := wire.Parse(frame.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rev, ok := wire.U32(fs[1])
+		if !ok || rev <= serial {
+			t.Fatal("revision", serial, rev)
+		}
+		serial = rev
+		found := false
+		for _, f := range fs[4:] {
+			row, _ := wire.Str(f)
+			found = found || strings.HasPrefix(row, fmt.Sprintf("%d,", eid))
+		}
+		if found != hasBoss {
+			t.Fatal("boss warning", found, hasBoss)
+		}
+	}
+	idle := func() {
+		t.Helper()
+		if len(n.out) > 0 || a.mobSerial != serial {
+			t.Fatal("hidden change resent a page", len(n.out), serial, a.mobSerial)
+		}
+	}
+	step := func(tick int) { s.freezeMobsAtLocked(tick); n.sendMobViewLocked() }
+	step(0)
+	page(false)
+	requireSpawn(t, n, boss, eid, spawnAlive, 0)
+	m.HP--
+	step(0)
+	idle()
+	a.x++
+	step(0)
+	page(false)
+	m.Wind, m.AimX, m.AimY = 2, a.x, a.y
+	step(0)
+	page(true)
+	m.Wind = 1
+	step(0)
+	page(true)
+	m.Wind = 0
+	step(0)
+	page(false)
+	m.Hurt(0, m.Max)
+	step(0)
+	requireSpawn(t, n, boss, eid, spawnWaiting, 900)
+	idle()
+	s.mobs[mobPageLimit].HP--
+	step(20)
+	requireSpawn(t, n, boss, eid, spawnWaiting, 880)
+	idle()
+	s.mobs[0].ObstacleHits++
+	step(20)
+	page(false)
+	a.lastMobZone = ""
+	step(20)
+	page(false)
+	requireSpawn(t, n, boss, eid, spawnWaiting, 880)
+	idle()
 }
 
 func TestMobPagePriorityAndOrder(t *testing.T) {

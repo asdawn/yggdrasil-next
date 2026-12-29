@@ -250,10 +250,21 @@ func (v mobView) fits() bool {
 	return len(v.rows) <= mobPageLimit && v.rowBytes <= mobPageBytes
 }
 
+// Only crowded fields need a per-viewer page. The row strings already
+// belong to an immutable world snapshot.
+type mobPage struct {
+	rows, tells [mobPageLimit]string
+	hits        [mobPageLimit]byte
+}
+
 func (v mobView) nearby(x, y int) mobView {
 	if v.fits() {
 		return v
 	}
+	return v.selectPage(x, y, new(mobPage))
+}
+
+func (v mobView) selectPage(x, y int, page *mobPage) mobView {
 	var deadline []int
 	if len(v.locks) != 0 {
 		// Most regions fit locally, even with additional event spawns.
@@ -312,10 +323,6 @@ func (v mobView) nearby(x, y int) mobView {
 	// Apply the byte budget in priority order, then emit in EID order.
 	keep := order[:limit]
 	slices.SortFunc(keep, func(a, b candidate) int { return cmp.Compare(a.row, b.row) })
-	var page struct {
-		rows, tells [mobPageLimit]string
-		hits        [mobPageLimit]byte
-	}
 	for i, c := range keep {
 		page.rows[i], page.tells[i], page.hits[i] = v.rows[c.row], v.tells[c.row], v.hits[c.row]
 	}
@@ -379,12 +386,14 @@ func (n *nxConn) sendMobViewLocked() {
 		return
 	}
 	if a.climb != nil {
+		a.lastMobPage = nil
 		a.lastRespawn = nil
 		n.sendTowerView()
 		return
 	}
 	if a.maze.ID == 0 && !night.OpenHunt(a.zoneKey) {
 		a.lastMobZone = "" // 回城时客户端清空投影，再出城必须重发。
+		a.lastMobPage = nil
 		a.lastRespawn = nil
 		return
 	}
@@ -396,14 +405,30 @@ func (n *nxConn) sendMobViewLocked() {
 		a.lastRespawn = nil
 	}
 	origin := [2]int{a.x, a.y}
-	if !changed && a.lastMobView == v.revision && (v.fits() || origin == a.mobOrigin) {
+	moved := origin != a.mobOrigin
+	if !changed && a.lastMobView == v.revision && (v.fits() || !moved) {
 		n.sendRespawnsLocked(v.objectives)
 		return
 	}
 	objectives := v.objectives
 	a.lastMobScene = a.scene
 	a.lastMobView, a.lastMobZone, a.mobOrigin = v.revision, a.zoneKey, origin
-	v = v.nearby(a.x, a.y)
+	if v.fits() {
+		a.lastMobPage = nil
+	} else {
+		var page mobPage
+		v = v.selectPage(a.x, a.y, &page)
+		// A distant fight can advance the zone revision without changing
+		// this page. Movement still refreshes client-facing directions.
+		if !changed && !moved && a.lastMobPage != nil && *a.lastMobPage == page {
+			n.sendRespawnsLocked(objectives)
+			return
+		}
+		if a.lastMobPage == nil {
+			a.lastMobPage = new(mobPage)
+		}
+		*a.lastMobPage = page
+	}
 	a.mobSerial = max(a.mobSerial+1, v.revision)
 	v.revision = a.mobSerial
 	zone := a.zoneKey
