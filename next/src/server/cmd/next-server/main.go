@@ -90,8 +90,12 @@ func main() {
 	if err != nil {
 		fatalf("监听: %v", err)
 	}
-	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d 存储=%s",
-		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places), *storeKind)
+	health := ""
+	if bound := srv.HealthAddr(); bound != "" {
+		health = " 健康=" + bound
+	}
+	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d 存储=%s%s",
+		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places), *storeKind, health)
 	if db.LeaseLost() == nil {
 		select {}
 	}

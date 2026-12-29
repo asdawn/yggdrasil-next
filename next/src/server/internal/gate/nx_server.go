@@ -24,6 +24,7 @@ type NxServer struct {
 	elevation   *elevation
 	ln          net.Listener
 	http        *http.Server
+	health      net.Listener
 	dir         *directory.Directory
 	world       string
 	rules       string
@@ -102,38 +103,60 @@ func ListenNx(cfg NxConfig) (*NxServer, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Fail before starting the simulation if the requested health port is busy.
+	var health net.Listener
+	if cfg.HTTPAddr != "" {
+		health, err = net.Listen("tcp", cfg.HTTPAddr)
+		if err != nil {
+			ln.Close()
+			return nil, fmt.Errorf("next: -http=%s: %w", cfg.HTTPAddr, err)
+		}
+	}
 	s := &NxServer{
-		elevation: overlay, ln: ln, dir: cfg.Dir, world: cfg.World,
+		elevation: overlay, ln: ln, health: health, dir: cfg.Dir, world: cfg.World,
 		rules: cfg.Pack.RulesDigest, cap: sim.Start(), pack: cfg.Pack,
 		conns:   map[uint64]*nxConn{},
 		parties: newCityParties(),
 	}
 	s.primeMobs()
 	if err := s.initRescue(time.Now().Unix()); err != nil {
-		s.cap.Stop()
-		ln.Close()
+		s.Close()
 		return nil, err
 	}
 	if err := s.restoreEvents(time.Now().Unix()); err != nil {
-		s.cap.Stop()
-		ln.Close()
+		s.Close()
 		return nil, err
 	}
 	s.mobStop = make(chan struct{})
 	go s.runMobs(s.mobStop)
-	if cfg.HTTPAddr != "" {
+	if health != nil {
 		mux := http.NewServeMux()
 		mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, "ok build=next rules=%s\n", s.rules)
 		})
-		s.http = &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
-		go s.http.ListenAndServe()
+		s.http = &http.Server{
+			Addr: health.Addr().String(), Handler: mux,
+			ReadHeaderTimeout: 5 * time.Second,
+			WriteTimeout:      5 * time.Second,
+			IdleTimeout:       30 * time.Second,
+		}
+		go s.http.Serve(health)
 	}
 	go s.accept()
 	return s, nil
 }
 
 func (s *NxServer) Addr() string { return s.ln.Addr().String() }
+
+// HealthAddr reports the actual bound address, including an ephemeral port.
+// It is empty when the health endpoint was not requested.
+func (s *NxServer) HealthAddr() string {
+	if s.health == nil {
+		return ""
+	}
+	return s.health.Addr().String()
+}
+
 func (s *NxServer) Close() error {
 	if s.mobStop != nil {
 		close(s.mobStop)
@@ -142,6 +165,10 @@ func (s *NxServer) Close() error {
 	s.cap.Stop()
 	if s.http != nil {
 		s.http.Close()
+	}
+	if s.health != nil {
+		// Close can run before Serve has registered the listener.
+		s.health.Close()
 	}
 	return s.ln.Close()
 }

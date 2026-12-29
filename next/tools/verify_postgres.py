@@ -1,4 +1,5 @@
 """Exercise the real next-server and CUI against a fresh PostgreSQL world."""
+from http.client import HTTPConnection
 import os
 from pathlib import Path
 import re
@@ -14,24 +15,54 @@ SERVER = NEXT / "src/server"
 CUI = NEXT.parent.parent / "yggdrasil-client-cui"
 
 
+def check_health(port, rules):
+    conn = HTTPConnection("127.0.0.1", port, timeout=3)
+    try:
+        conn.request("GET", "/healthz")
+        response = conn.getresponse()
+        body = response.read(256)
+        digest = re.fullmatch(rb"ok build=next rules=([0-9a-f]{64})\n", body)
+        if response.status != 200 or not digest or not digest[1].startswith(rules.encode("ascii")):
+            raise SystemExit("健康检查未通过或规则摘要与服务端不一致")
+    finally:
+        conn.close()
+
+
+def check_exclusive(binary, env):
+    # Same database but independent ports. A bind failure isn't a lease test.
+    other = subprocess.run([binary, "-store", "postgres", "-listen", "127.0.0.1:0", "-http", "127.0.0.1:0"],
+                           cwd=NEXT, env=env, capture_output=True, timeout=20)
+    if other.returncode != 1 or "PostgreSQL 世界已被占用".encode() not in other.stderr:
+        raise SystemExit("第二个进程未按预期被 PostgreSQL 世界锁拒绝")
+    print("POSTGRES EXCLUSIVE PASS", flush=True)
+
+
 @contextmanager
 def running(binary, env, dsn, new):
-    command = [binary, "-store", "postgres", "-listen", "127.0.0.1:0",
+    command = [binary, "-listen", "127.0.0.1:0", "-http", "127.0.0.1:0",
                "-terrain3d", NEXT / "settings/terrain3d/royalia.json"]
+    # Initialize explicitly. The restart also checks the default backend.
     if new:
-        command.append("-init")
-    with subprocess.Popen(command, cwd=NEXT, env=dict(env, YGG_POSTGRES_DSN=dsn),
+        command.extend(["-store", "postgres", "-init"])
+    server_env = dict(env, YGG_POSTGRES_DSN=dsn)
+    with subprocess.Popen(command, cwd=NEXT, env=server_env,
                           stderr=subprocess.PIPE, text=True, encoding="utf-8") as server:
         log = None
         try:
             line = server.stderr.readline()
             match = re.search(r"听=(127\.0\.0\.1:\d+)", line)
-            if not match or "存储=postgres" not in line:
+            health = re.search(r"健康=127\.0\.0\.1:(\d+)", line)
+            rules = re.search(r"规则=([0-9a-f]{16})", line)
+            if not match or not health or not rules or "存储=postgres" not in line:
                 raise SystemExit(line or "next-server 启动失败")
             print(line.rstrip(), flush=True)
             log = threading.Thread(target=shutil.copyfileobj, args=(server.stderr, sys.stderr), daemon=True)
             log.start()
+            check_health(int(health[1]), rules[1])
+            check_exclusive(binary, server_env)
             yield match[1]
+            check_health(int(health[1]), rules[1])
+            print("POSTGRES HEALTH PASS", flush=True)
         finally:
             if server.poll() is None:
                 server.terminate()

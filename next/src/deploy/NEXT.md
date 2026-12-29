@@ -34,7 +34,8 @@ go run ./cmd/next-server -store postgres -world next -terrain3d ../../settings/t
 - 不带 `-savedb` 时默认 PostgreSQL。旧版启动脚本单传 `-savedb 目录` 时按文件服处理。显式 `-store postgres` 与 `-savedb` 互斥。此次创建新世界，不自动导入或更改旧 SQLite 存档。
 - 备份使用 `pg_dump -Fc -d ygg_world -f world.dump`。先在新的空数据库执行 `pg_restore --exit-on-error --no-owner -d ygg_restore world.dump`，确认恢复内容包含角色、装备和回执，再切换连接。请按实际环境指定连接用户和地址。备份含账号信息，禁止提交。
 - 集成测试使用另一个全新、可丢弃的数据库。在服务端模块设置 `YGG_TEST_POSTGRES` 后运行 `go test -mod=readonly -count=1 -run Postgres -v ./internal/nxstore`。测试拒绝覆盖已有世界，不清空目标库。默认测试不访问外部数据库。
-- 端到端测试需要同级 yggdrasil-client-cui 仓库。为 YGG_TEST_POSTGRES 再指定一个全新、可丢弃的测试库，从主仓根目录执行 python -B next/tools/verify_postgres.py。脚本启动回环服务端，执行联机测试，重启并检查状态恢复。测试库保留供排查，脚本不删除数据。
+- 使用 `-http 127.0.0.1:0` 可在本机开启健康检查。启动日志的 `健康=` 字段给出实际监听地址。请求该地址的 `/healthz` 可核对构建标识和规则摘要。需要固定端口时将 0 换成端口号。如果端口已占用，服务端会释放游戏端口并报错退出。若首次初始化已成功，排除冲突后重启时去掉 `-init`。
+- 端到端测试需要同级 `yggdrasil-client-cui` 仓库。为 `YGG_TEST_POSTGRES` 再指定一个全新、可丢弃的测试库，从主仓根目录执行 `python -B next/tools/verify_postgres.py`。脚本在本机执行联机测试，重启时使用默认存储，检查角色状态恢复。两次启动均校验健康检查内容，并确认第二个进程无法接管同一个世界。测试库保留供排查，脚本不删除数据。
 
 ## x64 Docker 镜像
 
