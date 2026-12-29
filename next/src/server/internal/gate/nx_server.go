@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -30,7 +31,12 @@ type NxServer struct {
 	rules       string
 	cap         *sim.Capital
 	pack        *dataspec.NextPack
+	closeOnce   sync.Once
+	closeErr    error
+	workers     sync.WaitGroup
 	mu          sync.Mutex
+	sockets     map[net.Conn]struct{} // Covers handshakes too. Nil after shutdown starts.
+	saveErr     error
 	conns       map[uint64]*nxConn
 	parties     *cityParties
 	presenceMu  sync.Mutex
@@ -115,6 +121,7 @@ func ListenNx(cfg NxConfig) (*NxServer, error) {
 	s := &NxServer{
 		elevation: overlay, ln: ln, health: health, dir: cfg.Dir, world: cfg.World,
 		rules: cfg.Pack.RulesDigest, cap: sim.Start(), pack: cfg.Pack,
+		sockets: map[net.Conn]struct{}{},
 		conns:   map[uint64]*nxConn{},
 		parties: newCityParties(),
 	}
@@ -128,7 +135,7 @@ func ListenNx(cfg NxConfig) (*NxServer, error) {
 		return nil, err
 	}
 	s.mobStop = make(chan struct{})
-	go s.runMobs(s.mobStop)
+	s.workers.Go(func() { s.runMobs(s.mobStop) })
 	if health != nil {
 		mux := http.NewServeMux()
 		mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -140,9 +147,9 @@ func ListenNx(cfg NxConfig) (*NxServer, error) {
 			WriteTimeout:      5 * time.Second,
 			IdleTimeout:       30 * time.Second,
 		}
-		go s.http.Serve(health)
+		s.workers.Go(func() { s.http.Serve(health) })
 	}
-	go s.accept()
+	s.workers.Go(s.accept)
 	return s, nil
 }
 
@@ -157,20 +164,35 @@ func (s *NxServer) HealthAddr() string {
 	return s.health.Addr().String()
 }
 
+// Close waits for disconnect handling and final position writes before the
+// caller releases the database session. Repeated callers share the result.
 func (s *NxServer) Close() error {
-	if s.mobStop != nil {
-		close(s.mobStop)
-		s.mobStop = nil
-	}
-	s.cap.Stop()
-	if s.http != nil {
-		s.http.Close()
-	}
-	if s.health != nil {
-		// Close can run before Serve has registered the listener.
-		s.health.Close()
-	}
-	return s.ln.Close()
+	s.closeOnce.Do(func() {
+		// An in-flight Accept either registered its socket or sees nil.
+		// Never hold mu while closing connections or waiting for players.
+		s.mu.Lock()
+		sockets := s.sockets
+		s.sockets = nil
+		s.mu.Unlock()
+		listenErr := s.ln.Close()
+		if s.mobStop != nil {
+			close(s.mobStop)
+		}
+		s.cap.Stop()
+		for c := range sockets {
+			c.Close()
+		}
+		if s.http != nil {
+			s.http.Close()
+		}
+		if s.health != nil {
+			// Close can run before Serve has registered the listener.
+			s.health.Close()
+		}
+		s.workers.Wait()
+		s.closeErr = errors.Join(listenErr, s.saveErr)
+	})
+	return s.closeErr
 }
 
 func (s *NxServer) track(n *nxConn) {
@@ -192,7 +214,20 @@ func (s *NxServer) accept() {
 		if err != nil {
 			return
 		}
-		go s.serve(c)
+		s.mu.Lock()
+		if s.sockets == nil {
+			s.mu.Unlock()
+			c.Close()
+			return
+		}
+		s.sockets[c] = struct{}{}
+		s.mu.Unlock()
+		s.workers.Go(func() {
+			s.serve(c)
+			s.mu.Lock()
+			delete(s.sockets, c)
+			s.mu.Unlock()
+		})
 	}
 }
 
@@ -200,6 +235,7 @@ type nxConn struct {
 	c             net.Conn
 	buf           []byte
 	out           chan []byte
+	writer        sync.WaitGroup
 	seq           uint16
 	aid           int64
 	conn          uint64
@@ -216,8 +252,9 @@ type nxConn struct {
 }
 
 func (s *NxServer) serve(c net.Conn) {
-	defer c.Close()
 	nc := &nxConn{c: c, s: s, conn: s.dir.BindConn()}
+	defer nc.writer.Wait()
+	defer c.Close() // Only the connection owner interrupts an in-flight Write.
 	defer nc.disconnected()
 	_ = c.SetDeadline(time.Now().Add(10 * time.Second))
 	f, err := nc.read()
@@ -520,11 +557,11 @@ func (n *nxConn) write(id uint16, body []byte) {
 }
 
 // 每连接一个有界 FIFO。网络写入只在此协程执行，不能占住角色锁。
-// 退出时只关 stop，其他协程可能仍持有此连接的快照。
+// 其他协程可能仍持有此连接的快照，不能关闭 out。
 func (n *nxConn) startWriter() func() {
 	n.out = make(chan []byte, 256)
 	stop := make(chan struct{})
-	go func() {
+	n.writer.Go(func() {
 		// One private buffer, allocated only for a burst. Never wait for
 		// another frame or retain a reference to a different connection.
 		const maxFrames, maxBytes = 64, 8 << 10
@@ -558,7 +595,7 @@ func (n *nxConn) startWriter() func() {
 				}
 			}
 		}
-	}()
+	})
 	return func() { close(stop) }
 }
 

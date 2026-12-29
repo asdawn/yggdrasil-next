@@ -260,8 +260,9 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	n.loadTrail()
 	n.loadRoadLocked()
 	n.resumeRoadLocked()
-	n.tickStop = make(chan struct{})
-	go n.runTick(n.tickStop)
+	stop := make(chan struct{})
+	n.tickStop = stop
+	n.s.workers.Go(func() { n.runTick(stop) })
 	n.noteLocked()
 	if n.roadID != 0 {
 		// Resuming a terminal expedition may have delivered rewards.
@@ -354,7 +355,13 @@ func (n *nxConn) endPlay(disconnected bool) {
 		if previous != "" {
 			n.s.fanSeat(n, directory.Seat{CID: act.cid, EID: directory.PeerEID(act.scene)}, previous)
 		}
-		_ = n.s.dir.SavePlace(act.cid, act.mapKey, act.x, act.y, act.board, act.hp, act.layer)
+		if err := n.s.dir.SavePlace(act.cid, act.mapKey, act.x, act.y, act.board, act.hp, act.layer); err != nil {
+			n.s.mu.Lock()
+			if n.s.sockets == nil && n.s.saveErr == nil {
+				n.s.saveErr = fmt.Errorf("停服时保存角色位置失败: %w", err)
+			}
+			n.s.mu.Unlock()
+		}
 		n.s.pushNotes(n.s.parties.disconnect(act.cid))
 	}
 }

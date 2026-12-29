@@ -3,11 +3,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 	"time"
 
 	"reliquia/server/internal/dataspec"
@@ -81,38 +84,61 @@ func main() {
 	if err != nil {
 		fatalf("存档: %v", err)
 	}
-	defer db.Close()
-	dir := directory.New(db)
-	srv, err := gate.ListenNx(gate.NxConfig{
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := serveWorld(ctx, db, *storeKind, gate.NxConfig{
 		World: *world, Maps: *maps, Addr: *addr, HTTPAddr: *httpAddr,
-		Pack: pack, Dir: dir, Terrain3D: *overlay,
-	})
-	if err != nil {
-		fatalf("监听: %v", err)
+		Pack: pack, Terrain3D: *overlay,
+	}); err != nil {
+		fatalf("%v", err)
 	}
+	log.Print("next-server 已停止，存档连接已关闭")
+}
+
+// Own the database until the listener, players and final saves have drained.
+// Return errors to main so fatalf cannot skip either cleanup.
+func serveWorld(ctx context.Context, db *nxstore.DB, kind string, cfg gate.NxConfig) (err error) {
+	defer func() {
+		if e := db.Close(); e != nil {
+			err = errors.Join(err, fmt.Errorf("关闭存档: %w", e))
+		}
+	}()
+	cfg.Dir = directory.New(db)
+	srv, err := gate.ListenNx(cfg)
+	if err != nil {
+		return fmt.Errorf("监听: %w", err)
+	}
+	defer func() {
+		if e := srv.Close(); e != nil {
+			err = errors.Join(err, fmt.Errorf("关闭世界: %w", e))
+		}
+	}()
 	health := ""
 	if bound := srv.HealthAddr(); bound != "" {
 		health = " 健康=" + bound
 	}
 	log.Printf("next-server 世界=%s 图=%s 听=%s 规则=%s 地点=%d 存储=%s%s",
-		*world, pack.SpawnMap, srv.Addr(), pack.RulesDigest[:16], len(pack.Places), *storeKind, health)
+		cfg.World, cfg.Pack.SpawnMap, srv.Addr(), cfg.Pack.RulesDigest[:16], len(cfg.Pack.Places), kind, health)
 	if db.LeaseLost() == nil {
-		select {}
+		<-ctx.Done()
+		return nil
 	}
 	timer := time.NewTicker(5 * time.Second)
 	defer timer.Stop()
 	for {
 		select {
+		case <-ctx.Done():
+			return nil
 		case <-db.LeaseLost():
-			_ = srv.Close()
-			fatalf("PostgreSQL 会话已丢失，世界停止，请检查数据库后重启")
+			return errors.New("PostgreSQL 会话已丢失，世界停止，请检查数据库后重启")
 		case <-timer.C:
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			err := db.ProbeLease(ctx)
+			// A normal stop must not cancel the PostgreSQL session while
+			// players still need it to persist their last position.
+			probe, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			err := db.ProbeLease(probe)
 			cancel()
 			if err != nil && err != context.DeadlineExceeded {
-				_ = srv.Close()
-				fatalf("PostgreSQL 会话检查失败，世界停止，请检查数据库后重启")
+				return errors.New("PostgreSQL 会话检查失败，世界停止，请检查数据库后重启")
 			}
 		}
 	}
