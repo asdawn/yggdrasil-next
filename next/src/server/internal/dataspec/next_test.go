@@ -209,7 +209,8 @@ func TestLegacyDigestUnchangedByNextPack(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := st.Get().Digest
-	if got != "ab7a4a6e6d6860e5" {
+	// GitHub 公开版清理了 6 个旧表来源注释中的本机路径。解析结果相同，原始字节摘要随之更新。
+	if got != "530cc9131ee3e1c6" {
 		t.Fatalf("旧表摘要漂移：%s（改 next 表不得影响旧摘要；若旧表本身变更请更新本金样）", got)
 	}
 	// 触碰 next 编译确保存在且独立
