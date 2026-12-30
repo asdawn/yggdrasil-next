@@ -69,9 +69,11 @@ type NxServer struct {
 	eventStart    int
 
 	// 仅未拾取的地面件留在内存。已拾取的暂存物由 nxstore 保存。
-	groundMu   sync.Mutex
-	ground     []groundItem
-	groundNext int64
+	groundMu     sync.Mutex
+	ground       []groundItem
+	groundNext   int64
+	groundSerial uint64
+	groundRev    map[string]uint64
 }
 
 type NxConfig struct {

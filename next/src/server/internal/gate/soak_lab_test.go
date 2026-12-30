@@ -56,6 +56,29 @@ func labGroups() [][]night.MobActor {
 	return groups
 }
 
+func TestLabHuntSpawns(t *testing.T) {
+	s := &NxServer{pack: atlasPack(t)}
+	s.primeMobs()
+	var field []night.MobActor
+	for _, m := range s.mobs {
+		if night.OpenHunt(m.Zone) && !m.WorldBoss {
+			field = append(field, m)
+		}
+	}
+	i := 0
+	for _, pack := range labGroups() {
+		for _, m := range pack {
+			if i >= len(field) || field[i] != m {
+				t.Fatal("lab differs from field", i, m.Zone, m.Name, m.Slot)
+			}
+			i++
+		}
+	}
+	if i != len(field) {
+		t.Fatal("field size", i, len(field))
+	}
+}
+
 func labPool(groups [][]night.MobActor, job, lv int) [][]night.MobActor {
 	var pool [][]night.MobActor
 	hometown := map[int]string{1: "grassland", 2: "shadowmoor", 3: "greenmarch", 4: "grassland", 5: "greenmarch", 90: "grassland"}[job]

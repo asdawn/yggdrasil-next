@@ -16,14 +16,13 @@ func (n *nxConn) hasRoute() bool {
 	return n.offered&required == required
 }
 
-func (n *nxConn) loadRoadLocked() {
+func (n *nxConn) loadRoadLocked() error {
 	if !n.hasRoute() {
-		return
+		return nil
 	}
 	p, err := n.s.dir.LoadRoadOutcome(n.act.cid)
 	if err != nil {
-		_ = n.c.Close()
-		return
+		return err
 	}
 	n.act.road = p
 	n.s.extendPath(p.SharedUntil)
@@ -31,6 +30,7 @@ func (n *nxConn) loadRoadLocked() {
 	if p.Flags != 0 {
 		n.sendRoadProgress(0)
 	}
+	return nil
 }
 
 func (n *nxConn) sendRoadProgress(status byte) {

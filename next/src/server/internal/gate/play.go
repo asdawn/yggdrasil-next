@@ -55,6 +55,8 @@ type actor struct {
 	lastRespawn                          map[uint32]respawnStamp
 	lastGround                           *groundList
 	groundCheck                          uint64
+	groundScan                           groundScan
+	groundUntil                          int64
 	nextSpaceHint                        uint64
 	weaponBonus, mainTemplate            int
 	hands                                nxstore.CastHands
@@ -157,6 +159,7 @@ type actor struct {
 	embers      []ember
 	hunt        night.Hunt
 	killPending bool       // 当前出手或本拍有击杀，尚未发送结果。
+	trailDirty  bool       // 已结算的猎证尚未写入。
 	pots        night.Pots // 只用冷却字段：HPUntil/MPUntil，血法分开计
 	shortDose   bool       // 本次在线最后一瓶小生命药没有补满，只用于回营提示。
 	bigDoseGain int        // 上次中生命药换大瓶最多可多保留的生命值，仅用于本次在线提示。
@@ -214,14 +217,17 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	// A retried selection on this live connection only refreshes the view.
 	// The durable position can be the return address of an active instance.
 	if a := n.act; a != nil && a.cid == p.CID && a.scene == out.Scene {
+		if err := n.loadPurse(p.CID); err != nil {
+			_ = n.c.Close()
+			return
+		}
 		a.lastMobZone, a.groundCheck = "", 0
-		n.loadPurse(p.CID)
 		n.noteLocked()
 		n.writeSnapshot()
 		// The client keeps the same scene and its ground page. Replay
 		// the page even if the last visible item was just taken.
 		if a.lastGround != nil && n.offered&contract.BitFieldUI != 0 {
-			n.refreshGroundLocked(true)
+			n.refreshGroundLocked(groundReplay)
 		}
 		return
 	}
@@ -245,7 +251,11 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	if level == 0 {
 		x, y = n.s.landing(mapKey, x, y)
 	}
-	axes, _ := n.s.dir.Invested(p.CID)
+	axes, err := n.s.dir.Invested(p.CID)
+	if err != nil {
+		_ = n.c.Close()
+		return
+	}
 	n.stopTickLocked()
 	n.act = &actor{
 		cid: p.CID, scene: out.Scene, eid: out.EID, name: p.Name, satchel: p.Satchel,
@@ -253,14 +263,18 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 		layer: level, x: x, y: y, board: p.Board, mapKey: mapKey, zoneKey: zoneAt(mapKey, x, y),
 		invested: axes,
 	}
-	n.loadPurse(p.CID)
 	// A saved HP value may exceed the naked limit. Apply the equipped
 	// weapon and active bag charm before restoring any resources.
 	n.prepareEquipment(holds)
 	n.act.hp, n.act.mp = n.act.maxHP, n.act.maxMP
+	// Don't publish a partial actor, save default HP on disconnect, or
+	// consume the previous session's cooldowns on a failed read.
+	if n.loadPurse(p.CID) != nil || n.loadRetainedTrail() != nil || n.loadRoadLocked() != nil {
+		n.act = nil
+		_ = n.c.Close()
+		return
+	}
 	n.s.fieldHolds.restore(n.act, n.s.cap.Tick())
-	n.loadTrail()
-	n.loadRoadLocked()
 	n.resumeRoadLocked()
 	stop := make(chan struct{})
 	n.tickStop = stop
@@ -274,17 +288,18 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	}
 }
 
-func (n *nxConn) loadPurse(cid int64) {
-	if n.act == nil {
-		return
+func (n *nxConn) loadPurse(cid int64) error {
+	coin, rev, err := n.s.dir.Wallet(cid)
+	if err != nil {
+		return err
 	}
-	if coin, rev, err := n.s.dir.Wallet(cid); err == nil {
-		n.act.coins = coin
-		n.act.walletRev = rev
+	bag, pending, err := n.s.dir.BagStatus(cid)
+	if err != nil {
+		return err
 	}
-	if bag, pending, err := n.s.dir.BagStatus(cid); err == nil {
-		n.act.bagRev, n.act.starterPending = bag, pending
-	}
+	n.act.coins, n.act.walletRev = coin, rev
+	n.act.bagRev, n.act.starterPending = bag, pending
+	return nil
 }
 
 func updateLimits(a *actor) {
@@ -347,6 +362,7 @@ func (n *nxConn) endPlay(disconnected bool) {
 		act.mapKey, act.x, act.y = p.Map, p.X, p.Y
 	}
 	if act != nil {
+		n.retryHuntProgress()
 		n.s.fieldHolds.store(act, n.s.cap.Tick())
 	}
 	n.act = nil
@@ -437,6 +453,7 @@ func (n *nxConn) step() {
 				n.savePlace()
 				n.noteLocked()
 				n.writeSnapshot()
+				n.notifyWolfPack()
 			}
 			moved = true
 		}
@@ -482,8 +499,12 @@ func (n *nxConn) step() {
 		// The socket and world run on separate timers. A late step may
 		// miss a multiple of four, so poll once when the list is due.
 		if tick := n.s.cap.Tick(); n.offered&contract.BitFieldUI != 0 && tick >= n.act.groundCheck {
+			if n.act.groundCheck == 0 {
+				n.sendGroundLocked()
+			} else {
+				n.refreshGroundLocked(groundPoll)
+			}
 			n.act.groundCheck = tick + 4
-			n.sendGroundLocked()
 		}
 		// Damage, repairs and forced returns can change the public row
 		// without a walking step. Coalesce them into a single fanout.
@@ -687,7 +708,7 @@ func (n *nxConn) settleCast(seg pendSeg, lands []landHit, hits []hitOut, side *k
 	// Roll each milestone in hit order, then persist the final hunt state
 	// before training or receipts, even when none of the kills gave XP.
 	if a.hunt.Beasts != beforeKills {
-		n.saveTrail()
+		n.saveKillProgress()
 	}
 	if reward.Practice {
 		before := a.charge
@@ -864,7 +885,11 @@ func (n *nxConn) onInteract(body []byte) {
 	if n.act.zoneKey == "grassland.farm" && cheb(n.act.x, n.act.y, 48, 48) <= 2 {
 		if n.act.hunt.Fangs < 5 {
 			n.act.hunt.Fang()
-			n.saveTrail()
+			if err := n.saveTrail(); err != nil {
+				n.act.hunt.Fangs--
+				n.write(wire.MsgReject, rejectBody(seq, nil, contract.CodeBusy, 0, 0))
+				return
+			}
 		}
 		n.writeSnapshot()
 		return
@@ -980,6 +1005,9 @@ func (n *nxConn) claimHuntBook(slot int) (bool, int) {
 	tpl, ok := n.s.pack.BookTemplate(a.job, slot)
 	if !ok {
 		return false, contract.CodeClosed
+	}
+	if !n.retryHuntProgress() {
+		return false, contract.CodeBusy
 	}
 	bag, stored, err := n.s.dir.ClaimHuntBook(n.aid, a.cid, n.conn, slot, tpl)
 	if err != nil {
@@ -1300,7 +1328,7 @@ func (n *nxConn) settleHuntKill(hit landHit) killSide {
 	n.recordHuntKill(hit)
 	side := n.payKill(hit)
 	if n.act.climb == nil {
-		n.saveTrail()
+		n.saveKillProgress()
 	}
 	return side
 }
@@ -1537,9 +1565,20 @@ func (n *nxConn) placeLoot(it groundItem, now int64) groundItem {
 	return n.s.spawnGround(it, now)
 }
 
+// Under groundMu, invalidate only the affected map. Scheduled expiry
+// needs no revision because each scan remembers its own next deadline.
+func (s *NxServer) changeGroundLocked(key string) {
+	if s.groundRev == nil {
+		s.groundRev = make(map[string]uint64)
+	}
+	s.groundSerial++
+	s.groundRev[key] = s.groundSerial
+}
+
 func (s *NxServer) spawnGround(it groundItem, now int64) groundItem {
 	s.groundMu.Lock()
 	defer s.groundMu.Unlock()
+	s.changeGroundLocked(it.MapKey)
 	if it.ID == 0 {
 		s.groundNext++
 		it.ID, it.Rev = s.groundNext, 1
@@ -1589,6 +1628,7 @@ func (s *NxServer) takeGround(id, rev, cid, pid int64, mapKey string, x, y, now 
 		return groundItem{}, contract.CodeOwner
 	}
 	s.ground = slices.Delete(s.ground, idx, idx+1)
+	s.changeGroundLocked(it.MapKey)
 	return it, 0
 }
 

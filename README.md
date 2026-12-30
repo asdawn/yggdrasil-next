@@ -1,5 +1,7 @@
 # 遗迹传说 · 设定与服务器
 
+[0.1.0-beta.1 客户端清单与联机说明](next/doc/Beta_1.md)
+
 从[跨仓库开发索引](REPOSITORIES.md)查找项目、克隆地址、旧路径和联调命令。工具可读取 [repositories.json](repositories.json)。在 VS Code 或 Cursor 中打开 [yggdrasil.code-workspace](yggdrasil.code-workspace) 可同时浏览七个仓库。
 
 | 仓库 | 职责 | 相对主仓库 | 入口 |

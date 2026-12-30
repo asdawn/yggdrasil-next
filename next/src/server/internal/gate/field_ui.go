@@ -344,13 +344,35 @@ func reserveGroundKinds(visible []groundChoice, order []int) []int {
 
 // 仅向协商过此功能的客户端发送完整替换列表。拾取时仍由 takeGround 重新验权。
 func (n *nxConn) sendGroundLocked() {
-	n.refreshGroundLocked(false)
+	n.refreshGroundLocked(groundNow)
 }
 
-func (n *nxConn) refreshGroundLocked(replay bool) {
+type groundRefresh byte
+
+const (
+	groundNow groundRefresh = iota
+	groundPoll
+	groundReplay
+)
+
+// Only the periodic poll can skip scanning. Explicit pickup, scene reset
+// and reselect must still reconstruct the page from the current items.
+type groundScan struct {
+	key   string
+	rev   uint64
+	party int64
+	scene uint32
+	x, y  int
+	coins bool
+}
+
+func (n *nxConn) refreshGroundLocked(mode groundRefresh) {
 	a := n.act
-	if a.climb != nil && a.lastGround == nil {
-		return
+	if a.climb != nil {
+		a.groundUntil = 0
+		if a.lastGround == nil {
+			return
+		}
 	}
 	pid, now := n.s.parties.partyOf(a.cid), int64(n.s.cap.Tick())
 	n.s.groundMu.Lock()
@@ -367,6 +389,14 @@ func (n *nxConn) refreshGroundLocked(replay bool) {
 	items := n.s.ground
 	if a.climb != nil {
 		items = nil
+	} else {
+		query := groundScan{key: a.mapKey, rev: n.s.groundRev[a.mapKey], party: pid, scene: a.scene, x: a.x, y: a.y, coins: coins}
+		if mode == groundPoll && now < a.groundUntil && query == a.groundScan {
+			n.s.groundMu.Unlock()
+			return
+		}
+		a.groundScan = query
+		a.groundUntil = now + groundLifeTick
 	}
 	for i := range items {
 		it := &items[i]
@@ -377,7 +407,10 @@ func (n *nxConn) refreshGroundLocked(replay bool) {
 		if d > reach {
 			continue
 		}
-		p, _ := it.priority(a.cid, pid, now)
+		p, boundary := it.priority(a.cid, pid, now)
+		// Include hidden drops. Their next protection boundary can make
+		// them visible without a new pickup, drop or movement.
+		a.groundUntil = min(a.groundUntil, boundary)
 		if p == 4 {
 			continue
 		}
@@ -417,11 +450,12 @@ func (n *nxConn) refreshGroundLocked(replay bool) {
 	if overflow != nil {
 		groundBuffers.Put(overflow)
 	}
-	if !replay && a.lastGround != nil && *a.lastGround == page {
+	if mode != groundReplay && a.lastGround != nil && *a.lastGround == page {
 		return
 	}
 	body, err := page.encode()
 	if err != nil {
+		a.groundUntil = 0
 		return
 	}
 	if page.count == 0 {

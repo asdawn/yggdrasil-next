@@ -198,8 +198,11 @@ func (row zoneRow) level(group int, name string, home [2]int) int {
 	return groupLevel(group, row.lo, row.hi)
 }
 
-// Populate 放出 公共区的常驻怪。王都和塔层不在这里。
-func Populate() []MobActor {
+// Populate 给离线回放提供正式地图的常驻怪，不含王都和塔层。
+func Populate() []MobActor { return PopulateField(nil) }
+
+// PopulateField 允许服务器在旧地图上保留可用的默认出生格。
+func PopulateField(walkable func(string, int, int) bool) []MobActor {
 	var out []MobActor
 	for _, row := range zoneRows() {
 		u, d := shapeUD(row.shape)
@@ -218,9 +221,15 @@ func Populate() []MobActor {
 			}
 			lv := row.level(gi, name, homes[gi])
 			for s := 0; s < n && s < len(mobSlot); s++ {
-				x := homes[gi][0] + mobSlot[s][0]
-				y := homes[gi][1] + mobSlot[s][1]
-				out = append(out, spawn(row.key, name, kind, lv, s, elite, x, y, homes[gi]))
+				home := homes[gi]
+				x := home[0] + mobSlot[s][0]
+				y := home[1] + mobSlot[s][1]
+				// 留出狮门到农田的第一段练级路，第三只乳狼从北侧单独接敌。
+				if row.key == "grassland.farm" && name == "乳狼" && s == 2 && (walkable == nil || walkable("grassland", 28, 36)) {
+					x, y = 28, 36
+					home = [2]int{x, y}
+				}
+				out = append(out, spawn(row.key, name, kind, lv, s, elite, x, y, home))
 			}
 		}
 		// The northern route bypasses the level-12 elite on the east road.

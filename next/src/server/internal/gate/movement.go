@@ -35,15 +35,20 @@ func (a *actor) resetLifeMotion() {
 	a.acc = 0
 	a.stepTicks, a.stepOffset = 0, 0
 	a.peerRefresh = true
-	a.casting = false
-	// Drop unresolved damage at the same recovery deadline as reconnect.
-	a.busyUntil, _ = a.committedRecovery()
-	a.segs = nil
-	a.embers = nil
+	a.stopFieldCast()
 	a.lastMobZone, a.groundCheck = "", 0
 	a.barrier, a.charge, a.lastSkill = 0, 0, 0
 	a.sheath = sheathShield{}
 	a.focus.Reset()
+}
+
+// Discard attacks that cannot follow the character into another instance.
+// Preserve the same committed action deadline as a field reconnect.
+func (a *actor) stopFieldCast() {
+	a.casting = false
+	a.busyUntil, _ = a.committedRecovery()
+	a.segs = nil
+	a.embers = nil
 }
 
 // A zone spans a horizontal field slot for the full map height. Check one

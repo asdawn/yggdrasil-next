@@ -126,10 +126,18 @@ func (s *NxServer) retire(e *mazeEvent, killingBlow uint32) {
 		// All visitors are evacuated together, even those still looting a
 		// different floor. Never renew the expiry or ownership windows.
 		s.groundMu.Lock()
+		for key := range floors {
+			delete(s.groundRev, key)
+		}
+		moved := false
 		for i := range s.ground {
 			if floors[s.ground[i].MapKey] {
 				s.ground[i].returnTo(e.Site)
+				moved = true
 			}
+		}
+		if moved {
+			s.changeGroundLocked(e.Site.Map)
 		}
 		s.groundMu.Unlock()
 	}

@@ -195,13 +195,16 @@ func (n *nxConn) travel(to gateLink) {
 		return
 	}
 	from := n.act.mapKey
+	if dataspec.Town(to.toMap) {
+		n.retryHuntProgress()
+	}
 	n.relocate(to)
 	if n.offered&contract.BitFieldUI == 0 {
 		return
 	}
 	a := n.act
 	switch {
-	case dataspec.Town(a.mapKey) && !dataspec.Town(from):
+	case dataspec.Town(a.mapKey) && !dataspec.Town(from) && !a.trailDirty:
 		n.notifyHuntBoard()
 	case shoalTooHigh(from, a.mapKey, a.level):
 		n.write(wire.MsgText, textBody(a.scene, 0, "浅海", "等级偏低，单独击杀无经验。走到(8,27)回林地。"))
@@ -239,10 +242,23 @@ func (n *nxConn) savePlace() {
 	_ = n.s.dir.SavePlace(n.act.cid, p.MapKey, p.X, p.Y, p.Board, p.HP, p.Layer)
 }
 
-func (n *nxConn) saveTrail() {
-	if n.act == nil {
-		return
+// Combat and loot have already resolved. Retry only the latest totals,
+// not the kill, teaching items, or party distribution.
+func (n *nxConn) saveKillProgress() {
+	first := !n.act.trailDirty
+	if n.saveTrail() != nil {
+		n.act.trailDirty = true
+		if first && n.offered&contract.BitFieldUI != 0 {
+			n.write(wire.MsgText, textBody(n.act.scene, 0, "猎证", "猎证暂未保存。下次击杀、回城或领书时重试。"))
+		}
 	}
+}
+
+func (n *nxConn) retryHuntProgress() bool {
+	return !n.act.trailDirty || n.saveTrail() == nil
+}
+
+func (n *nxConn) saveTrail() error {
 	kit := 0
 	if n.act.hunt.Book2 {
 		kit = 1
@@ -256,13 +272,17 @@ func (n *nxConn) saveTrail() {
 	if n.act.hunt.Book4 {
 		kit |= 8
 	}
-	_ = n.s.dir.SaveTrail(n.act.cid, n.act.hunt.Beasts, n.act.hunt.Fangs, kit|n.act.advances)
+	if err := n.s.dir.SaveTrail(n.act.cid, n.act.hunt.Beasts, n.act.hunt.Fangs, kit|n.act.advances); err != nil {
+		return err
+	}
+	n.act.trailDirty = false
+	return nil
 }
 
-func (n *nxConn) loadTrail() {
+func (n *nxConn) loadTrail() error {
 	hp, beasts, fangs, kit, err := n.s.dir.Trail(n.act.cid)
 	if err != nil {
-		return
+		return err
 	}
 	if hp > 0 && hp <= n.act.maxHP {
 		n.act.hp = hp
@@ -280,16 +300,13 @@ func (n *nxConn) loadTrail() {
 	}
 	n.act.hunt.Book3 = kit&4 != 0
 	n.act.hunt.Book4 = kit&8 != 0
+	return nil
 }
 
 func (s *NxServer) primeMobs() {
 	s.windTarget = make(map[int]int64)
-	for _, m := range night.Populate() {
+	for _, m := range night.PopulateField(s.walkable) {
 		if zoneAt(parentOf(m.Zone), m.X, m.Y) == m.Zone {
-			// 留出狮门到农田的第一段练级路，第三只乳狼从北侧单独接敌。
-			if m.Zone == "grassland.farm" && m.Level == 1 && m.Slot == 2 && s.walkable("grassland", 28, 36) {
-				m.X, m.Y, m.BornX, m.BornY, m.HomeX, m.HomeY = 28, 36, 28, 36, 28, 36
-			}
 			s.mobs = append(s.mobs, m)
 			if m.Slot == 0 && !m.Elite && night.OpenHunt(m.Zone) {
 				s.practiceSpots = append(s.practiceSpots, practiceSpot{m.Zone, m.Name, m.Level, m.X, m.Y})

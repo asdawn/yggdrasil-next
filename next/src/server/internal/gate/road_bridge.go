@@ -117,8 +117,8 @@ func (n *nxConn) enterRoad(alternate, well, vault bool) {
 	// must be republished on the first field tick after withdrawal.
 	a.lastGround, a.groundCheck = nil, 0
 	n.roadOcc, n.roadRecorded = room.occ, false
-	a.path, a.acc, a.casting, a.segs = nil, 0, false, nil
-	a.embers = nil
+	a.path, a.acc = nil, 0
+	a.stopFieldCast()
 	a.stepOffset = 0
 	n.noteLocked()
 }

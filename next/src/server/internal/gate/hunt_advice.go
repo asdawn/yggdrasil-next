@@ -109,6 +109,7 @@ type huntAdvice struct {
 	prisonSent   bool
 	citadelSent  bool
 	throneSent   bool
+	wolvesSent   bool
 	mediumSent   bool
 	returned     bool
 	detours      byte
@@ -200,6 +201,39 @@ func (n *nxConn) adviseDetour(tx, ty int) {
 	n.write(wire.MsgText, textBody(a.scene, 0, "路标", msg))
 }
 
+// Check a single upcoming tile after each real step. This handles a long
+// walk across a zone boundary without scanning the whole route or warning
+// about a turn the player has already cancelled.
+func (n *nxConn) notifyWolfPack() {
+	a := n.act
+	if a.job != 4 || a.level < 1 || a.level >= 5 || a.huntAdvice.wolvesSent || a.huntAdvice.returned ||
+		len(a.path) == 0 || n.offered&contract.BitFieldUI == 0 || a.maze.ID != 0 || a.climb != nil ||
+		a.layer != 0 || (a.zoneKey != "grassland.farm" && a.zoneKey != "grassland.ravine") {
+		return
+	}
+	step := a.path[min(14, len(a.path))-1]
+	if campAt(a.mapKey, step.x, step.y) || zoneAt(a.mapKey, step.x, step.y) != a.zoneKey {
+		return
+	}
+	s := n.s
+	blocked := func(x, y int) bool {
+		return zoneAt(a.mapKey, x, y) != a.zoneKey || !s.walkable(a.mapKey, x, y)
+	}
+	count := 0
+	s.fieldMu.Lock()
+	for _, i := range s.zoneMobs[a.zoneKey] {
+		m := &s.mobs[i]
+		if m.HP > 0 && m.Name == "野狼" && !m.Elite && !m.Returning && !m.Engaged() && m.CanFocus(step.x, step.y, blocked) {
+			count++
+		}
+	}
+	s.fieldMu.Unlock()
+	if count >= 4 {
+		a.huntAdvice.wolvesSent = true
+		n.write(wire.MsgText, textBody(a.scene, 0, "路标", "前方有四只野狼。锁定一只打到底，或先去农田(24,32)打乳狼。"))
+	}
+}
+
 // Leave clearance for both dig guards and clickable entrance pins.
 func (s *NxServer) digNearDetour(key string, x, y int) bool {
 	s.fieldMu.Lock()
@@ -240,7 +274,7 @@ func (n *nxConn) notifyHuntReturn(now, overkill int) {
 	a.huntAdvice.returned = true
 	var hint string
 	switch {
-	case a.job == 4 && a.level < 5 && (a.zoneKey == "grassland.farm" || a.zoneKey == "grassland.ravine"):
+	case !a.huntAdvice.wolvesSent && a.job == 4 && a.level < 5 && (a.zoneKey == "grassland.farm" || a.zoneKey == "grassland.ravine"):
 		hint = "先去农田(24,32)打乳狼。遇狼群，锁定一只打到底。"
 	case a.level >= 110 && a.bigDoseGain > overkill && now < a.pots.HPUntil:
 		medium, _ := night.PotionOf(potHP + 1)

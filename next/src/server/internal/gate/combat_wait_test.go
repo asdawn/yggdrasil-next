@@ -12,6 +12,7 @@ import (
 func expectCombatWait(t *testing.T, n *nxConn, skill, target uint32, code int, basic, spell uint16) {
 	t.Helper()
 	seq := n.act.seq + 1
+	now := int64(n.s.cap.Tick())
 	sendFieldAction(t, n, target, skill)
 	fields := leapFrame(t, n, wire.MsgReject)
 	for tag, expected := range map[byte]uint32{1: seq, 10: skill, 11: target, 12: n.act.scene} {
@@ -28,10 +29,8 @@ func expectCombatWait(t *testing.T, n *nxConn, skill, target uint32, code int, b
 	if !ok || retry != 0 || fields[8].Val != nil || n.act.seq != seq {
 		t.Fatal("combat rejection must consume one sequence and never resemble an invitation retry")
 	}
-	for _, tag := range []byte{14, 15} {
-		if stamp, ok := wire.U32(fields[tag]); !ok || stamp != 0 {
-			t.Fatal("stopped clock requires an explicit zero timestamp", tag)
-		}
+	if stamp, ok := qOf(fields, 14); !ok || stamp != now {
+		t.Fatalf("expected explicit server tick %d, got %d (present=%v)", now, stamp, ok)
 	}
 }
 

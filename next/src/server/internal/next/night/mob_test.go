@@ -44,6 +44,30 @@ func TestMobDistributionAndRefresh(t *testing.T) {
 	}
 }
 
+func TestFarmWolfPositions(t *testing.T) {
+	check := func(mobs []MobActor, x, y, hx, hy int) {
+		t.Helper()
+		for _, m := range mobs {
+			if m.Zone != "grassland.farm" || m.Name != "乳狼" || m.Slot != 2 {
+				continue
+			}
+			if m.X != x || m.Y != y || m.BornX != x || m.BornY != y || m.HomeX != hx || m.HomeY != hy {
+				t.Fatal("spawn", m)
+			}
+			m.X, m.Y = 24, 30
+			m.Hurt(0, m.HP)
+			m.Tick(240, 0, 0, 0, false, nil)
+			if m.HP != m.Max || m.X != x || m.Y != y {
+				t.Fatal("respawn", m)
+			}
+			return
+		}
+		t.Fatal("third wolf missing")
+	}
+	check(Populate(), 28, 36, 28, 36)
+	check(PopulateField(func(key string, x, y int) bool { return key != "grassland" || x != 28 || y != 36 }), 26, 32, 24, 32)
+}
+
 func TestShoalProgression(t *testing.T) {
 	// Keep the 99 and 106 alternatives and the 120 elite. A 105-109
 	// character previously had only ranged water spirits within five levels.

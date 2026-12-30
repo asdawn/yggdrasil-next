@@ -37,6 +37,11 @@ func (n *nxConn) claimPlayer(cid, rev int64, take bool) (directory.Outcome, stri
 	if !compatible {
 		return directory.Outcome{Code: contract.CodeCaps}, "", nil
 	}
+	// Keep the current player in control if the replacement would load
+	// an older kill count and replay personal rewards.
+	if old != nil && old.act != nil && old.act.cid == cid && !old.retryHuntProgress() {
+		return directory.Outcome{Code: contract.CodeBusy}, "", nil
+	}
 	out, err := s.dir.SelectWithCaps(n.aid, cid, rev, take, n.conn, n.offered&contract.SupportedCaps)
 	if err != nil || !out.OK || old == nil || old.conn != out.Replaced || old.act == nil || old.act.cid != cid {
 		return out, "", err
