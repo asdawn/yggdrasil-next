@@ -191,6 +191,10 @@ func TestHandPairFragmentedGrid(t *testing.T) {
 }
 
 func TestHandPairFamilies(t *testing.T) {
+	if !MatchingHands(1090001, 1011001) || MatchingHands(1090001, 1012001) {
+		t.Fatal("hero sword/shield")
+	}
+
 	for j := 1; j <= 6; j++ {
 		for k := 1; k <= 6; k++ {
 			if MatchingHands(1000001+j*1000, 1010200+k*1000) != (j == k) {
@@ -203,7 +207,7 @@ func TestHandPairFamilies(t *testing.T) {
 			t.Fatal("bow", tpl)
 		}
 	}
-	for _, tpl := range []int{0, 1001000, 1001201, 1021001, 1074039, 1090001} {
+	for _, tpl := range []int{0, 1001000, 1001201, 1021001, 1074039, 1090002} {
 		for k := 1; k <= 6; k++ {
 			if MatchingHands(tpl, 1010001+k*1000) {
 				t.Fatal("invalid pair", tpl, k)

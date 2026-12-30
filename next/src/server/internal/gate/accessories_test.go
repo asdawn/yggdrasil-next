@@ -94,8 +94,8 @@ func TestAccessoryStats(t *testing.T) {
 		}
 		a.job = 90
 		a.loadEquipment([]nxstore.Holding{item(8, 1061001), item(10, 1062001)}, rules)
-		if a.accessories != (accessoryBonus{}) {
-			t.Fatal("changed hero")
+		if a.accessories == (accessoryBonus{}) {
+			t.Fatal("hero lost accessory bonuses")
 		}
 	}
 }

@@ -113,7 +113,7 @@ func TestEquipFromBag(t *testing.T) {
 	wear(issue(1012011), 2, false)
 }
 
-func TestHeroFixedOutfit(t *testing.T) {
+func TestHeroBoundOutfit(t *testing.T) {
 	_, db, players := mazeFixture(t)
 	op := make([]byte, 16)
 	op[0] = 16
@@ -132,8 +132,28 @@ func TestHeroFixedOutfit(t *testing.T) {
 			t.Fatal("hero outfit", h)
 		}
 		if _, err := db.MoveItem(hero.CID, nxstore.ItemMove{Verb: 3, From: nxstore.BoxEquip, Slot: h.Slot,
-			To: nxstore.BoxBag, IID: h.IID, Revision: h.Rev}); err != nxstore.ErrBound {
-			t.Fatal("hero preset must stay equipped", h.Tpl, err)
+			To: nxstore.BoxBag, IID: h.IID, Revision: h.Rev}); err != nil {
+			t.Fatal("hero can put gear away", h.Tpl, err)
+		}
+		bag, err := db.Holdings(hero.CID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, row := range bag {
+			if row.IID != h.IID {
+				continue
+			}
+			found = true
+			if row.Container != nxstore.BoxBag || row.Bind != nxstore.BindStarter {
+				t.Fatal(row)
+			}
+			if _, err := db.MoveItem(hero.CID, nxstore.ItemMove{Verb: 2, From: nxstore.BoxBag, Slot: row.Slot, To: nxstore.BoxEquip, Target: h.Slot, IID: row.IID, Revision: row.Rev, Wearer: &nxstore.Wearer{Job: 90, Level: 1}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !found {
+			t.Fatal("lost starter gear")
 		}
 	}
 }

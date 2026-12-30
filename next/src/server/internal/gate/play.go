@@ -1900,11 +1900,21 @@ func (n *nxConn) onPrice(body []byte) {
 			}
 			price, ok = nxstore.DewPrice, true
 		}
-		if !ok || npc != potNPC {
+		site := ".potion"
+		if unitPrice, gear := nxstore.SmithPrice(int(object)); gear && object == int64(int(object)) {
+			if npc != smithNPC || qty != 1 {
+				n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeRange, 0, 0))
+				return
+			}
+			price, ok, site = unitPrice, true, ".smith"
+		} else if object == nxstore.TownScroll {
+			price, ok = nxstore.ScrollPrice, true
+		}
+		if !ok || (site == ".potion" && npc != potNPC) {
 			n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeClosed, 0, 0))
 			return
 		}
-		if !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+".potion") {
+		if !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+site) {
 			n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeRange, 0, 0))
 			return
 		}
@@ -2110,7 +2120,8 @@ func (n *nxConn) onConfirm(body []byte) {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeClosed, 0, 0))
 		return
 	}
-	if kind == 3 || kind == guardRecipe {
+	_, smithPurchase := nxstore.SmithPrice(int(n.act.quoteObj))
+	if kind == 3 || kind == guardRecipe || (kind == 1 && smithPurchase) {
 		if !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+".smith") {
 			n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeRange, 0, 0))
 			return

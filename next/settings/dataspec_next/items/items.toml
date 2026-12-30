@@ -257,6 +257,13 @@ kind = 2
 stack = 99
 
 [[item]]
+id = 2100030
+key = "scroll.town"
+name = "回城卷轴"
+kind = 2
+stack = 99
+
+[[item]]
 id = 2200012
 key = "book.1.2"
 name = "战士第2书"

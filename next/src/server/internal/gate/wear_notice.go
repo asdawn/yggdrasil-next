@@ -87,7 +87,7 @@ func (seen *wearReport) update(rows []nxstore.Holding) string {
 
 func (n *nxConn) notifyWear(rows []nxstore.Holding) {
 	const required = contract.BitFieldUI | contract.BitItems
-	if n.offered&required != required || n.act.job == 90 {
+	if n.offered&required != required {
 		return
 	}
 	if msg := n.act.wear.update(rows); msg != "" {

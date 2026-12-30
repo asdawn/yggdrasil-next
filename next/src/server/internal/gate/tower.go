@@ -101,13 +101,9 @@ func regionLoot(zone string, job, wearer, level int, elite bool, roll func(strin
 			id = 2000031 + roll("region.rune")*6/night.B
 		case "white_job":
 			// One regional piece, independent of any common gear roll.
-			// Heroes have a fixed kit but may share normal field gear.
-			if job < 1 || job > 5 && job != 90 {
+			school := nxstore.GearJob(job)
+			if school < 1 || school > 5 {
 				continue
-			}
-			school := job
-			if school == 90 {
-				school = 1 + roll("region.white.school")*5/night.B
 			}
 			family := [...]int{0, 1, 3, 2, 4, 5}[school]
 			if roll("region.white.hand") >= night.B/2 {

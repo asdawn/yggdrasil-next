@@ -45,7 +45,7 @@ func TestStarterEquipmentAndHunt(t *testing.T) {
 func TestRestoringKnight(t *testing.T) {
 	a := &actor{job: 90, level: 9}
 	a.recordBeast()
-	if len(fieldGear(a, 9, nil)) != 0 || learnedMask(a) != 1 {
+	if len(fieldGear(a, 9, nil)) != 1 || fieldGear(a, 9, nil)[0].Tpl != 1001009 || learnedMask(a) != 1 {
 		t.Fatal("early hero gear or skill")
 	}
 	a.level = 10

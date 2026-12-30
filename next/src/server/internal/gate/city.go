@@ -690,6 +690,10 @@ func (n *nxConn) onItem(body []byte) {
 	verb, iid, revision := request.verb, request.iid, request.revision
 	srcBox, srcSlot := request.srcBox, request.srcSlot
 	dstBox, dstSlot := request.dstBox, request.dstSlot
+	if verb == 20 {
+		n.useTownScroll(request)
+		return
+	}
 	if verb == 16 || verb == 17 {
 		announcement = n.useTreasure(verb, srcBox, int(srcSlot), iid, revision)
 		return
@@ -860,6 +864,12 @@ func (n *nxConn) writeAxes() {
 		b.U32(12, uint32(pending[i]))
 		b.U32(13, uint32(naked[i]+eff[i]))
 		b.U32(14, uint32(free))
+		if i == 0 {
+			power, _ := n.act.attack()
+			b.U32(15, uint32(power))
+			b.U32(16, uint32(n.act.arm))
+			b.U16(17, uint16(fieldLuck(n.act)))
+		}
 		out, _ := b.Bytes()
 		n.write(wire.MsgAxes, out)
 	}
@@ -1154,6 +1164,8 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	case 13:
 		// The powder preview confirms one piece and has no destination.
 		ok = r.qty == 1 && mode == 0
+	case 20:
+		ok = r.qty >= 1 && r.qty <= 99 && mode == 0 && r.srcBox == nxstore.BoxBag && r.iid > 0 && r.revision > 0 && r.dstBox == 0 && r.dstSlot == 0 && r.q16 == 0 && r.q22 == 0
 	case 18, 19:
 		validQty := r.verb == 18 && r.qty == 0 || r.verb == 19 && r.qty == 1
 		ok = validQty && mode == 0 && r.q16 == 0 && r.q22 == 0

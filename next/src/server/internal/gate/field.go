@@ -762,7 +762,7 @@ func (n *nxConn) hurt(dmg int) {
 	}
 	overkill := dmg - a.hp
 	down := overkill >= 0
-	hit := nxstore.FieldImpact{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: a.hp - dmg, Layer: a.layer, CampPenalty: down && a.level > 20 && a.job != 90}
+	hit := nxstore.FieldImpact{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: a.hp - dmg, Layer: a.layer, CampPenalty: down && a.level > 20}
 	if a.climb != nil {
 		hit.X, hit.Y = 48, 32
 	}
@@ -782,7 +782,7 @@ func (n *nxConn) hurt(dmg int) {
 	}
 	var rev int64
 	var err error
-	if hit.CampPenalty || (a.job != 90 && a.wearableArmour) {
+	if hit.CampPenalty || a.wearableArmour {
 		hit.Roll = night.Basis(a.cid, 0, int(n.s.cap.Tick()), "item.wear")
 		rev, err = n.s.dir.SaveImpact(a.cid, hit)
 	} else {

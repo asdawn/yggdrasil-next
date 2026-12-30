@@ -10,7 +10,7 @@ type accessoryBonus struct{ life, mana, luck int }
 func (a *actor) equipmentLuck() int { return a.runes.luck + a.accessories.luck }
 
 func (a *actor) addAccessory(h nxstore.Holding) {
-	if a.job == 90 || h.MaxDur <= 0 || h.Dur <= 0 || !nxstore.FieldAccessory(h) || !canEquip(h.Tpl, a.job, a.level, h.Slot) {
+	if h.MaxDur <= 0 || h.Dur <= 0 || !nxstore.FieldAccessory(h) || !canEquip(h.Tpl, a.job, a.level, h.Slot) {
 		return
 	}
 	value := 5 + h.Tpl%1000

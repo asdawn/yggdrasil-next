@@ -123,7 +123,7 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 		q.Costs[0] = GuardCost{Tpl: HarmonyShard, Qty: 3}
 	case recipe == PatternRecipe:
 		// Spare bound tower and throne patterns are also usable on a
-		// fixed hero outfit. Never spend tradable stock on this exchange.
+		// hero character. Never spend tradable stock on this exchange.
 		minBind = BindStarter
 		q.Costs[0] = GuardCost{Tpl: GuardPattern, Qty: 4}
 	case RuneRecipe(recipe):
@@ -135,8 +135,6 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 			q.Fee, q.Second = 3000, q.Tpl+1
 			q.Costs[0] = GuardCost{Tpl: GuardTpl(recipe - 10), Qty: 1}
 		}
-	case !normal:
-		return q, ErrUnmet // hero outfits cannot use crafted equipment
 	case recipe == FeatherRecipe:
 		q.Grade, q.Fee = 1, 10000
 		q.Costs = [2]GuardCost{{Tpl: ForestFeather, Qty: 3}, {Tpl: RunePowder, Qty: 4}}

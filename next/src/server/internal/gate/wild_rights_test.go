@@ -237,7 +237,7 @@ func TestWildRewardSource(t *testing.T) {
 	}
 }
 
-func TestWildHeroFirstKillKeepsOpeningWeapon(t *testing.T) {
+func TestWildHeroFirstKillGetsPersonalSword(t *testing.T) {
 	hero, hunter := heroFieldFixture(t)
 	s, first, last := hero.s, hunter.act, hero.act
 	first.hunt.Beasts = 14
@@ -263,13 +263,12 @@ func TestWildHeroFirstKillKeepsOpeningWeapon(t *testing.T) {
 		var weapons, gems int
 		for _, it := range hero.payKill(hit).drops {
 			switch it.Tpl {
-			case want.Tpl:
+			case night.Gear(1, 2):
 				weapons++
-				checkRights(t, s, it, first.cid, 0, 1)
-				checkRights(t, s, it, last.cid, 0, 4)
-				t.Logf("eid=%d grade=%d +%d, opening roll grade=%d +%d", hit.eid, it.Grade, it.Plus, want.Grade, want.Plus)
-				if it.Grade != want.Grade || it.Plus != want.Plus {
-					t.Error("hero first kill downgraded someone else's weapon")
+				checkRights(t, s, it, last.cid, 0, 1)
+				checkRights(t, s, it, first.cid, 0, 4)
+				if it.Grade != 1 || it.Plus != 0 {
+					t.Fatal("first weapon", it, want)
 				}
 			case nxstore.GemLife:
 				gems++
@@ -294,7 +293,7 @@ func TestWildHeroFinisherSamples(t *testing.T) {
 		return night.Grant{}
 	}
 	hero := actor{job: contract.HeroJob, cid: 2, level: 1, sex: 2}
-	hero.hunt.Beasts = 1
+	hero.hunt.Beasts = 14 // ordinary kill outside the personal milestones
 	for _, elite := range []bool{false, true} {
 		var weapons, changed int
 		for job := 1; job <= 5; job++ {

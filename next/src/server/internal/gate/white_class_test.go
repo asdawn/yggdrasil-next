@@ -16,7 +16,7 @@ func TestWhiteClassPool(t *testing.T) {
 	}{
 		{"grassland.quarry", 25, 1500}, {"cave.horn", 50, 2000}, {"wasteland.prison", 180, 1800},
 	} {
-		for job, base := range map[int]int{1: 1, 2: 3, 3: 2, 4: 4, 5: 5, 90: 0} {
+		for job, base := range map[int]int{1: 1, 2: 3, 3: 2, 4: 4, 5: 5, 90: 1} {
 			hits := map[int]int{}
 			for i := 0; i < night.B; i++ {
 				roll := func(domain string) int {
@@ -42,11 +42,7 @@ func TestWhiteClassPool(t *testing.T) {
 						}
 						k := (g.Tpl - 1000000) / 1000
 						hits[k]++
-						if job == 90 {
-							if k%10 < 1 || k%10 > 5 || canEquip(g.Tpl, job, 200, k/10+1) {
-								t.Fatal("hero or closed job", g)
-							}
-						} else if !canEquip(g.Tpl, job, tc.level, k/10+1) {
+						if !canEquip(g.Tpl, job, tc.level, k/10+1) {
 							t.Fatal("wrong school", job, g)
 						}
 					}
@@ -55,16 +51,7 @@ func TestWhiteClassPool(t *testing.T) {
 					}
 				}
 			}
-			if job == 90 {
-				if len(hits) != 10 {
-					t.Fatal("hero pool", hits)
-				}
-				for k := 1; k <= 5; k++ {
-					if hits[k] != tc.bp/10 || hits[k+10] != tc.bp/10 {
-						t.Fatal("hero weights", hits)
-					}
-				}
-			} else if len(hits) != 2 || hits[base] != tc.bp/2 || hits[base+10] != tc.bp/2 {
+			if len(hits) != 2 || hits[base] != tc.bp/2 || hits[base+10] != tc.bp/2 {
 				t.Fatal("weights", tc, job, hits)
 			}
 			t.Logf("zone=%s job=%d eligible=%d/%d hits=%v", tc.zone, job, tc.bp, night.B, hits)
@@ -189,8 +176,8 @@ func TestWhiteClassHeroTransfer(t *testing.T) {
 			h = it
 		}
 	}
-	if _, err := db.MoveItem(a.cid, nxstore.ItemMove{Verb: 2, From: nxstore.BoxBag, Slot: h.Slot, To: nxstore.BoxEquip, Target: 2, IID: h.IID, Revision: h.Rev}); err != nxstore.ErrBound {
-		t.Fatal("changed hero preset", err)
+	if !canEquip(h.Tpl, 90, 200, 2) {
+		t.Fatal("hero shield", h)
 	}
 	if _, err := db.MoveVault(n.aid, a.cid, nxstore.VaultMove{From: nxstore.BoxBag, To: nxstore.BoxShared, Slot: h.Slot, IID: h.IID, Revision: h.Rev}); err != nil {
 		t.Fatal("deposit", err)

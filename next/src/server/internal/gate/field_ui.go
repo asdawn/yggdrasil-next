@@ -48,10 +48,12 @@ func fieldGear(a *actor, level int, items []night.Grant) []night.Grant {
 }
 
 func weaponMilestone(job, kills int) bool {
+	job = nxstore.GearJob(job)
 	return job >= 1 && job <= 5 && (kills == 1 || kills > 0 && kills%10 == 0)
 }
 
 func fieldWeapon(job, wearer, kills, level int, items []night.Grant) []night.Grant {
+	job = nxstore.GearJob(job)
 	if job < 1 || job > 5 {
 		return items
 	}
@@ -85,7 +87,8 @@ func fieldWeapon(job, wearer, kills, level int, items []night.Grant) []night.Gra
 // through 50, then every 40. The first piece fits immediately.
 func armourDrop(a *actor, level int) (night.Grant, bool) {
 	kills := int(a.hunt.Beasts)
-	if a.job < 1 || a.job > 5 || kills < 1 {
+	job := nxstore.GearJob(a.job)
+	if job < 1 || job > 5 || kills < 1 {
 		return night.Grant{}, false
 	}
 	piece := (kills - 1) / 3
@@ -106,7 +109,7 @@ func armourDrop(a *actor, level int) (night.Grant, bool) {
 		return night.Grant{}, false
 	}
 	// Chest, gloves, legs, boots, helmet. Use the existing item catalogue.
-	base := [...]int{0, 41, 31, 51, 31, 51, 31}[a.job]
+	base := [...]int{0, 41, 31, 51, 31, 51, 31}[job]
 	return night.Grant{Tpl: night.Gear(base+(piece+1)%5, max(1, min(level, a.level, 200)))}, true
 }
 

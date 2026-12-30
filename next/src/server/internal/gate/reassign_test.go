@@ -193,7 +193,7 @@ func TestReassignDeclinesAndOldClient(t *testing.T) {
 		job            int
 		field, pending bool
 		want           byte
-	}{{1, true, false, 95}, {90, true, false, 78}, {1, true, true, 127}, {90, true, true, 110}, {1, false, true, 0}} {
+	}{{1, true, false, 95}, {90, true, false, 95}, {1, true, true, 127}, {90, true, true, 127}, {1, false, true, 0}} {
 		a.job, a.starterPending = check.job, check.pending
 		n.offered = contract.SupportedCaps
 		if !check.field {

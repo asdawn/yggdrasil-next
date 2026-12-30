@@ -184,8 +184,8 @@ func TestHeroTemplate(t *testing.T) {
 			}
 			delete(want, it.Tpl)
 		}
-		if _, err := dir.Relocate(p.CID, 3, nxstore.BoxEquip, 1, nxstore.BoxBag, 0); !errors.Is(err, nxstore.ErrBound) {
-			t.Fatal("unlocked outfit", err)
+		if _, err := dir.Relocate(p.CID, 3, nxstore.BoxEquip, 1, nxstore.BoxBag, 0); err != nil {
+			t.Fatal("put away bound sword", err)
 		}
 	}
 }

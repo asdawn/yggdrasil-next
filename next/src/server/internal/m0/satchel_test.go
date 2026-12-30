@@ -664,7 +664,10 @@ func TestSatchelNewHeroAndLegacy(t *testing.T) {
 				t.Fatal("hero")
 			}
 			writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag, 3, nxstore.BoxEquip, 1, nxstore.BoxBag, ^uint32(0), fieldQ(t, cell.Body, 11), fieldQ(t, cell.Body, 13), 1))
-			waitCode(t, c, contract.CodeBound)
+			updated := waitID(t, c, wire.MsgSelf)
+			if fieldQ(t, updated.Body, 25) != bag+1 {
+				t.Fatal("hero bag revision on unequip")
+			}
 		} else {
 			writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag, 18, nxstore.BoxBag, 0, nxstore.BoxBag, 0, 0, 0, 0))
 			waitCode(t, c, contract.CodeClosed)

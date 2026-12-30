@@ -173,7 +173,7 @@ func TestHarmonyHeroAndClientCapabilities(t *testing.T) {
 	n.onPrice(forgeRequest(a, 501, 2, 1))
 	check(contract.CodeFormat)
 	n.onPrice(forgeRequest(a, 532, 1, 1))
-	check(contract.CodeClosed)
+	check(contract.CodeUnmet)
 	n.onPrice(forgeRequest(a, 501, 1, 1))
 	leapFrame(t, n, wire.MsgQuote)
 	leapFrame(t, n, wire.MsgCost)

@@ -43,8 +43,8 @@ func TestPrototypeCatalog(t *testing.T) {
 	}
 	// PC next/doc/hud/satchel/grid.js size(id,slot,kind), including the
 	// 36 elven entries. Sorted by numeric template ID with LF line endings.
-	const want = "bcb7d183bfcef9ac8eb144b3e2815ac6c7ab1e3c22b4d6818429bb75c95bf453"
-	if got := fmt.Sprintf("%x", h.Sum(nil)); got != want || len(ids) != 7501 {
+	const want = "5a5f8629d7f4ead35da46953af6ba85664805996edaa3021208aa5f3eeda99d7"
+	if got := fmt.Sprintf("%x", h.Sum(nil)); got != want || len(ids) != 7502 {
 		t.Fatal("PC and server templates differ", len(ids), got)
 	}
 	if _, ok := c.Size(1); ok {

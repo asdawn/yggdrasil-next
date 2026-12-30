@@ -13,6 +13,9 @@ func MatchingHands(main, off int) bool {
 		return false
 	}
 	family := main / 1000
+	if main == 1090001 {
+		family = 1001
+	}
 	if main == SpineBow || family == 1022 || family == 1023 {
 		family = 1002
 	}

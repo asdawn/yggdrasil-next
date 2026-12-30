@@ -143,7 +143,7 @@ func TestForestFeatherFullLegacyBag(t *testing.T) {
 	}
 }
 
-func TestForestFeatherFixedOutfit(t *testing.T) {
+func TestForestFeatherHero(t *testing.T) {
 	d, aid, _, _, _, _ := vaultFixture(t, t.TempDir())
 	op := []byte("featherhero00001")
 	who, err := d.CreatePerson(aid, op, op, Person{Name: "Feather", Track: contract.TrackHero, Look: 16, Sex: 2, Job: contract.HeroJob, Level: 180, MapKey: "royalia"}, 1090001, 1)
@@ -156,13 +156,13 @@ func TestForestFeatherFixedOutfit(t *testing.T) {
 	if _, _, err := d.GrantCoin(cid, 10000); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.QuoteGuard(cid, 531); !errors.Is(err, ErrUnmet) {
-		t.Fatal("fixed outfit quote", err)
+	if _, err := d.QuoteGuard(cid, 531); err != nil {
+		t.Fatal("hero quote", err)
 	}
 	if _, err := d.GiveDrop(cid, FeatherCloak, 0, 1, 0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.MoveItem(cid, satchelMove(t, d, cid, guardItem(t, d, cid, FeatherCloak, 0), 2, BoxEquip, 11)); !errors.Is(err, ErrBound) {
-		t.Fatal("fixed outfit changed", err)
+	if _, err := d.MoveItem(cid, satchelMove(t, d, cid, guardItem(t, d, cid, FeatherCloak, 0), 2, BoxEquip, 11)); err != nil {
+		t.Fatal("hero cloak swap", err)
 	}
 }

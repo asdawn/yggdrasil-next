@@ -422,11 +422,21 @@ func TestSatchelHeroBound(t *testing.T) {
 		t.Fatal(items, err)
 	}
 	for _, h := range items {
-		if _, err := d.MoveItem(r.CID, satchelMove(t, d, r.CID, h, 3, BoxBag, satchel.Auto)); err != ErrBound {
-			t.Fatal("hero gear moved", h, err)
+		if _, err := d.MoveItem(r.CID, satchelMove(t, d, r.CID, h, 3, BoxBag, satchel.Auto)); err != nil {
+			t.Fatal(err)
 		}
-	}
-	if got, err := d.Holdings(r.CID); err != nil || !slices.Equal(got, items) {
-		t.Fatal("hero outfit changed", got, err)
+		rows, err := d.Holdings(r.CID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		i := slices.IndexFunc(rows, func(now Holding) bool { return now.IID == h.IID })
+		if i < 0 || rows[i].Container != BoxBag || rows[i].Bind != BindStarter || !storable(h.Tpl, h.Bind, h.Grade, false) || storable(h.Tpl, h.Bind, h.Grade, true) {
+			t.Fatal(rows)
+		}
+		m := satchelMove(t, d, r.CID, rows[i], 2, BoxEquip, h.Slot)
+		m.Wearer = &Wearer{Job: 90, Level: 1}
+		if _, err := d.MoveItem(r.CID, m); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

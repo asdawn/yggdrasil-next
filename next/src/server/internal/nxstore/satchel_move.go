@@ -168,9 +168,6 @@ func (d *DB) moveSatchel(tx *sql.Tx, cid int64, move ItemMove, state bagState) (
 	var hands handPair
 	var source int
 	for _, h := range items {
-		if move.Verb != 1 && h.Container == BoxEquip && h.Tpl == 1090001 {
-			return 0, ErrBound
-		}
 		if h.IID == move.IID && h.Rev == move.Revision && int64(h.Container) == move.From && h.Slot == move.Slot {
 			found = true
 			source = h.Tpl

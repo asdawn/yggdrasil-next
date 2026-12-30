@@ -141,7 +141,7 @@ func TestGuardQuoteRequirements(t *testing.T) {
 		mapKey      string
 		ui, enabled bool
 	}{
-		{1, "royalia", true, true}, {90, "royalia", true, false}, {3, "royalia", false, false}, {1, "grassland", true, false},
+		{1, "royalia", true, true}, {90, "royalia", true, true}, {3, "royalia", false, false}, {1, "grassland", true, false},
 	} {
 		a.job, a.mapKey = check.job, check.mapKey
 		n.offered = contract.SupportedCaps

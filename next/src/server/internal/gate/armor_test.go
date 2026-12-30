@@ -9,7 +9,7 @@ func TestArmourDrops(t *testing.T) {
 			a.recordBeast()
 			slot := map[int]int{1: 4, 4: 5, 7: 6, 10: 7, 13: 3, 20: 4, 30: 5}[kill]
 			grant, ok := armourDrop(a, 13)
-			if ok != (slot != 0 && job != 90) || ok && !canEquip(grant.Tpl, job, a.level, slot) {
+			if ok != (slot != 0) || ok && !canEquip(grant.Tpl, job, a.level, slot) {
 				t.Fatalf("job %d kill %d unexpected drop %+v", job, kill, grant)
 			}
 		}

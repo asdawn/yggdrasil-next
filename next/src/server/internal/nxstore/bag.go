@@ -214,6 +214,22 @@ func (d *DB) SetDur(iid int64, dur int) error {
 // stacks in slot order, then use at most one new slot.
 // The purchase transaction also rolls back partial fills on ErrSpace.
 func (d *DB) addPurchase(tx *sql.Tx, cid int64, tpl, qty int) error {
+	// Equipment is never stacked, including two copies of the same blade.
+	if tpl >= 1000000 && tpl < 2000000 {
+		if _, ok := SmithPrice(tpl); !ok || qty != 1 {
+			return ErrRange
+		}
+		slot, err := d.freeBag(tx, cid, tpl, 1)
+		if err != nil {
+			return err
+		}
+		iid, err := d.alloc(tx)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec("INSERT INTO holding(iid,cid,tpl,slot,rev,bind,container,qty,dur,max_dur,grade) VALUES(?,?,?,?,1,0,?,1,1000,1000,1)", iid, cid, tpl, slot, BoxBag)
+		return err
+	}
 	bind := 0
 	if tpl == ReassignDew {
 		bind = BindStarter
@@ -418,7 +434,7 @@ func stackCapacity(tpl int) int {
 		return 999
 	case tpl == GoldCoin || tpl >= 2000031 && tpl <= 2000036 || tpl >= 2100101 && tpl <= 2100130:
 		return 999
-	case tpl >= 2100001 && tpl <= 2100003, tpl >= 2100011 && tpl <= 2100013, tpl == 2100021, tpl == 2000050:
+	case tpl >= 2100001 && tpl <= 2100003, tpl >= 2100011 && tpl <= 2100013, tpl == 2100021, tpl == TownScroll, tpl == 2000050:
 		return shopStack
 	}
 	return 1
@@ -737,10 +753,6 @@ func (d *DB) MoveItem(cid int64, move ItemMove) (bag int64, err error) {
 		if err = rows.Scan(&it.iid, &it.tpl, &it.box, &it.slot, &it.bind, &it.rev, &it.grade); err != nil {
 			rows.Close()
 			return 0, err
-		}
-		if (srcBox == BoxEquip || dstBox == BoxEquip) && it.box == BoxEquip && it.tpl == 1090001 {
-			rows.Close()
-			return 0, ErrBound
 		}
 		if it.box == BoxEquip {
 			hands.worn(it.slot, it.tpl, it.iid)

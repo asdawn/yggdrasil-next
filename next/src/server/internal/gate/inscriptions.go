@@ -258,9 +258,10 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 	// A guaranteed weapon replaces the random weapon slot. Keep exactly
 	// one roll, fitted to the player reaching this personal milestone.
 	milestone := weaponMilestone(a.job, int(a.hunt.Beasts))
+	job = nxstore.GearJob(job)
 	weaponJob := job
 	if milestone {
-		weaponJob = a.job
+		weaponJob = nxstore.GearJob(a.job)
 	}
 	coin, items := night.KillGrants(elite, level, weaponJob, roll("gear"), roll("quality"), roll("pot"), luck)
 	if milestone {
@@ -285,8 +286,7 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 		if it.Grade == 0 {
 			items[i].Grade = 1
 		}
-		// Only a guaranteed starter set is plain. A hero's first kill
-		// can still drop the opener's randomly rolled weapon.
+		// All first-kill starter sets are plain and personal.
 		if milestone && a.hunt.Beasts == 1 {
 			items[i].Grade = 1
 			continue

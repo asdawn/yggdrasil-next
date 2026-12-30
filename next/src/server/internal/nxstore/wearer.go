@@ -7,6 +7,14 @@ type Wearer struct {
 	Jobless    bool
 }
 
+// GearJob is the equipment school, not the identity used for skills or XP.
+func GearJob(job int) int {
+	if job == 90 {
+		return 1
+	}
+	return job
+}
+
 // JobFor allows Noa to change main hand schools only.
 func (w Wearer) JobFor(tpl int) int {
 	if w.Jobless {
@@ -14,7 +22,7 @@ func (w Wearer) JobFor(tpl int) int {
 			return required
 		}
 	}
-	return w.Job
+	return GearJob(w.Job)
 }
 
 // 武器类别依次是剑、弓、杖。职业编号依次是战、法、弓。
@@ -36,8 +44,8 @@ func WeaponInfo(tpl int) (job, lv int, ok bool) {
 // required level, including for the single-item wing and crest families.
 func (w Wearer) CanEquip(tpl, slot int) bool {
 	job, level := w.JobFor(tpl), w.Level
-	if tpl == 1090002 {
-		return job == 90 && slot == 4
+	if tpl >= 1090001 && tpl <= 1090003 {
+		return w.Job == 90 && slot == [...]int{1, 4, 11}[tpl-1090001]
 	}
 	family, lv := tpl/1000, tpl%1000
 	if lv < 1 || lv > 200 || lv > level {

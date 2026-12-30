@@ -63,7 +63,14 @@ func personalGear(tpl, grade int) bool {
 }
 
 func storable(tpl, bind, grade int, shared bool) bool {
-	// Books, proofs and hero presets are not ordinary transferable gear.
+	// A hero may put their own bound starter gear away, never share it.
+	if tpl >= 1090001 && tpl <= 1090003 {
+		return !shared && bind == BindStarter && grade == 0
+	}
+	if tpl == TownScroll {
+		return bind == 0
+	}
+	// Books and proofs are not ordinary transferable gear.
 	if tpl == 1071001 || tpl == 1072001 || tpl >= 1090000 && tpl < 1100000 {
 		return false
 	}

@@ -78,7 +78,7 @@ func TestForestFeatherQuote(t *testing.T) {
 	}{
 		{1, "royalia", contract.SupportedCaps, true},
 		{5, "royalia", contract.SupportedCaps, true},
-		{90, "royalia", contract.SupportedCaps, false},
+		{90, "royalia", contract.SupportedCaps, true},
 		{3, "royalia", contract.SupportedCaps &^ contract.BitItems, false},
 		{1, "royalia", contract.SupportedCaps &^ contract.BitFieldUI, false},
 		{1, "grassland", contract.SupportedCaps, false},

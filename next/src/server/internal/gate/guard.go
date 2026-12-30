@@ -9,7 +9,7 @@ import (
 const guardRecipe byte = 5 // I02 reserves 4 for enhancement
 
 func (n *nxConn) guardEnabled(a *actor) bool {
-	return n.harmonyEnabled(a) && a.job != contract.HeroJob
+	return n.harmonyEnabled(a)
 }
 
 func (n *nxConn) harmonyEnabled(a *actor) bool {
