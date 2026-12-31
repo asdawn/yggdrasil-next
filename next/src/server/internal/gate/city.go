@@ -690,6 +690,14 @@ func (n *nxConn) onItem(body []byte) {
 	verb, iid, revision := request.verb, request.iid, request.revision
 	srcBox, srcSlot := request.srcBox, request.srcSlot
 	dstBox, dstSlot := request.dstBox, request.dstSlot
+	if verb == 24 || verb == 25 {
+		outfitChanged = n.market(request)
+		return
+	}
+	if verb == 22 {
+		n.rideCoach(request)
+		return
+	}
 	if verb == 20 {
 		n.useTownScroll(request)
 		return
@@ -743,7 +751,7 @@ func (n *nxConn) onItem(body []byte) {
 		n.writeSnapshot()
 		return
 	}
-	satchelAction := contract.SupportsSatchel(n.offered) && ((verb == 18 || verb == 19) && n.act.satchel || verb == 21 && !n.act.satchel)
+	satchelAction := contract.SupportsSatchel(n.offered) && ((verb == 18 || verb == 19) && n.act.satchel || (verb == 21 || verb == 23) && !n.act.satchel)
 	if verb < 1 || verb > 3 && verb != 10 && !satchelAction {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeClosed, 0, 0))
 		return
@@ -776,7 +784,7 @@ func (n *nxConn) onItem(body []byte) {
 		return
 	}
 	n.act.bagRev = bag
-	if verb == 21 {
+	if verb == 21 || verb == 23 {
 		n.act.satchel = true
 	}
 	n.writeSnapshot()
@@ -985,6 +993,16 @@ func cellBody(b *wire.Builder, a *actor, page int, h nxstore.Holding) []byte {
 		b.U16(27, uint16(h.Site.X))
 		b.U16(28, uint16(h.Site.Y))
 	}
+	if h.Jewel1 != 0 {
+		b.U32(29, uint32(h.Jewel1))
+		b.U32(30, uint32(h.Jewel2))
+	}
+	if h.Addition > 0 {
+		b.U8(31, byte(h.Addition))
+	}
+	if h.Blessing > 0 {
+		b.U8(32, byte(h.Blessing))
+	}
 	if h.Rune1 != 0 {
 		b.U32(24, uint32(h.Rune1))
 		b.U32(25, uint32(h.Rune2))
@@ -1173,10 +1191,14 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	case 13:
 		// The powder preview confirms one piece and has no destination.
 		ok = r.qty == 1 && mode == 0
-	case 21:
+	case 21, 23:
 		ok = r.qty == 0 && mode == 0 && r.srcBox == nxstore.BoxBag && r.dstBox == nxstore.BoxBag && r.srcSlot == 0 && r.dstSlot == 0 && r.iid == 0 && r.revision == 0 && r.q16 == 0 && r.q22 == 0
+	case 24, 25:
+		ok = r.qty == 1 && mode == 0 && r.srcBox == 0 && r.dstBox == 0 && r.iid == 0 && (r.verb == 24 || (r.q16 > 0 && r.q22 > 0))
+	case 22:
+		ok = r.qty == 1 && mode == 0 && r.srcBox == 0 && r.dstBox == 0 && r.srcSlot == 0 && r.dstSlot > 0 && r.dstSlot <= uint32(len(coachMaps)) && r.iid == 0 && r.revision == 0 && r.q16 > 0 && r.q22 > 0
 	case 20:
-		ok = r.qty >= 1 && r.qty <= 99 && mode == 0 && r.srcBox == nxstore.BoxBag && r.iid > 0 && r.revision > 0 && r.dstBox == 0 && r.dstSlot == 0 && r.q16 == 0 && r.q22 == 0
+		ok = r.qty >= 1 && r.qty <= 99 && mode == 0 && r.srcBox == nxstore.BoxBag && r.iid > 0 && r.revision > 0 && r.dstBox == 0 && r.dstSlot <= 3 && r.q16 == 0 && r.q22 == 0
 	case 18, 19:
 		validQty := r.verb == 18 && r.qty == 0 || r.verb == 19 && r.qty == 1
 		ok = validQty && mode == 0 && r.q16 == 0 && r.q22 == 0

@@ -268,7 +268,7 @@ func TestTowerKillsWaitForExit(t *testing.T) {
 	}
 	towerNotice(t, n, "第 1 层首通，经验 +2910")
 	n.hurt(a.maxHP * 10)
-	if a.climb != nil || a.zoneKey != "tower.camp" || a.training.XP != 2909 {
+	if a.climb != nil || a.zoneKey != "tower.ruins" || a.training.XP != 2909 {
 		t.Fatal("defeat rewound clear", a.training)
 	}
 	towerExit(t, n, 1)
@@ -389,7 +389,7 @@ func TestTowerDisconnectReturnsToCamp(t *testing.T) {
 	next.stopTickLocked()
 	next.mu.Unlock()
 	a := next.act
-	if a == nil || a.climb != nil || a.zoneKey != "tower.camp" || a.x != 48 || a.y != 32 || a.training != saved || a.checkpoint() != 4 {
+	if a == nil || a.climb != nil || a.zoneKey != "tower.ruins" || a.x != 48 || a.y != 32 || a.training != saved || a.checkpoint() != 4 {
 		t.Fatal("did not return to camp")
 	}
 	if code := next.towerAction(12); code != 0 || a.climb.number != 4 || a.training != saved {

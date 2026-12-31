@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand/v2"
+	"slices"
 	"strings"
 	"time"
 
@@ -44,10 +45,14 @@ type rescueWorld struct {
 }
 
 type rescueViewer struct {
-	subscribed, pending bool
-	giftsSeen           [3]int64
-	revision            uint32
-	lastBag, retryAt    int64
+	subscribed, pending, dialogue bool
+	offers                        [3]nxstore.RescueOffer
+	round                         int64
+	phases                        [3]int
+	serial                        uint32
+	giftsSeen                     [3]int64
+	revision                      uint32
+	lastBag, retryAt              int64
 }
 
 func (s *NxServer) rescueSpot(key string) (int, int, bool) {
@@ -126,12 +131,10 @@ func (s *NxServer) newRescue(start int64) (nxstore.RescueRound, error) {
 	for i := range r.Cars {
 		field := rescueRoutes[i+1].field
 		x, y, ok := s.rescueSpot(field)
-		gift, found := s.digSite(zoneAt(field, x, y))
-		if !ok || !found {
+		if !ok {
 			return r, fmt.Errorf("救援路线不可达 %s", field)
 		}
-		c := nxstore.Convoy{X: x, Y: y, StartY: y, Direction: 1, Phase: nxstore.RescueMoving,
-			Gift: gift}
+		c := nxstore.Convoy{X: x, Y: y, StartY: y, Direction: 1, Phase: nxstore.RescueMoving}
 		if y < 32 {
 			c.Direction = -1
 		}
@@ -211,9 +214,9 @@ func (s *NxServer) rescueHit(a *actor, index, damage int) {
 	if c.HP[slot] == 0 {
 		c.Killers[slot] = a.cid
 		if c.HP == [4]int{} {
-			c.Phase = nxstore.RescueHome
+			c.Phase = nxstore.RescueWaiting
 			c.TeleportAt = 0
-			c.X, c.Y = 45, 32
+			c.Gift = nxstore.DigSite{}
 		}
 	}
 }
@@ -310,7 +313,7 @@ func rescueCall(r nxstore.RescueRound) string {
 	if len(calls) == 0 {
 		return ""
 	}
-	return "速来截车！" + strings.Join(calls, "、") + "。救人得藏宝图。"
+	return "速来截车！" + strings.Join(calls, "、") + "。清场后与获救者交谈，领取本职稀有武器。"
 }
 
 // Only the world loop publishes. No database access or socket writes under
@@ -355,6 +358,8 @@ func (s *NxServer) publishRescue(r nxstore.RescueRound, now int64) {
 		switch c.Phase {
 		case nxstore.RescuePortal:
 			s.say(guildID, guildName, fmt.Sprintf("%s(%d,%d)的传送阵已开启！还剩%d秒，快救出%s！", rescueFields[i], c.X, c.Y, seconds[i], captives[i]))
+		case nxstore.RescueWaiting:
+			s.say(guildID, guildName, fmt.Sprintf("%s已脱险！击杀押送怪的勇士请到%s(%d,%d)与她交谈领取谢礼。", captives[i], rescueFields[i], c.X, c.Y))
 		case nxstore.RescueHome:
 			s.say(guildID, guildName, captives[i]+"已安全传送回城，感谢各位相救！")
 		case nxstore.RescueLost:
@@ -363,8 +368,7 @@ func (s *NxServer) publishRescue(r nxstore.RescueRound, now int64) {
 	}
 }
 
-// 5112 now subscribes to the shared view. Old accept/aid/report packets
-// cannot move a captive or pay out the former board reward.
+// Legacy accept/aid/report packets remain closed. Action 4 opts into personal handoffs.
 func (n *nxConn) handleRescue(body []byte) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
@@ -373,7 +377,7 @@ func (n *nxConn) handleRescue(body []byte) {
 	fields := wire.FieldMap(fs)
 	scene, sok := wire.U32(fields[1])
 	action, aok := u8(fields[2])
-	_, rok := wire.U32(fields[3])
+	stamp, rok := wire.U32(fields[3])
 	if err != nil || len(fs) != 3 || !sok || !aok || !rok {
 		reject(contract.CodeFormat)
 		return
@@ -386,7 +390,13 @@ func (n *nxConn) handleRescue(body []byte) {
 		reject(contract.CodeScene)
 		return
 	}
-	if action != 0 {
+	if action >= 5 && action <= 7 && n.act.rescue.dialogue {
+		n.claimRescue(int(action)-5, int64(stamp))
+		return
+	}
+	if action == 4 && n.offered&contract.BitItems != 0 {
+		n.act.rescue.dialogue = true
+	} else if action != 0 {
 		reject(contract.CodeClosed)
 		return
 	}
@@ -420,13 +430,39 @@ func (n *nxConn) syncRescue(force bool) {
 	n.s.fieldMu.Unlock()
 	initial := viewer.revision == 0
 
+	var phases [3]int
+	for i, c := range r.Cars {
+		phases[i] = c.Phase
+	}
+	if viewer.dialogue && (force || viewer.round != r.Started || viewer.phases != phases) {
+		offers, err := n.s.dir.RescueOffers(a.cid, r.Started)
+		if err != nil {
+			viewer.revision = 0
+			return
+		}
+		viewer.round, viewer.phases, viewer.offers = r.Started, phases, offers
+	}
 	viewer.revision = rev
 	if viewer.subscribed {
 		var b wire.Builder
 		b.U32(1, a.scene)
-		b.U32(2, rev)
+		if viewer.dialogue {
+			viewer.serial++
+			b.U32(2, viewer.serial)
+		} else {
+			b.U32(2, rev)
+		}
 		b.U32(3, uint32(r.Started))
+		var mask uint32
 		for i, c := range r.Cars {
+			offer := viewer.offers[i]
+			if viewer.dialogue && offer.X != 0 {
+				// One player collecting does not take the NPC away from a teammate.
+				c.Phase, c.X, c.Y = nxstore.RescueWaiting, offer.X, offer.Y
+				mask |= 1 << i
+			} else if c.Phase == nxstore.RescueWaiting && (!viewer.dialogue || slices.Contains(c.Killers[:], a.cid)) {
+				c.ReturnHome()
+			}
 			remaining := 0
 			for _, hp := range c.HP {
 				if hp > 0 {
@@ -439,6 +475,12 @@ func (n *nxConn) syncRescue(force bool) {
 		}
 		for i, left := range seconds {
 			b.U32(byte(22+i), left)
+		}
+		if viewer.dialogue {
+			b.U32(25, mask)
+			for i, o := range viewer.offers {
+				b.U32(26+byte(i), uint32(o.Older))
+			}
 		}
 		body, _ := b.Bytes()
 		n.write(wire.MsgRescueView, body)
@@ -485,4 +527,53 @@ func (n *nxConn) deliverRescue() {
 		n.writeSnapshot()
 		n.write(wire.MsgText, textBody(a.scene, guildID, guildName, captives[city-1]+"赠送的野外藏宝图已放入背包。"))
 	}
+}
+
+// No movement, placement or item data comes from the client. Match the round,
+// live scene and distance again on the authoritative side before spending a claim.
+func (n *nxConn) claimRescue(i int, stamp int64) {
+	a := n.act
+	v := &a.rescue
+	o := v.offers[i]
+	say := func(msg string) { n.write(wire.MsgText, textBody(a.scene, guildID, guildName, msg)) }
+	if a.hp <= 0 || a.layer != 0 || a.maze.ID != 0 || a.climb != nil || stamp == 0 {
+		say("当前无法领取营救谢礼。")
+		return
+	}
+	n.s.fieldMu.Lock()
+	round := n.s.rescue.published.Started
+	n.s.fieldMu.Unlock()
+	if stamp == round {
+		if stamp != v.round || o.X == 0 || a.mapKey != rescueRoutes[i+1].field || cheb(a.x, a.y, o.X, o.Y) > 2 {
+			say("请靠近获救者本人交谈。")
+			n.syncRescue(true)
+			return
+		}
+	} else if stamp >= round || stamp != o.Older || int(rescueBoard(a)) != i+1 {
+		say("请在对应主城的委托看板领取往期谢礼。")
+		n.syncRescue(true)
+		return
+	}
+	rev, err := n.s.dir.ClaimRescue(n.aid, a.cid, n.conn, stamp, i+1, a.job, a.level)
+	if err != nil {
+		if errors.Is(err, nxstore.ErrSpace) {
+			say("行囊空间不足，请整理出连续空格。谢礼仍保留。")
+		} else {
+			say("未能领取，请重新查看营救进度。")
+		}
+		n.syncRescue(true)
+		return
+	}
+	a.bagRev = rev
+	if stamp == round {
+		n.s.fieldMu.Lock()
+		r := &n.s.rescue.current
+		if r.Started == stamp && r.Cars[i].Phase == nxstore.RescueWaiting {
+			r.Cars[i].ReturnHome()
+		}
+		n.s.fieldMu.Unlock()
+	}
+	n.writeSnapshot()
+	n.syncRescue(true)
+	say(fmt.Sprintf("已领取%s的谢礼 · Lv.%d 稀有本职武器 +3。她已安全回城。", captives[i], a.level))
 }

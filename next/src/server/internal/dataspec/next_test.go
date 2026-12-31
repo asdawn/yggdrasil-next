@@ -31,7 +31,7 @@ func TestNextCompileRealPack(t *testing.T) {
 	if !strings.Contains(string(note), "风痕→空鸣") || !strings.Contains(string(note), "2600") {
 		t.Fatal("刻纹.md 缺正序或两孔费用")
 	}
-	if pack.RulesDigest != "79c115ad969352aea272219453eec80b2431bd7cc5ce701d6f39c0f3a1349301" {
+	if pack.RulesDigest != "07273f7de2f36fee8ad8214320712f396712c32c8178826ec0618dd93861e558" {
 		t.Fatalf("rules digest=%s", pack.RulesDigest)
 	}
 	if pack.SpawnMap != "royalia" {
@@ -231,7 +231,7 @@ func TestNextItemCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pack.Items) != 7466 {
+	if len(pack.Items) != 7492 {
 		t.Fatalf("物品行数=%d", len(pack.Items))
 	}
 	byID := map[int]NextItem{}
@@ -243,7 +243,7 @@ func TestNextItemCatalog(t *testing.T) {
 	checks := []NextItem{
 		{ID: 2000051, Key: "treasure.map", Name: "野外藏宝图"},
 		{ID: 2000052, Key: "treasure.gold", Name: "金币"},
-		{ID: 2000001, Key: "m1", Name: "辉石·命"},
+		{ID: 2000001, Key: "m1", Name: "祝福宝石"},
 		{ID: 2100001, Key: "pot.hp.1", Name: "小生命药"},
 		{ID: 2100021, Key: "pot.warm", Name: "温热药"},
 		{ID: 2200022, Key: "book.2.2", Name: "弓手第2书", Job: 3, Skill: 302},
@@ -270,7 +270,7 @@ func TestNextItemCatalog(t *testing.T) {
 	if _, ok := byID[2100022]; ok {
 		t.Fatal("未开放的增益药 2100022 不应入表")
 	}
-	wantKinds := map[int]int{1: 7409, 2: 8, 3: 21, 4: 6, 5: 18, 6: 3, 7: 1}
+	wantKinds := map[int]int{1: 7409, 2: 8, 3: 47, 4: 6, 5: 18, 6: 3, 7: 1}
 	for k, n := range wantKinds {
 		if kinds[k] != n {
 			t.Fatalf("kind %d = %d，期望 %d", k, kinds[k], n)
@@ -280,8 +280,8 @@ func TestNextItemCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(note), "7465") {
-		t.Fatal("物品表.md 未写行数 7465")
+	if !strings.Contains(string(note), "7492") {
+		t.Fatal("物品表.md 未写行数 7492")
 	}
 }
 

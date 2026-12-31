@@ -27,7 +27,7 @@ func TestFullAtlas(t *testing.T) {
 	p := atlasPack(t)
 	s := &NxServer{pack: p, cap: new(sim.Capital)}
 	s.primeMobs()
-	if len(atlas.Floors) != 10 || len(atlas.Bosses) != 5 || len(s.mobs) != len(night.Populate())+5 {
+	if len(atlas.Floors) != 10 || len(atlas.Bosses) != 5 || len(s.mobs) != len(night.Populate())+5+30 {
 		t.Fatal("incomplete atlas", len(s.mobs))
 	}
 	zones := map[string]bool{}
@@ -41,7 +41,7 @@ func TestFullAtlas(t *testing.T) {
 		}
 		zones[m.Zone] = true
 	}
-	if len(zones) != 23 {
+	if len(zones) != 24 {
 		t.Fatal("missing hunt", len(zones))
 	}
 	for i, f := range atlas.Floors {

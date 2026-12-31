@@ -61,7 +61,7 @@ func TestCampRestEligibility(t *testing.T) {
 	}{
 		{"royalia", 48, true}, {"sylvan", 48, true}, {"arcana", 48, true},
 		{"grassland", 13, true}, {"grassland", 14, false}, {"grassland", dataspec.EastCamp, true},
-		{"grassland", dataspec.FieldWidth + 8, true}, {"grassland", 24, false}, {"tower", 48, false},
+		{"grassland", dataspec.FieldWidth + 8, true}, {"grassland", 24, false}, {"tower", 48, true}, {"tower", 23, false},
 	} {
 		a.x, a.mapKey, a.zoneKey = tc.x, tc.key, zoneAt(tc.key, tc.x, 32)
 		a.mp, a.restReady = 0, 100

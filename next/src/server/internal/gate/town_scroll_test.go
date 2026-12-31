@@ -96,6 +96,10 @@ func TestTownMerchantsAndScroll(t *testing.T) {
 	leapFrame(t, n, wire.MsgReject)
 	a.layer = 0
 	hp := a.hp
+	cmd.dstSlot = 4
+	n.useTownScroll(cmd)
+	leapFrame(t, n, wire.MsgReject)
+	cmd.dstSlot = 0
 	n.useTownScroll(cmd)
 	leapFrame(t, n, wire.MsgEnd)
 	p, err := db.Person(a.cid)
@@ -108,6 +112,18 @@ func TestTownMerchantsAndScroll(t *testing.T) {
 	leapFrame(t, n, wire.MsgReject)
 	if r, ok := n.holding(h.IID); !ok || r.Qty != 5 {
 		t.Fatal("replayed scroll", r)
+	}
+	for i, dest := range []string{"royalia", "sylvan", "arcana"} {
+		a.mapKey = "grassland"
+		r, _ = n.holding(h.IID)
+		cmd.qty, cmd.revision, cmd.dstSlot = uint32(r.Qty), r.Rev, uint32(i+1)
+		n.useTownScroll(cmd)
+		leapFrame(t, n, wire.MsgEnd)
+		p, err = db.Person(a.cid)
+		next, ok := n.holding(h.IID)
+		if err != nil || !ok || p.MapKey != dest || a.mapKey != dest || next.Qty != r.Qty-1 {
+			t.Fatal("select town", p, next, err)
+		}
 	}
 }
 

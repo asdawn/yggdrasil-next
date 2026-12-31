@@ -18,7 +18,7 @@ func TestDirectoryHasNoQueuePath(t *testing.T) {
 		"BeginTower", // 本人独行起程，签发本趟编号。
 		"BindConn", "BlessNoa", "Buy",
 		"CarriedItem", // 按角色和实例同步只读随身单件，排除仓库和暂存。
-		"ChooseJobless", "ClaimHuntBook", "ClaimLocker",
+		"ChooseJobless", "CityTrade", "ClaimHuntBook", "ClaimLocker", "ClaimRescue",
 		"ClaimStarterSupplies", // 本人在线领取一次绑定药品，不涉及组队或排队。
 		"ClaimWellBook",
 		"ClearTower", // 按旅次和楼层结算，不能招募或排队。
@@ -31,7 +31,7 @@ func TestDirectoryHasNoQueuePath(t *testing.T) {
 		"Holdings", "Invested",
 		"Leave", "LiveCount", "LoadRescue", "LoadRoadOutcome", "LoadTreasure", "LockerItems", "Login", "MazeEvents", "Mend", "MoveItem", "MoveVault", "Note",
 		"PickCoin", "PickDrop", // 当前连接手动拾取本人地面币或可拾取的物品。
-		"PlaceOf", "PrepareSatchel", "Query", "QuoteGuard", "QuoteReassignment", "Register", "Relocate", "RoadTool", "Roster",
+		"PlaceOf", "PrepareSatchel", "Query", "QuoteGuard", "QuoteReassignment", "Register", "Relocate", "RescueOffers", "RideCoach", "RoadTool", "Roster",
 		"Salvage", "SaveAxes", "SaveImpact", "SavePlace", "SaveRescue", "SaveTrail", "Seen", "SeenOnMap", "Select", "SelectWithCaps", "SelectedConn", "Sell", "Trail", "Train", "TrainGroup", "Training", "Transfer", "VaultItems", "Wallet",
 	}
 	typ := reflect.TypeOf(&Directory{})

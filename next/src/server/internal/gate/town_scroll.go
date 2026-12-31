@@ -26,6 +26,14 @@ func (n *nxConn) useTownScroll(r itemRequest) {
 	a := n.act
 	to, ok := scrollHome(a.mapKey)
 	reject := func(code int) { n.write(wire.MsgReject, rejectBody(0, nil, code, 0, 0)) }
+	// A zero destination preserves the original regional return for old clients.
+	if r.dstSlot > 0 {
+		if r.dstSlot >= uint32(len(rescueRoutes)) {
+			reject(contract.CodeRange)
+			return
+		}
+		to.toMap = rescueRoutes[r.dstSlot].town
+	}
 	if !ok || a.hp <= 0 || a.layer != 0 || n.roadID != 0 || a.climb != nil || a.maze.ID != 0 || !dataspec.Town(to.toMap) || !n.s.walkable(to.toMap, to.toX, to.toY) {
 		reject(contract.CodeRange)
 		return

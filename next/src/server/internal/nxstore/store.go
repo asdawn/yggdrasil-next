@@ -121,18 +121,19 @@ type Person struct {
 }
 
 type Holding struct {
-	Site                      DigSite
-	IID                       int64
-	CID                       int64
-	Tpl                       int
-	Slot                      int
-	Rev                       int64
-	Bind                      int
-	Container                 int
-	Qty                       int
-	Dur                       int
-	MaxDur                    int
-	Grade, Plus, Rune1, Rune2 int
+	Site                               DigSite
+	IID                                int64
+	CID                                int64
+	Tpl                                int
+	Slot                               int
+	Rev                                int64
+	Bind                               int
+	Container                          int
+	Qty                                int
+	Dur                                int
+	MaxDur                             int
+	Grade, Plus, Rune1, Rune2          int
+	Jewel1, Jewel2, Addition, Blessing int
 }
 
 type Receipt struct {
@@ -766,7 +767,7 @@ type itemReader interface {
 }
 
 func readItems(db itemReader, filter string, args ...any) ([]Holding, error) {
-	rows, err := db.Query(`SELECT iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur, grade, plus, rune1, rune2, dig_map, dig_x, dig_y FROM holding WHERE `+filter+` ORDER BY iid`, args...)
+	rows, err := db.Query(`SELECT iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur, grade, plus, rune1, rune2, dig_map, dig_x, dig_y, jewel1,jewel2,addition,blessing FROM holding WHERE `+filter+` ORDER BY iid`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -783,7 +784,7 @@ func readItems(db itemReader, filter string, args ...any) ([]Holding, error) {
 	var out []Holding
 	var h Holding
 	for {
-		if err := rows.Scan(&h.IID, &h.CID, &h.Tpl, &h.Slot, &h.Rev, &h.Bind, &h.Container, &h.Qty, &h.Dur, &h.MaxDur, &h.Grade, &h.Plus, &h.Rune1, &h.Rune2, &h.Site.Map, &h.Site.X, &h.Site.Y); err != nil {
+		if err := rows.Scan(&h.IID, &h.CID, &h.Tpl, &h.Slot, &h.Rev, &h.Bind, &h.Container, &h.Qty, &h.Dur, &h.MaxDur, &h.Grade, &h.Plus, &h.Rune1, &h.Rune2, &h.Site.Map, &h.Site.X, &h.Site.Y, &h.Jewel1, &h.Jewel2, &h.Addition, &h.Blessing); err != nil {
 			return nil, err
 		}
 		if n < len(first) {

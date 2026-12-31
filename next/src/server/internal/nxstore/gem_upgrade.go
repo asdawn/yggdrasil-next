@@ -6,6 +6,7 @@ const (
 	GemLife    = 2000001
 	GemSoul    = 2000002
 	GemHarmony = 2000004
+	LifeJewel  = 2000060
 )
 
 // The source is always in the bag. The server derives the next level from
@@ -14,6 +15,8 @@ type GemUpgrade struct {
 	Source, SourceRev, Target, TargetRev, Box int64
 	Slot, TargetSlot, SourceQty               int
 }
+
+func SocketStone(tpl int) bool { return tpl >= 2010001 && tpl <= 2010045 && tpl%10 >= 1 && tpl%10 <= 5 }
 
 func IsGem(tpl int) bool {
 	return tpl == GemLife || tpl == GemSoul || tpl == GemHarmony
@@ -79,9 +82,9 @@ func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	var tpl, plus int
-	err = tx.QueryRow("SELECT tpl,plus FROM holding WHERE cid=? AND container=? AND slot=? AND iid=? AND rev=? AND qty=1 AND dur>0 AND max_dur>0",
-		cid, op.Box, op.TargetSlot, op.Target, op.TargetRev).Scan(&tpl, &plus)
+	var tpl, plus, addition, j1, j2 int
+	err = tx.QueryRow("SELECT tpl,plus,addition,jewel1,jewel2 FROM holding WHERE cid=? AND container=? AND slot=? AND iid=? AND rev=? AND qty=1 AND dur>0 AND max_dur>0",
+		cid, op.Box, op.TargetSlot, op.Target, op.TargetRev).Scan(&tpl, &plus, &addition, &j1, &j2)
 	if err == sql.ErrNoRows {
 		return 0, ErrRevision
 	}
@@ -89,14 +92,35 @@ func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 		return 0, err
 	}
 	slot := gemGearSlot(tpl)
-	if slot == 0 || op.Box == BoxEquip && slot != op.TargetSlot || !IsGem(gem) || nextGem(plus) != gem {
+	if slot == 0 || op.Box == BoxEquip && slot != op.TargetSlot {
+		return 0, ErrUnmet
+	}
+	column := "plus=plus+1"
+	switch {
+	case SocketStone(gem):
+		if j1 == 0 {
+			column = "jewel1=?"
+		} else if j2 == 0 {
+			column = "jewel2=?"
+		} else {
+			return 0, ErrUnmet
+		}
+	case gem == LifeJewel:
+		if addition >= 16 {
+			return 0, ErrUnmet
+		}
+		column = "addition=MIN(16,addition+4)"
+	case !IsGem(gem) || nextGem(plus) != gem:
 		return 0, ErrUnmet
 	}
 	if err = takeOne(tx, cid, op.Source); err != nil {
 		return 0, err
 	}
-	result, err := tx.Exec("UPDATE holding SET plus=plus+1,bind=CASE WHEN bind>? THEN bind ELSE ? END,rev=rev+1 WHERE cid=? AND iid=? AND rev=?",
-		bind, bind, cid, op.Target, op.TargetRev)
+	args := []any{bind, bind, cid, op.Target, op.TargetRev}
+	if SocketStone(gem) {
+		args = append([]any{gem}, args...)
+	}
+	result, err := tx.Exec("UPDATE holding SET "+column+",bind=CASE WHEN bind>? THEN bind ELSE ? END,rev=rev+1 WHERE cid=? AND iid=? AND rev=?", args...)
 	if err != nil {
 		return 0, err
 	}

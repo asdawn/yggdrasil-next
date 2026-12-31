@@ -38,6 +38,10 @@ func migrateBag(db *sql.DB) error {
 		"plus":      "INTEGER NOT NULL DEFAULT 0",
 		"rune1":     "INTEGER NOT NULL DEFAULT 0",
 		"rune2":     "INTEGER NOT NULL DEFAULT 0",
+		"jewel1":    "INTEGER NOT NULL DEFAULT 0",
+		"jewel2":    "INTEGER NOT NULL DEFAULT 0",
+		"addition":  "INTEGER NOT NULL DEFAULT 0",
+		"blessing":  "INTEGER NOT NULL DEFAULT 0",
 	}); err != nil {
 		return err
 	}
@@ -49,11 +53,12 @@ func migrateBag(db *sql.DB) error {
 		return err
 	}
 	return addColumns(db, "roster", map[string]string{
-		"str_n":   "INTEGER NOT NULL DEFAULT 0",
-		"agi_n":   "INTEGER NOT NULL DEFAULT 0",
-		"vit_n":   "INTEGER NOT NULL DEFAULT 0",
-		"spi_n":   "INTEGER NOT NULL DEFAULT 0",
-		"bag_rev": "INTEGER NOT NULL DEFAULT 1",
+		"fairy_tier": "INTEGER NOT NULL DEFAULT 0",
+		"str_n":      "INTEGER NOT NULL DEFAULT 0",
+		"agi_n":      "INTEGER NOT NULL DEFAULT 0",
+		"vit_n":      "INTEGER NOT NULL DEFAULT 0",
+		"spi_n":      "INTEGER NOT NULL DEFAULT 0",
+		"bag_rev":    "INTEGER NOT NULL DEFAULT 1",
 		// No retroactive supply entitlement for characters in older worlds.
 		"starter_supplies": "INTEGER NOT NULL DEFAULT 0 CHECK(starter_supplies IN (0,1))",
 	})
@@ -61,10 +66,11 @@ func migrateBag(db *sql.DB) error {
 
 func migrateTrail(db *sql.DB) error {
 	return addColumns(db, "roster", map[string]string{
-		"hp":     "INTEGER NOT NULL DEFAULT 0",
-		"beasts": "INTEGER NOT NULL DEFAULT 0",
-		"fangs":  "INTEGER NOT NULL DEFAULT 0",
-		"kit":    "INTEGER NOT NULL DEFAULT 0",
+		"fairy_tier": "INTEGER NOT NULL DEFAULT 0",
+		"hp":         "INTEGER NOT NULL DEFAULT 0",
+		"beasts":     "INTEGER NOT NULL DEFAULT 0",
+		"fangs":      "INTEGER NOT NULL DEFAULT 0",
+		"kit":        "INTEGER NOT NULL DEFAULT 0",
 	})
 }
 
@@ -429,6 +435,9 @@ func (d *DB) giveIn(tx *sql.Tx, cid int64, tpl, bind int) (bag int64, err error)
 // A stack's capacity is independent of whether a particular reward or
 // transfer is allowed to fill it. Equipment, charts and charms are unique.
 func stackCapacity(tpl int) int {
+	if tpl == LifeJewel || SocketStone(tpl) {
+		return 999
+	}
 	switch {
 	case tpl >= 2000001 && tpl <= 2000014, tpl >= 2000021 && tpl <= 2000023, tpl >= 2000041 && tpl <= 2000043:
 		return 999
@@ -721,7 +730,7 @@ func BindsOnEquip(tpl, grade int) bool {
 // Validate the selected instance in the same transaction that swaps slots.
 // Older terminals can send two zeros for the item identity.
 func (d *DB) MoveItem(cid int64, move ItemMove) (bag int64, err error) {
-	if move.Verb == 21 {
+	if move.Verb == 21 || move.Verb == 23 {
 		return d.convertSatchel(cid, move)
 	}
 	verb, srcBox, srcSlot, dstBox, dstSlot := move.Verb, move.From, move.Slot, move.To, move.Target

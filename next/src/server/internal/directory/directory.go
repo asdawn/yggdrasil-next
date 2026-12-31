@@ -835,6 +835,24 @@ func (d *Directory) Consume(aid, cid int64, conn uint64, iid, expectRev int64, p
 	return d.db.ConsumeAt(cid, iid, expectRev, place)
 }
 
+func (d *Directory) CityTrade(aid, cid int64, conn uint64, order nxstore.CityOrder) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !d.controlsRoad(aid, cid, conn) {
+		return nxstore.ErrOwner
+	}
+	return d.db.CityTrade(cid, order)
+}
+
+func (d *Directory) RideCoach(aid, cid int64, conn uint64, rev, price int64, p nxstore.FieldPlace) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !d.controlsRoad(aid, cid, conn) {
+		return nxstore.ErrOwner
+	}
+	return d.db.RideCoach(cid, rev, price, p)
+}
+
 // PartyVital is an internal snapshot for the party list and support skills.
 // Coordinates are used only for range checks, never sent in roster packets.
 type PartyVital struct {

@@ -61,7 +61,8 @@ func TestLabHuntSpawns(t *testing.T) {
 	s.primeMobs()
 	var field []night.MobActor
 	for _, m := range s.mobs {
-		if night.OpenHunt(m.Zone) && !m.WorldBoss {
+		// Lab groups model the procedural field packs. Delphi is verified against the bestiary separately.
+		if night.OpenHunt(m.Zone) && !m.WorldBoss && m.Zone != "tower.ruins" {
 			field = append(field, m)
 		}
 	}

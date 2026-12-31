@@ -110,6 +110,7 @@ type actor struct {
 	quoteRev                             int64
 	quoteItemRev                         int64
 	quoteSaleRev                         int64
+	quoteAtSmith                         bool
 	quoteGuard                           *nxstore.GuardQuote
 	quoteAxes                            *axisPreview
 	quoteWallet                          int64
@@ -853,13 +854,17 @@ func (n *nxConn) onInteract(body []byte) {
 		}
 		return
 	}
-	if verb >= 10 && verb <= 12 || n.act.climb != nil {
+	if n.act.climb != nil {
 		if code := n.towerAction(verb); code != 0 {
 			n.write(wire.MsgReject, rejectBody(seq, nil, code, 0, 0))
 			if code == contract.CodeSpace {
 				n.write(wire.MsgText, textBody(n.act.scene, 0, "高塔", "背包和暂存已满。请在本层腾出一格，再点出口领奖。"))
 			}
 		}
+		return
+	}
+	if verb >= 10 && verb <= 12 {
+		n.write(wire.MsgReject, rejectBody(seq, nil, contract.CodeRange, 0, 0))
 		return
 	}
 	if verb == 4 || verb == 5 {
@@ -1921,7 +1926,11 @@ func (n *nxConn) onPrice(body []byte) {
 		total = int64(price) * int64(qty)
 		obj = object
 	case 2:
-		if npc != potNPC || !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+".potion") {
+		site := ".potion"
+		if npc == smithNPC {
+			site = ".smith"
+		}
+		if (npc != potNPC && npc != smithNPC) || !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+site) {
 			n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeRange, 0, 0))
 			return
 		}
@@ -1935,10 +1944,13 @@ func (n *nxConn) onPrice(body []byte) {
 			return
 		}
 		price, ok := potionPrice(int64(h.Tpl))
+		if h.Tpl == nxstore.TownScroll {
+			price, ok = nxstore.ScrollPrice, true
+		}
 		sell := price / 4
 		if _, lv, gear := weaponInfo(h.Tpl); gear {
 			sell, ok = 30+10*lv, true
-		} else if offer, accepted := fieldResale(h); accepted && n.offered&contract.BitTraining != 0 {
+		} else if offer, accepted := merchantResale(h); accepted && n.offered&contract.BitTraining != 0 {
 			if revision <= 0 || revision != h.Rev {
 				n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeRevision, 0, 0))
 				return
@@ -2017,6 +2029,7 @@ func (n *nxConn) onPrice(body []byte) {
 	n.act.quoteReq = req
 	n.act.quoteItemRev = itemRev
 	n.act.quoteSaleRev = saleRev
+	n.act.quoteAtSmith = npc == smithNPC
 	n.act.quoteWallet = wallet
 	n.act.quote++
 	n.act.quoteRev = 1
@@ -2121,7 +2134,7 @@ func (n *nxConn) onConfirm(body []byte) {
 		return
 	}
 	_, smithPurchase := nxstore.SmithPrice(int(n.act.quoteObj))
-	if kind == 3 || kind == guardRecipe || (kind == 1 && smithPurchase) {
+	if kind == 3 || kind == guardRecipe || (kind == 2 && n.act.quoteAtSmith) || (kind == 1 && smithPurchase) {
 		if !n.s.nearSite(n.act.x, n.act.y, n.act.mapKey+".smith") {
 			n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeRange, 0, 0))
 			return
@@ -2575,7 +2588,7 @@ func sceneBody(n *nxConn, a *actor, page int) []byte {
 		b.U8(25, a.layer)
 		_ = b.Str(26, n.s.elevation.digest)
 	}
-	if a.mapKey == "tower" {
+	if a.climb != nil {
 		b.U8(27, byte(a.checkpoint()))
 		if r := a.climb; r != nil {
 			b.U8(28, byte(r.number))

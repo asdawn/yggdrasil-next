@@ -63,6 +63,9 @@ func personalGear(tpl, grade int) bool {
 }
 
 func storable(tpl, bind, grade int, shared bool) bool {
+	if tpl == LifeJewel || SocketStone(tpl) || tpl == TownScroll {
+		return bind == 0 || !shared
+	}
 	// A hero may put their own bound starter gear away, never share it.
 	if tpl >= 1090001 && tpl <= 1090003 {
 		return !shared && bind == BindStarter && grade == 0
@@ -146,6 +149,7 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 		return 0, err
 	}
 	var used [VaultSlots]bool
+	var contents [VaultSlots]int
 	type fill struct {
 		iid, rev int64
 		qty      int
@@ -165,6 +169,7 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 			continue
 		}
 		used[dst.Slot] = true
+		contents[dst.Slot] = dst.Tpl
 		if single || !plain || !ordinary || limit <= 1 || dst.Tpl != h.Tpl || dst.Bind != h.Bind ||
 			h.Qty <= 0 || h.Qty > limit || dst.Qty <= 0 || dst.Qty >= limit {
 			continue
@@ -187,6 +192,12 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 	if !single {
 		slot = slices.Index(used[:], false)
 		var blocked blockedSlot
+		if move.To != BoxBag && d.table != nil && slot >= 0 {
+			contents[slot] = h.Tpl
+			if !vaultFits(d.table, contents) {
+				slot = -1
+			}
+		}
 		if move.To == BoxBag && d.multi.Load() {
 			slot, blocked, err = d.freeBagSized(tx, cid, h.Tpl, h.Qty)
 			if err == ErrSpace {

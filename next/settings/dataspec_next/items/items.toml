@@ -7,14 +7,14 @@
 [[item]]
 id = 2000001
 key = "m1"
-name = "辉石·命"
+name = "祝福宝石"
 kind = 3
 stack = 999
 
 [[item]]
 id = 2000002
 key = "m2"
-name = "辉石·魂"
+name = "灵魂宝石"
 kind = 3
 stack = 999
 
@@ -28,7 +28,7 @@ stack = 999
 [[item]]
 id = 2000004
 key = "m4"
-name = "谐音石"
+name = "创造宝石"
 kind = 3
 stack = 999
 
@@ -74722,3 +74722,185 @@ name = "深青披袖外袍"
 kind = 1
 stack = 1
 slot = 11
+
+[[item]]
+id = 2000060
+key = "gem.life"
+name = "生命宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010001
+key = "gem.1.1"
+name = "碎裂·红宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010002
+key = "gem.1.2"
+name = "瑕疵·红宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010003
+key = "gem.1.3"
+name = "普通·红宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010004
+key = "gem.1.4"
+name = "无瑕·红宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010005
+key = "gem.1.5"
+name = "完美·红宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010011
+key = "gem.2.1"
+name = "碎裂·蓝宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010012
+key = "gem.2.2"
+name = "瑕疵·蓝宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010013
+key = "gem.2.3"
+name = "普通·蓝宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010014
+key = "gem.2.4"
+name = "无瑕·蓝宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010015
+key = "gem.2.5"
+name = "完美·蓝宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010021
+key = "gem.3.1"
+name = "碎裂·绿宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010022
+key = "gem.3.2"
+name = "瑕疵·绿宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010023
+key = "gem.3.3"
+name = "普通·绿宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010024
+key = "gem.3.4"
+name = "无瑕·绿宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010025
+key = "gem.3.5"
+name = "完美·绿宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010031
+key = "gem.4.1"
+name = "碎裂·黄宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010032
+key = "gem.4.2"
+name = "瑕疵·黄宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010033
+key = "gem.4.3"
+name = "普通·黄宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010034
+key = "gem.4.4"
+name = "无瑕·黄宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010035
+key = "gem.4.5"
+name = "完美·黄宝石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010041
+key = "gem.5.1"
+name = "碎裂·钻石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010042
+key = "gem.5.2"
+name = "瑕疵·钻石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010043
+key = "gem.5.3"
+name = "普通·钻石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010044
+key = "gem.5.4"
+name = "无瑕·钻石"
+kind = 3
+stack = 999
+
+[[item]]
+id = 2010045
+key = "gem.5.5"
+name = "完美·钻石"
+kind = 3
+stack = 999

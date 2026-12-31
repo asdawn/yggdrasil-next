@@ -116,3 +116,44 @@ func TestRescueDurableAward(t *testing.T) {
 		}
 	}
 }
+
+func TestRescueHandoff(t *testing.T) {
+	d, _, id, other := mixedBagFixture(t, 1, 1001001)
+	r := RescueRound{Started: 500}
+	r.Cars[0] = Convoy{Phase: RescueWaiting, X: 23, Y: 18, Killers: [4]int64{id, id, other, id}}
+	if err := d.SaveRescue(r); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.ClaimRescue(id, 499, 1, 1, 10); !errors.Is(err, ErrRevision) {
+		t.Fatal(err)
+	}
+	d.Hook = func() error { return errors.New("rollback") }
+	if _, err := d.ClaimRescue(id, 500, 1, 1, 10); err == nil {
+		t.Fatal("rollback")
+	}
+	d.Hook = nil
+	if _, err := d.ClaimRescue(id, 500, 1, 1, 10); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.LoadRescue(); err != nil || got.Cars[0].Phase != RescueHome {
+		t.Fatal(got, err)
+	}
+	if err := d.SaveRescue(r); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.ClaimRescue(id, 500, 1, 1, 10); !errors.Is(err, ErrRevision) {
+		t.Fatal(err)
+	}
+	if o, err := d.RescueOffers(other, 500); err != nil || o[0].X != 23 {
+		t.Fatal(o, err)
+	}
+	if err := d.SaveRescue(RescueRound{Started: 4100}); err != nil {
+		t.Fatal(err)
+	}
+	if o, err := d.RescueOffers(other, 4100); err != nil || o[0].Older != 500 {
+		t.Fatal(o, err)
+	}
+	if _, err := d.ClaimRescue(other, 500, 1, 1, 10); err != nil {
+		t.Fatal(err)
+	}
+}

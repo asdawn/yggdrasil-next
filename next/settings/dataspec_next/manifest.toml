@@ -103,7 +103,7 @@ enabled = ["core"]
   kind = "item_list"
   schema = 1
   pack = "core"
-  sha256 = "6435b722e160e30df000bee9618bab15dc51b0f958933b11660f8afb454558e7"
+  sha256 = "9a529a7a1a01911e1a5216a08be8c46a68f708a692861e3763839a4352000ea2"
   visibility = "server"
 
 [[file]]

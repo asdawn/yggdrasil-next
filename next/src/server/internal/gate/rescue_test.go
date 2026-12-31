@@ -35,7 +35,7 @@ func TestRescueRoutesAndHour(t *testing.T) {
 		s.advanceRescue(original.Started+rescueStep, nil)
 		for i, c := range s.rescue.current.Cars {
 			field := rescueRoutes[i+1].field
-			if !strings.Contains(call, captives[i]) || !strings.Contains(call, rescueFields[i]) || c.Phase != nxstore.RescueMoving || c.Y != c.StartY+c.Direction || c.Gift.Map != field {
+			if !strings.Contains(call, captives[i]) || !strings.Contains(call, rescueFields[i]) || c.Phase != nxstore.RescueMoving || c.Y != c.StartY+c.Direction || c.Gift.Map != "" {
 				t.Fatal(call, c)
 			}
 			seen[i][[2]int{c.X, c.StartY}] = true
@@ -96,8 +96,8 @@ func TestRescueInterception(t *testing.T) {
 	}
 	a.cid = 42
 	s.strikeSet(a, night.B, 5000, night.Shape{Kind: night.KindCircle, R1: 2000, Cap: 8}, 0)
-	if c.Phase != nxstore.RescueHome || c.Killers != [4]int64{42, 41, 42, 42} || !s.walkable("royalia", c.X, c.Y) {
-		t.Fatal("rescue did not return to town", c)
+	if c.Phase != nxstore.RescueWaiting || c.Killers != [4]int64{42, 41, 42, 42} || !s.walkable("grassland", c.X, c.Y) {
+		t.Fatal("rescued NPC did not wait for dialogue", c)
 	}
 	for j := range c.HP {
 		if s.mobs[first+j].HP != 0 {
@@ -181,7 +181,7 @@ func TestRescuePortalVictory(t *testing.T) {
 	}
 	s.advanceRescue(r.Started+800, nil)
 	for _, c := range r.Cars {
-		if c.Phase != nxstore.RescueHome || c.TeleportAt != 0 || c.Killers != [4]int64{5, 5, 5, 5} {
+		if c.Phase != nxstore.RescueWaiting || c.TeleportAt != 0 || c.Killers != [4]int64{5, 5, 5, 5} {
 			t.Fatal("victory overwritten by deadline", c)
 		}
 	}

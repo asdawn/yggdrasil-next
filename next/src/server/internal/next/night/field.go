@@ -3,7 +3,7 @@ package night
 import "strings"
 
 var fieldSlots = map[string]map[int]string{}
-var openZone = map[string]bool{"royalia.center": true, "sylvan.center": true, "arcana.center": true, "tower.camp": true}
+var openZone = map[string]bool{"royalia.center": true, "sylvan.center": true, "arcana.center": true, "tower.camp": true, "tower.ruins": true}
 
 func init() {
 	for _, row := range zoneRows() {

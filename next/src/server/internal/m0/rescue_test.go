@@ -72,7 +72,7 @@ func TestRescueAcrossThreeCities(t *testing.T) {
 }
 
 // Resume an intercepted escort on its last guard. The real combat path must
-// credit the kill, move the NPC and deliver the chart without a board action.
+// leave the NPC in the field and issue one weapon only after dialogue.
 func TestRescueCombatPayout(t *testing.T) {
 	db, dir := openDB(t)
 	r := nxstore.RescueRound{Started: time.Now().Unix()}
@@ -113,34 +113,54 @@ func TestRescueCombatPayout(t *testing.T) {
 	pres := writeRead(t, c, wire.MsgSelect, selectBody(cid, 0, false))
 	scene := fieldU32(t, pres.Body, 5)
 	waitCell(t, c, 31, 20)
+	request := func(action byte, at uint32) []byte {
+		var b wire.Builder
+		b.U32(1, scene)
+		b.U8(2, action)
+		b.U32(3, at)
+		data, _ := b.Bytes()
+		return data
+	}
+	writeFrame(t, c, wire.MsgRescue, 1, request(4, 0))
+	waitID(t, c, wire.MsgRescueView)
 	writeFrame(t, helper, wire.MsgAction, 1, actionBody(otherScene, 1))
 	if _, dmg := waitHit(t, helper); dmg <= 0 || dmg >= 55 {
 		t.Fatal("expected nonlethal first hit", dmg)
 	}
 	writeFrame(t, c, wire.MsgAction, 1, actionBody(scene, 1))
-	// The world tick delivers the gift while the action handler refreshes
-	// peers. A gift arriving before MsgHit must not be discarded.
-	var hit, gift bool
-	deadline := time.Now().Add(15 * time.Second)
-	for !(hit && gift) && time.Now().Before(deadline) {
+	var hit, waiting bool
+	for !(hit && waiting) {
 		msg := readFrame(t, c)
 		switch msg.ID {
 		case wire.MsgHit:
 			hit = fieldQ(t, msg.Body, 9) > 0
-		case wire.MsgText:
-			gift = gift || strings.Contains(fieldStr(t, msg.Body, 6), "赠送")
+		case wire.MsgRescueView:
+			waiting = fieldU32(t, msg.Body, 4) == nxstore.RescueWaiting && fieldU32(t, msg.Body, 25) == 1
 		case wire.MsgReject:
-			t.Fatal("rescue action rejected", fieldU16(t, msg.Body, 3))
+			t.Fatal("rescue action rejected")
 		}
 	}
-	if !hit || !gift {
-		t.Fatalf("rescue timed out: hit=%t gift=%t", hit, gift)
+	want := uint32(r.Started)
+	writeFrame(t, c, wire.MsgRescue, 1, request(5, want-1))
+	waitID(t, c, wire.MsgRescueView)
+	before, err := db.LoadRescue()
+	if err != nil || before.Cars[0].Phase != nxstore.RescueWaiting || before.Cars[0].X != 31 || before.Cars[0].Y != 20 {
+		t.Fatal(before, err)
 	}
+	writeFrame(t, c, wire.MsgRescue, 1, request(5, want))
+	for {
+		msg := waitID(t, c, wire.MsgRescueView)
+		if fieldU32(t, msg.Body, 4) == nxstore.RescueHome && fieldU32(t, msg.Body, 25) == 0 {
+			break
+		}
+	}
+	writeFrame(t, c, wire.MsgRescue, 1, request(5, want))
+	waitID(t, c, wire.MsgRescueView)
 	trained, err := db.Training(cid)
 	if err != nil || progress.Total(trained.Level)+trained.XP-progress.Total(10) != 480 {
 		t.Fatal("missing normal XP", trained, err)
 	}
-	// Two jobs: floor(600 * 1.1^4) = 878. The helper earns 398, no chart.
+	// Two jobs: floor(600 * 1.1^4) = 878. The helper earns 398, no handoff.
 	other, err := db.Training(aid)
 	if err != nil || progress.Total(other.Level)+other.XP != 398 || other.Job != 1 {
 		t.Fatal("cooperation XP or duplicate practice", other, err)
@@ -156,8 +176,8 @@ func TestRescueCombatPayout(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, h := range items {
-		if h.Tpl == nxstore.FieldChart {
-			t.Fatal("assist without guard kill received chart")
+		if h.Grade == nxstore.RescueGrade && h.Plus == nxstore.RescuePlus {
+			t.Fatal("assist without guard kill received gear")
 		}
 	}
 	got, err := db.LoadRescue()
@@ -168,17 +188,17 @@ func TestRescueCombatPayout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	charts := 0
+	weapons := 0
 	for _, h := range bag {
-		if h.Tpl == nxstore.FieldChart {
-			if h.Site != r.Cars[0].Gift || h.Container != nxstore.BoxBag || h.Bind != nxstore.BindStarter {
-				t.Fatal("wrong rescue chart", h)
+		if h.Grade == nxstore.RescueGrade && h.Plus == nxstore.RescuePlus {
+			if h.Container != nxstore.BoxBag || h.Tpl != 1001010 || h.Dur == 0 {
+				t.Fatal(h)
 			}
-			charts += h.Qty
+			weapons++
 		}
 	}
-	if charts != 1 {
-		t.Fatal("expected exactly one chart", bag)
+	if weapons != 1 {
+		t.Fatal("expected one rare weapon", bag)
 	}
 }
 

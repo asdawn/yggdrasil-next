@@ -144,8 +144,8 @@ func (d *DB) ClaimLocker(cid int64, slot int, iid, rev int64) (int64, error) {
 func (d *DB) claimLockerIn(tx *sql.Tx, cid int64, slot int, iid, rev int64, state *bagState) (int64, error) {
 	h := Holding{CID: cid, Slot: slot, Container: BoxLocker, Qty: 1}
 	var plain bool
-	err := tx.QueryRow(`SELECT iid,rev,tpl,bind,`+plainVaultStack+` FROM holding WHERE cid=? AND container=? AND slot=? AND qty=1`,
-		cid, BoxLocker, slot).Scan(&h.IID, &h.Rev, &h.Tpl, &h.Bind, &plain)
+	err := tx.QueryRow(`SELECT iid,rev,tpl,bind,qty,`+plainVaultStack+` FROM holding WHERE cid=? AND container=? AND slot=?`,
+		cid, BoxLocker, slot).Scan(&h.IID, &h.Rev, &h.Tpl, &h.Bind, &h.Qty, &plain)
 	if err == sql.ErrNoRows {
 		return 0, ErrMissing
 	}
@@ -156,7 +156,10 @@ func (d *DB) claimLockerIn(tx *sql.Tx, cid int64, slot int, iid, rev int64, stat
 		return 0, ErrRevision
 	}
 	merged := false
-	if plain {
+	if h.Qty < 1 || h.Qty > stackCapacity(h.Tpl) {
+		return 0, ErrRange
+	}
+	if plain && h.Qty == 1 {
 		merged, err = stackOne(tx, cid, h.Tpl, h.Bind, true)
 		if err != nil {
 			return 0, err
@@ -165,7 +168,7 @@ func (d *DB) claimLockerIn(tx *sql.Tx, cid int64, slot int, iid, rev int64, stat
 	if merged {
 		_, err = tx.Exec("DELETE FROM holding WHERE iid=?", h.IID)
 	} else {
-		dst, blocked, e := d.freeBagSized(tx, cid, h.Tpl, 1)
+		dst, blocked, e := d.freeBagSized(tx, cid, h.Tpl, h.Qty)
 		if e == ErrSpace && state != nil {
 			rev, err := d.tidySatchel(tx, cid, state.bagRev, &h)
 			if err == ErrSpace && blocked.size.W*blocked.size.H > 1 {

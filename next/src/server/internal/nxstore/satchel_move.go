@@ -321,6 +321,35 @@ func (d *DB) convertSatchel(cid int64, m ItemMove) (int64, error) {
 		return 0, err
 	}
 	next, err := d.table.TidyBag(layout)
+	// Automatic PC upgrade only. Move excess stacks intact to the claim
+	// locker, preserving instance identity, binding, durability and sockets.
+	// The legacy explicit conversion (21) still fails without moving a thing.
+	for m.Verb == 23 && errors.Is(err, satchel.ErrSpace) {
+		drop := -1
+		for i := len(items) - 1; i >= 0; i-- {
+			if items[i].Container == BoxBag {
+				drop = i
+				break
+			}
+		}
+		if drop < 0 {
+			return 0, ErrSpace
+		}
+		h := items[drop]
+		state.bagRev, err = bumpBag(tx, cid)
+		if err != nil {
+			return 0, err
+		}
+		if state.bagRev > 1<<32-1 {
+			return 0, ErrRange
+		}
+		if _, err = tx.Exec("UPDATE holding SET slot=?,container=?,rev=rev+1 WHERE iid=? AND cid=?", state.bagRev, BoxLocker, h.IID, cid); err != nil {
+			return 0, err
+		}
+		items = append(items[:drop], items[drop+1:]...)
+		layout = append(layout[:drop], layout[drop+1:]...)
+		next, err = d.table.TidyBag(layout)
+	}
 	if errors.Is(err, satchel.ErrSpace) {
 		return 0, ErrSpace
 	}

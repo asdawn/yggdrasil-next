@@ -28,3 +28,25 @@ func fieldResale(h nxstore.Holding) (int, bool) {
 	// half that value. Round down once, after applying wear.
 	return (30 + 10*level) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
 }
+
+// Extra unbound stock offered by the gridded city shops. Named quest
+// pieces, equipped items, gold tokens and personal rewards never enter it.
+func merchantResale(h nxstore.Holding) (int, bool) {
+	if price, ok := fieldResale(h); ok {
+		return price, true
+	}
+	if h.Container != nxstore.BoxBag || h.Bind != 0 || h.Qty < 1 {
+		return 0, false
+	}
+	if h.Tpl >= 2000001 && h.Tpl <= 2000012 || h.Tpl >= 2000021 && h.Tpl <= 2000023 || h.Tpl >= 2000031 && h.Tpl <= 2000036 {
+		return 10, true
+	}
+	f, lv := h.Tpl/1000, h.Tpl%1000
+	if h.Qty != 1 || h.Grade < 1 || h.Grade > 7 || lv < 1 || lv > 200 || h.MaxDur != 1000 || h.Dur < 0 || h.Dur > h.MaxDur {
+		return 0, false
+	}
+	if f >= 1011 && f <= 1016 || f >= 1031 && f <= 1035 || f >= 1041 && f <= 1045 || f >= 1051 && f <= 1055 || f >= 1061 && f <= 1064 {
+		return (30 + 10*lv) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
+	}
+	return 0, false
+}

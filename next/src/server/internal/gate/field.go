@@ -28,7 +28,7 @@ func zoneAt(mapKey string, x, y int) string {
 		return mapKey + ".center"
 	}
 	if mapKey == "tower" {
-		return "tower.camp"
+		return "tower.ruins"
 	}
 	return night.FieldZone(mapKey, x/dataspec.FieldWidth)
 }
@@ -102,7 +102,10 @@ func campAt(mapKey string, x, y int) bool {
 	if mazeKey(mapKey) {
 		return cheb(x, y, mazeStartX, mazeStartY) <= 2
 	}
-	if dataspec.Town(mapKey) || mapKey == "tower" {
+	if mapKey == "tower" && (cheb(x, y, 87, 32) <= 5 || cheb(x, y, 48, 32) <= 3) {
+		return true
+	}
+	if dataspec.Town(mapKey) {
 		return true
 	}
 	if zoneAt(mapKey, x, y) == "" {
@@ -318,6 +321,7 @@ func (s *NxServer) primeMobs() {
 			s.mobs = append(s.mobs, boss.spawnWild())
 		}
 	}
+	s.populateDelphi()
 	s.eventStart = len(s.mobs)
 	s.zoneMobs = make(map[string][]int)
 	for i := range s.mobs {
@@ -795,7 +799,8 @@ func (n *nxConn) hurt(dmg int) {
 	if rev > 0 {
 		a.bagRev = rev
 	}
-	if a.climb != nil {
+	privateTower := a.climb != nil
+	if privateTower {
 		if down {
 			a.changeFloor(0)
 		} else {
@@ -820,7 +825,7 @@ func (n *nxConn) hurt(dmg int) {
 	}
 	n.noteLocked()
 	n.writeSnapshot()
-	if down {
+	if down && !privateTower {
 		n.notifyHuntReturn(now, overkill)
 	}
 }

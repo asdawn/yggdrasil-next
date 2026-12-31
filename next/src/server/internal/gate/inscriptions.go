@@ -132,7 +132,7 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 			}
 		}
 		if h.Slot == 2 && h.Dur > 0 {
-			off = h.Tpl
+			off = h.Tpl/1000*1000 + max(h.Tpl%1000, h.Blessing)
 		}
 		if h.Slot == 7 && h.Tpl == 1073022 && h.Dur > 0 {
 			focusBoot = h.IID
@@ -145,6 +145,29 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 	a.focus.KeepBoot(focusBoot)
 	a.offhand = a.offhandBonus(main, off)
 	a.runes.applyCharm(holds)
+	for _, h := range holds {
+		if h.Container != nxstore.BoxEquip || h.Dur <= 0 {
+			continue
+		}
+		for _, stone := range []int{h.Jewel1, h.Jewel2} {
+			if !nxstore.SocketStone(stone) {
+				continue
+			}
+			t := stone % 10
+			switch (stone - 2010000) / 10 {
+			case 0:
+				a.runes.life += t * 24
+			case 1:
+				a.runes.mana += t * 18
+			case 2:
+				a.runes.luck += t * 30
+			case 3:
+				a.gearArmour += t * 4
+			case 4:
+				a.runes.resist += t * 100
+			}
+		}
+	}
 	updateLimits(a)
 	a.hp = min(a.maxHP, a.hp)
 	a.mp = min(a.maxMP, a.mp)
@@ -164,7 +187,25 @@ func armourBonus(h nxstore.Holding) int {
 }
 
 func gearBoost(h nxstore.Holding) int {
-	return max(0, h.Grade-1)*(1+h.Tpl%1000/40) + 3*h.Plus + max(0, h.Plus-9)*(max(0, h.Plus-9)+1)/2
+	lv := h.Tpl % 1000
+	base := max(0, h.Grade-1) * (1 + lv/40)
+	if h.Blessing > 0 {
+		diff := max(1, h.Blessing/3) - max(1, lv/3)
+		if h.Slot == 1 {
+			current := 3 * lv
+			if h.Bind != 0 && h.Grade == 0 && h.Tpl != nxstore.SpineBow {
+				current -= 3
+			}
+			if h.Tpl == 1090001 {
+				current = 0
+			}
+			diff = 3*h.Blessing - current
+		} else if h.Slot == 11 {
+			diff = max(1, h.Blessing/6) - max(1, lv/6)
+		}
+		base = max(base, diff+2*(1+h.Blessing/40))
+	}
+	return base + h.Addition + 3*h.Plus + max(0, h.Plus-9)*(max(0, h.Plus-9)+1)/2
 }
 
 func (n *nxConn) engrave(r itemRequest) {
@@ -354,6 +395,14 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 		if roll("rune.powder") < powder {
 			items = append(items, night.Grant{Tpl: 2000008})
 		}
+	}
+	if a.zoneKey == "tower.ruins" && elite && eligible {
+		tpl := nxstore.HarmonyShard
+		if level == atlas.Floors[len(atlas.Floors)-1].Level {
+			tpl = nxstore.GuardPattern
+		}
+		r.markPersonal(len(items))
+		items = append(items, night.Grant{Tpl: tpl, Bind: nxstore.BindStarter})
 	}
 	return fieldCoin(coin, a.level, level), items
 }

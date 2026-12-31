@@ -268,6 +268,11 @@ func Encounter(zone, name string, kind byte, level, slot int, elite bool, x, y i
 	return m
 }
 
+// Resident is an ordinary respawning public monster with a fixed home.
+func Resident(zone, name string, kind byte, lv, slot int, elite bool, x, y int) MobActor {
+	return spawn(zone, name, kind, lv, slot, elite, x, y, [2]int{x, y})
+}
+
 func spawn(zone, name string, kind byte, lv, slot int, elite bool, x, y int, home [2]int) MobActor {
 	hp, armor, atk := Mob(lv)
 	// Golems already double their life and armour. A warded sentry

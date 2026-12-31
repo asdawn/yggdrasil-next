@@ -639,6 +639,9 @@ func readyBody(s *NxServer, offered uint32) []byte {
 	b.Q(8, time.Now().UnixMilli())
 	b.U8(10, contract.TickHz)
 	b.U8(11, contract.RosterCap)
+	if offered&contract.BitItems != 0 {
+		b.U8(27, 127) // rescue, town selection, Delphi, coaches, grid migration, extended shop
+	} // rescue dialogue and scroll destinations
 	if contract.SupportsSatchel(offered) {
 		// Keep tags 12–22 free for the display budget. A legacy READY
 		// with no tag 23 offers ordinary move, tidy, and claim only.
