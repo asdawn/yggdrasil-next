@@ -721,6 +721,9 @@ func BindsOnEquip(tpl, grade int) bool {
 // Validate the selected instance in the same transaction that swaps slots.
 // Older terminals can send two zeros for the item identity.
 func (d *DB) MoveItem(cid int64, move ItemMove) (bag int64, err error) {
+	if move.Verb == 21 {
+		return d.convertSatchel(cid, move)
+	}
 	verb, srcBox, srcSlot, dstBox, dstSlot := move.Verb, move.From, move.Slot, move.To, move.Target
 	tx, err := d.sql.Begin()
 	if err != nil {

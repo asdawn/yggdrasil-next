@@ -644,6 +644,7 @@ func readyBody(s *NxServer, offered uint32) []byte {
 		// with no tag 23 offers ordinary move, tidy, and claim only.
 		const swap, tidyClaim = 1, 2
 		b.U8(23, swap|tidyClaim)
+		b.U8(26, 1) // Explicit, one-way conversion of a legacy character.
 	}
 	if offered&contract.BitTraining != 0 {
 		// Independent of the bag format and HUD. Older worlds can

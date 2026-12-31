@@ -743,7 +743,7 @@ func (n *nxConn) onItem(body []byte) {
 		n.writeSnapshot()
 		return
 	}
-	satchelAction := (verb == 18 || verb == 19) && n.act.satchel && contract.SupportsSatchel(n.offered)
+	satchelAction := contract.SupportsSatchel(n.offered) && ((verb == 18 || verb == 19) && n.act.satchel || verb == 21 && !n.act.satchel)
 	if verb < 1 || verb > 3 && verb != 10 && !satchelAction {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeClosed, 0, 0))
 		return
@@ -776,6 +776,9 @@ func (n *nxConn) onItem(body []byte) {
 		return
 	}
 	n.act.bagRev = bag
+	if verb == 21 {
+		n.act.satchel = true
+	}
 	n.writeSnapshot()
 	outfitChanged = verb == 2 || verb == 3
 }
@@ -869,6 +872,12 @@ func (n *nxConn) writeAxes() {
 			b.U32(15, uint32(power))
 			b.U32(16, uint32(n.act.arm))
 			b.U16(17, uint16(fieldLuck(n.act)))
+			b.U16(18, uint16(min(10000, 1000+n.act.strikePower().critBonus)))
+			main, _ := progress.MainAxis(n.act.baseJob())
+			before, _ := progress.MainAttack(n.act.baseJob(), naked, eff, n.act.weaponBonus)
+			b.U32(19, uint32(before))
+			b.U8(20, byte(main))
+			b.U8(21, byte(n.act.attackPercent()))
 		}
 		out, _ := b.Bytes()
 		n.write(wire.MsgAxes, out)
@@ -1164,6 +1173,8 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	case 13:
 		// The powder preview confirms one piece and has no destination.
 		ok = r.qty == 1 && mode == 0
+	case 21:
+		ok = r.qty == 0 && mode == 0 && r.srcBox == nxstore.BoxBag && r.dstBox == nxstore.BoxBag && r.srcSlot == 0 && r.dstSlot == 0 && r.iid == 0 && r.revision == 0 && r.q16 == 0 && r.q22 == 0
 	case 20:
 		ok = r.qty >= 1 && r.qty <= 99 && mode == 0 && r.srcBox == nxstore.BoxBag && r.iid > 0 && r.revision > 0 && r.dstBox == 0 && r.dstSlot == 0 && r.q16 == 0 && r.q22 == 0
 	case 18, 19:

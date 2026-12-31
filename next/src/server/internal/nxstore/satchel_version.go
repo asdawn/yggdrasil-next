@@ -60,7 +60,7 @@ func checkBagVersion(db *sql.DB, ver int, table *satchel.Catalog) error {
 	return nil
 }
 
-// Called only for the newly inserted character while holding d.mu. DDL,
+// Called during creation or explicit conversion while holding d.mu. DDL,
 // version guard, equipment and receipt share the same rollback boundary.
 func (d *DB) enableSatchel(tx *sql.Tx, cid int64) error {
 	if !d.multi.Load() {

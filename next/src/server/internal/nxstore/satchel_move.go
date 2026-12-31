@@ -116,7 +116,7 @@ func (d *DB) tidySatchel(tx *sql.Tx, cid, rev int64, extra *Holding) (int64, err
 	if extra != nil {
 		items = append(items, *extra)
 	}
-	return d.saveLayout(tx, cid, items, next, rev)
+	return d.saveLayout(tx, cid, items, next, rev, false)
 }
 
 func (d *DB) moveSatchel(tx *sql.Tx, cid int64, move ItemMove, state bagState) (int64, error) {
@@ -201,7 +201,7 @@ func (d *DB) moveSatchel(tx *sql.Tx, cid int64, move ItemMove, state bagState) (
 	if err != nil {
 		return 0, ErrRange
 	}
-	return d.saveLayout(tx, cid, items, next, state.bagRev)
+	return d.saveLayout(tx, cid, items, next, state.bagRev, false)
 }
 
 // Keep M0's virtual item receipts for unconverted characters. A transfer
@@ -247,11 +247,11 @@ func (d *DB) transferHolding(tx *sql.Tx, from, to, iid, rev int64) error {
 
 // Tidy and equipment swaps preserve input order and identity. Only changed
 // rows are revised, with a single bag revision for the entire operation.
-func (d *DB) saveLayout(tx *sql.Tx, cid int64, items []Holding, next []satchel.Item, rev int64) (int64, error) {
+func (d *DB) saveLayout(tx *sql.Tx, cid int64, items []Holding, next []satchel.Item, rev int64, converted bool) (int64, error) {
 	if len(items) != len(next) {
 		return 0, ErrRange
 	}
-	changed := false
+	changed := converted
 	for i, pos := range next {
 		h := items[i]
 		if pos.IID != h.IID || pos.Tpl != h.Tpl {
@@ -288,5 +288,53 @@ func (d *DB) saveLayout(tx *sql.Tx, cid int64, items []Holding, next []satchel.I
 	if err := d.commit(tx); err != nil {
 		return 0, err
 	}
+	return rev, nil
+}
+
+// convertSatchel keeps every instance, including equipped items, and only
+// changes the layout after the whole legacy bag has been packed successfully.
+func (d *DB) convertSatchel(cid int64, m ItemMove) (int64, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.table == nil || m.From != BoxBag || m.To != BoxBag || m.Slot != 0 || m.Target != 0 || m.IID != 0 || m.Revision != 0 || m.TargetIID != 0 || m.TargetRevision != 0 {
+		return 0, ErrRange
+	}
+	tx, err := d.sql.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	state, err := d.bagState(tx, cid)
+	if err != nil {
+		return 0, err
+	}
+	if !d.multi.Load() {
+		if err := tx.QueryRow("SELECT char_rev,bag_rev FROM roster WHERE cid=?", cid).Scan(&state.charRev, &state.bagRev); err != nil {
+			return 0, err
+		}
+	}
+	if state.multi || m.CharRev != state.charRev || m.BagRev != state.bagRev {
+		return 0, ErrRevision
+	}
+	items, layout, err := carriedItems(tx, cid)
+	if err != nil {
+		return 0, err
+	}
+	next, err := d.table.TidyBag(layout)
+	if errors.Is(err, satchel.ErrSpace) {
+		return 0, ErrSpace
+	}
+	if err != nil {
+		return 0, ErrRange
+	}
+	if err := d.enableSatchel(tx, cid); err != nil {
+		return 0, err
+	}
+	// Empty bags or already-valid anchors still change their layout version.
+	rev, err := d.saveLayout(tx, cid, items, next, state.bagRev, true)
+	if err != nil {
+		return 0, err
+	}
+	d.multi.Store(true)
 	return rev, nil
 }

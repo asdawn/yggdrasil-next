@@ -440,3 +440,51 @@ func TestSatchelHeroBound(t *testing.T) {
 		}
 	}
 }
+
+func TestSatchelConversionIsAtomic(t *testing.T) {
+	for _, count := range []int{0, 3, 6} {
+		d, _, _, old := mixedBagFixture(t, 1, 1001001)
+		for i := 0; i < count; i++ {
+			if _, err := d.GiveDrop(old, 1021001+i, 0, 1, 0); err != nil {
+				t.Fatal(err)
+			}
+		}
+		move := satchelMove(t, d, old, Holding{Container: BoxBag}, 21, BoxBag, 0)
+		before, _ := d.Holdings(old)
+		stale := move
+		stale.BagRev++
+		if _, err := d.MoveItem(old, stale); !errors.Is(err, ErrRevision) {
+			t.Fatal("stale", err)
+		}
+		rev, err := d.MoveItem(old, move)
+		p, _ := d.Person(old)
+		after, _ := d.Holdings(old)
+		if count > 4 {
+			if !errors.Is(err, ErrSpace) || p.Satchel || !slices.Equal(before, after) {
+				t.Fatal("overflow must preserve all items", err)
+			}
+			continue
+		}
+		if err != nil || !p.Satchel || rev != move.BagRev+1 || len(before) != len(after) {
+			t.Fatal(count, err, p.Satchel, rev, move.BagRev)
+		}
+		for _, item := range before {
+			found := false
+			for _, changed := range after {
+				if changed.IID == item.IID {
+					changed.Rev, changed.Slot = item.Rev, item.Slot
+					if changed != item {
+						t.Fatal("item changed", changed, item)
+					}
+					found = true
+				}
+			}
+			if !found {
+				t.Fatal(item.IID)
+			}
+		}
+		if _, err = d.MoveItem(old, move); !errors.Is(err, ErrRevision) {
+			t.Fatal("duplicate", err)
+		}
+	}
+}

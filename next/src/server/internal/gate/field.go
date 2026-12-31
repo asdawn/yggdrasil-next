@@ -945,11 +945,15 @@ func (a *actor) attack() (int, bool) {
 	}
 	eff, _, _ := progress.Effective(a.invested, a.level)
 	power, ok := progress.MainAttack(a.baseJob(), naked, eff, a.weaponBonus)
+	return power * a.attackPercent() / 100, ok
+}
+
+func (a *actor) attackPercent() int {
 	// Spellcasters lose more casts to windup against late mixed packs.
 	if a.job == 2 || a.job == 4 || a.job == 6 {
-		power = power * (100 + min(23, max(0, a.level-75)/2)) / 100
+		return 100 + min(23, max(0, a.level-75)/2)
 	}
-	return power, ok
+	return 100
 }
 
 func inReach(job, dx, dy, reach int) bool {
