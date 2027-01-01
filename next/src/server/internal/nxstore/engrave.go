@@ -47,7 +47,7 @@ func autoMaterial(tx *sql.Tx, cid int64, tpl int) (iid int64, bind int, err erro
 }
 
 func (d *DB) Engrave(cid int64, op Etch, rules dataspec.NextRuneRules) (int64, error) {
-	if op.Source <= 0 || op.Weapon <= 0 || op.SourceRev <= 0 || op.WeaponRev <= 0 || op.Slot < 0 || op.Slot >= 48 {
+	if op.Source <= 0 || op.Weapon <= 0 || op.SourceRev <= 0 || op.WeaponRev <= 0 || op.Slot < 0 || op.Slot >= 80 {
 		return 0, ErrRange
 	}
 	tx, err := d.sql.Begin()

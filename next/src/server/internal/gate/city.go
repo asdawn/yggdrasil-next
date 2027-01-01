@@ -751,7 +751,7 @@ func (n *nxConn) onItem(body []byte) {
 		n.writeSnapshot()
 		return
 	}
-	satchelAction := contract.SupportsSatchel(n.offered) && ((verb == 18 || verb == 19) && n.act.satchel || (verb == 21 || verb == 23) && !n.act.satchel)
+	satchelAction := contract.SupportsSatchel(n.offered) && (verb == 21 || verb == 23) && !n.act.satchel
 	if verb < 1 || verb > 3 && verb != 10 && !satchelAction {
 		n.write(wire.MsgReject, rejectBody(0, nil, contract.CodeClosed, 0, 0))
 		return
@@ -1003,6 +1003,9 @@ func cellBody(b *wire.Builder, a *actor, page int, h nxstore.Holding) []byte {
 	if h.Blessing > 0 {
 		b.U8(32, byte(h.Blessing))
 	}
+	if unit := resaleUnit(h); unit > 0 {
+		b.U32(33, uint32(unit))
+	}
 	if h.Rune1 != 0 {
 		b.U32(24, uint32(h.Rune1))
 		b.U32(25, uint32(h.Rune2))
@@ -1196,7 +1199,7 @@ func itemFields(body []byte) (r itemRequest, ok bool) {
 	case 24, 25:
 		ok = r.qty == 1 && mode == 0 && r.srcBox == 0 && r.dstBox == 0 && r.iid == 0 && (r.verb == 24 || (r.q16 > 0 && r.q22 > 0))
 	case 22:
-		ok = r.qty == 1 && mode == 0 && r.srcBox == 0 && r.dstBox == 0 && r.srcSlot == 0 && r.dstSlot > 0 && r.dstSlot <= uint32(len(coachMaps)) && r.iid == 0 && r.revision == 0 && r.q16 > 0 && r.q22 > 0
+		ok = r.qty == 1 && mode == 0 && r.srcBox == 0 && r.dstBox == 0 && r.srcSlot == 0 && r.dstSlot > 0 && r.dstSlot <= uint32(len(coachMaps)+len(trainingStops)) && r.iid == 0 && r.revision == 0 && r.q16 > 0 && r.q22 > 0
 	case 20:
 		ok = r.qty >= 1 && r.qty <= 99 && mode == 0 && r.srcBox == nxstore.BoxBag && r.iid > 0 && r.revision > 0 && r.dstBox == 0 && r.dstSlot <= 3 && r.q16 == 0 && r.q22 == 0
 	case 18, 19:

@@ -153,7 +153,7 @@ func TestLegacyZeroXPKillReceipt(t *testing.T) {
 	m.Level, m.HP = 1, 1
 	batch, coins := a.batch, a.coins
 	sendFieldAction(t, n, 1, 0)
-	if !a.hunt.Ready() || a.coins <= coins {
+	if !a.hunt.Ready() || a.coins != coins { // tenth kill grants equipment
 		t.Fatal(a.hunt, a.coins, coins)
 	}
 	if a.batch != batch+1 {

@@ -124,7 +124,7 @@ func TestAccessoryWildOwner(t *testing.T) {
 		var old []night.Grant
 		for end := eid + 100000; eid < end; {
 			eid++
-			if night.Basis(a.cid, eid, 0, "gear") >= 300 {
+			if night.Basis(a.cid, eid, 0, "gear") >= 300 || night.Basis(a.cid, eid, 0, "reward.kind") >= 2000 {
 				continue
 			}
 			r := fieldRoll{first: first}

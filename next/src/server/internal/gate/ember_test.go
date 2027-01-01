@@ -129,24 +129,17 @@ func TestFireballKillOnce(t *testing.T) {
 			if a.training != expected || a.hunt.Beasts != beasts+1 || s.mobs[0].HP != 0 || len(a.embers) != 0 {
 				t.Fatal("wrong training or kills", a.training, expected, a.hunt.Beasts)
 			}
-			var pile groundItem
-			for _, v := range s.ground {
-				if v.Coin > 0 {
-					if pile.ID != 0 || v.Owner != a.cid {
-						t.Fatal("duplicated or wrong owner", v)
-					}
-					pile = v
-				}
+			// This fixture rolls a single potion for both direct and delayed kills.
+			if len(s.ground) != 1 || s.ground[0].Owner != a.cid || s.ground[0].Tpl != 2100002 || s.ground[0].Coin != 0 {
+				t.Fatal("missing or duplicate potion", s.ground)
 			}
-			if pile.ID == 0 {
-				t.Fatal("no coin pile")
-			}
-			request := pickRequest(t, a, pile)
+			request := pickRequest(t, a, s.ground[0])
+			old := a.bagRev
 			n.onPick(request)
 			n.onPick(request)
 			balance, _, err := s.dir.Wallet(a.cid)
-			if err != nil || balance != wallet+pile.Coin {
-				t.Fatal("not credited exactly once", wallet, balance, pile.Coin, err)
+			if err != nil || balance != wallet || a.bagRev != old+1 {
+				t.Fatal("pickup", old, a.bagRev, balance, err)
 			}
 		})
 	}

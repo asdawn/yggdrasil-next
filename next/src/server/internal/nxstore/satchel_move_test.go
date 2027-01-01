@@ -60,15 +60,16 @@ func satchelMove(t *testing.T, d *DB, cid int64, h Holding, verb, box, slot int)
 
 func TestSatchelMixedLayoutsAndOverflow(t *testing.T) {
 	d, aid, cid, legacy := mixedBagFixture(t, 1, 1001001)
-	for i := range 4 {
+	for i := range 9 {
 		if _, err := d.GiveDrop(cid, 1021001+i, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
-		if h := guardItem(t, d, cid, 1021001+i, 0); h.Slot != 2*i {
-			t.Fatal("expected four 2 by 4 swords", h)
+		if h := guardItem(t, d, cid, 1021001+i, 0); h.Slot != 2*(i%5)+40*(i/5) {
+			t.Fatal("expected nine 2 by 4 swords", h)
 		}
 	}
-	// Eight cells remain, all in one row. The cloak needs two by three.
+	// Split the final 2x4 rectangle so the cloak cannot fit.
+	fillRings(t, d, cid, 3)
 	if _, err := d.GiveDrop(cid, 1064067, 0, 2, 0); err != ErrSpace {
 		t.Fatal("no rectangle", err)
 	}
@@ -91,7 +92,7 @@ func TestSatchelMixedLayoutsAndOverflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	chart := guardItem(t, d, cid, FieldChart, BindStarter)
-	if chart.Slot != 32 {
+	if chart.Slot != 59 {
 		t.Fatal("expected first uncovered cell", chart)
 	}
 	unchanged = checkUnchanged(t, d, cid)
@@ -102,7 +103,7 @@ func TestSatchelMixedLayoutsAndOverflow(t *testing.T) {
 	if _, stored, err := d.Dig(cid, chart, DigReward{Tpl: GoldCoin}); err != nil || stored {
 		t.Fatal("expected gold in bag", stored, err)
 	}
-	if h := guardItem(t, d, cid, GoldCoin, BindStarter); h.Slot != 32 {
+	if h := guardItem(t, d, cid, GoldCoin, BindStarter); h.Slot != 59 {
 		t.Fatal("reward missed released cell", h)
 	}
 	sword := guardItem(t, d, cid, 1021002, 0)
@@ -179,7 +180,7 @@ func TestSatchelDigAndLocker(t *testing.T) {
 
 	// One vacated cell cannot hold a 1×3 sword. There is no public ground
 	// to return it to, so the prize must survive a full locker page.
-	for range 40 {
+	for range 80 {
 		if _, err := d.GiveChart(cid, site); err != nil {
 			t.Fatal(err)
 		}
@@ -389,7 +390,7 @@ func TestSatchelShopSpillRollback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := range 4 {
+	for i := range 9 {
 		if _, err := d.GiveDrop(cid, 1021001+i, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
@@ -404,7 +405,7 @@ func TestSatchelShopSpillRollback(t *testing.T) {
 		t.Fatal("partial stack accepted", err)
 	}
 	h := guardItem(t, d, cid, 2100001, 0)
-	if h.Slot != 32 || h.Qty != 98 {
+	if h.Slot != 48 || h.Qty != 98 {
 		t.Fatal("partial fill survived rollback", h)
 	}
 }
@@ -442,7 +443,7 @@ func TestSatchelHeroBound(t *testing.T) {
 }
 
 func TestSatchelConversionIsAtomic(t *testing.T) {
-	for _, count := range []int{0, 3, 6} {
+	for _, count := range []int{0, 3, 10, 11} {
 		d, _, _, old := mixedBagFixture(t, 1, 1001001)
 		for i := 0; i < count; i++ {
 			if _, err := d.GiveDrop(old, 1021001+i, 0, 1, 0); err != nil {
@@ -459,7 +460,7 @@ func TestSatchelConversionIsAtomic(t *testing.T) {
 		rev, err := d.MoveItem(old, move)
 		p, _ := d.Person(old)
 		after, _ := d.Holdings(old)
-		if count > 4 {
+		if count > 10 {
 			if !errors.Is(err, ErrSpace) || p.Satchel || !slices.Equal(before, after) {
 				t.Fatal("overflow must preserve all items", err)
 			}

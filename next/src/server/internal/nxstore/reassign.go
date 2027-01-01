@@ -37,7 +37,7 @@ func planReassignment(tx *sql.Tx, cid int64, target progress.Axes) (ReassignQuot
 		return q, ErrUnmet
 	}
 	err = tx.QueryRow(`SELECT iid,rev,sum(qty) OVER () FROM holding
-		WHERE cid=? AND tpl=? AND container=? AND bind=? AND slot BETWEEN 0 AND 47
+		WHERE cid=? AND tpl=? AND container=? AND bind=? AND slot BETWEEN 0 AND 79
 		AND qty BETWEEN 1 AND ? AND `+plainVaultStack+` ORDER BY slot LIMIT 1`,
 		cid, ReassignDew, BoxBag, BindStarter, shopStack).Scan(&q.iid, &q.itemRev, &q.Have)
 	if errors.Is(err, sql.ErrNoRows) {

@@ -451,7 +451,7 @@ func stackCapacity(tpl int) int {
 
 // Shared by forge capacity checks and delivery. A stack with its own
 // metadata must never absorb a plain reward or be changed by a preview.
-const openStackRows = ` FROM holding WHERE cid=? AND container=? AND slot BETWEEN 0 AND 47
+const openStackRows = ` FROM holding WHERE cid=? AND container=? AND slot BETWEEN 0 AND 79
  AND tpl=? AND bind=? AND qty>0 AND qty<? AND ` + plainVaultStack + ` ORDER BY slot LIMIT 1`
 const openStackSQL = `SELECT iid` + openStackRows
 const fillStackSQL = `SELECT iid,qty` + openStackRows

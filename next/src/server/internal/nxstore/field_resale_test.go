@@ -29,7 +29,7 @@ func TestFieldResaleFullBags(t *testing.T) {
 		pots, powder := guardItem(t, db, cid, 2100001, 0), guardItem(t, db, cid, RunePowder, 0)
 		slots := 45
 		if cid == grid {
-			slots = 32
+			slots = 72
 		}
 		fillRings(t, db, cid, slots)
 		if _, stored, err := db.PickDrop(cid, FieldDrop{Tpl: 1064050, Grade: 2}); err != nil || !stored {

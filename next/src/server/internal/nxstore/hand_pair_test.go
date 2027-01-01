@@ -82,7 +82,12 @@ func TestHandPairQuiver(t *testing.T) {
 		auto := 0
 		if cid == grid {
 			auto = satchel.Auto
-			// All four bows and the quiver would require nine columns.
+			// Limit this fixture to the first eight columns of four rows.
+			for i := 0; i < 6; i++ {
+				if _, err := d.GiveDrop(cid, 1021001, 0, 1, 0); err != nil {
+					t.Fatal(err)
+				}
+			}
 			unchanged := checkUnchanged(t, d, cid)
 			if _, err := d.MoveItem(cid, satchelMove(t, d, cid, bow, 3, BoxBag, auto)); !errors.Is(err, ErrSpace) {
 				t.Fatal("crowded bows", err)
@@ -162,6 +167,18 @@ func TestHandPairFragmentedGrid(t *testing.T) {
 		h := guardItem(t, d, cid, tpl, 0)
 		if _, err := d.MoveItem(cid, satchelMove(t, d, cid, h, 1, BoxBag, 2+i*2)); err != nil {
 			t.Fatal(err)
+		}
+	}
+	for i, at := range []int{8, 40, 42, 44, 46, 48} {
+		tpl := 1021011 + i
+		if _, err := d.GiveDrop(cid, tpl, 0, 1, 0); err != nil {
+			t.Fatal(err)
+		}
+		h := guardItem(t, d, cid, tpl, 0)
+		if h.Slot != at {
+			if _, err := d.MoveItem(cid, satchelMove(t, d, cid, h, 1, BoxBag, at)); err != nil {
+				t.Fatal(err)
+			}
 		}
 	}
 	unchanged := checkUnchanged(t, d, cid)

@@ -795,6 +795,15 @@ func (d *Directory) Sell(aid, cid int64, conn uint64, expectRev, iid, itemRev in
 	return d.db.Sell(cid, expectRev, iid, itemRev, qty, pay)
 }
 
+func (d *Directory) SellBatch(aid, cid int64, conn uint64, walletRev, expected int64, lines []nxstore.SaleLine, price func(nxstore.Holding) int) (int64, int64, int64, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !d.controlsRoad(aid, cid, conn) {
+		return 0, 0, 0, nxstore.ErrOwner
+	}
+	return d.db.SellBatch(cid, walletRev, expected, lines, price)
+}
+
 func (d *Directory) SaveImpact(cid int64, hit nxstore.FieldImpact) (int64, error) {
 	return d.db.SaveImpact(cid, hit)
 }

@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	Columns = 8
-	Rows    = 5
+	Columns = 10
+	Rows    = 8
 	Cells   = Columns * Rows
 	Auto    = -1 // Zero is the upper left cell.
 )
@@ -19,27 +19,38 @@ var (
 )
 
 // Grid is a value. Copying it is enough to try a group of placements.
-type Grid struct{ used uint64 }
+type rowMask [Rows]uint16
+type Grid struct{ used rowMask }
 
-func (s Size) mask(at int) uint64 {
-	if at < 0 || at >= Cells || s.W <= 0 || s.H <= 0 ||
-		s.W > Columns-at%Columns || s.H > Rows-at/Columns {
-		return 0
+func (s Size) mask(at int) (m rowMask) {
+	if at < 0 || at >= Cells || s.W <= 0 || s.H <= 0 || s.W > Columns-at%Columns || s.H > Rows-at/Columns {
+		return
 	}
-	line := uint64(1)<<s.W - 1
-	var mask uint64
 	for y := 0; y < s.H; y++ {
-		mask |= line << (at + y*Columns)
+		m[at/Columns+y] = (1<<s.W - 1) << (at % Columns)
 	}
-	return mask
+	return
+}
+
+func (g *Grid) remove(mask rowMask) {
+	for y, bits := range mask {
+		g.used[y] &^= bits
+	}
 }
 
 func (g *Grid) Place(size Size, at int) bool {
 	mask := size.mask(at)
-	if mask == 0 || mask&g.used != 0 {
+	if mask == (rowMask{}) {
 		return false
 	}
-	g.used |= mask
+	for y, bits := range mask {
+		if g.used[y]&bits != 0 {
+			return false
+		}
+	}
+	for y, bits := range mask {
+		g.used[y] |= bits
+	}
 	return true
 }
 
@@ -74,7 +85,7 @@ func (c Catalog) inspect(items []Item, anchorsOnly bool) (Grid, error) {
 	var grid Grid
 	seen := make(map[int64]bool, len(items))
 	var equipped [12]bool
-	var anchors [48]bool // Allow the old single-cell bag as input to Tidy.
+	var anchors [Cells+1]bool // Allow the old single-cell bag as input to Tidy.
 	for _, it := range items {
 		p, known := c.items[it.Tpl]
 		if !known || it.IID <= 0 || seen[it.IID] {
@@ -183,7 +194,8 @@ func (c Catalog) SwapBag(items []Item, source, target int64) ([]Item, error) {
 	}
 	a, b := items[i], items[j]
 	s, t := c.items[a.Tpl].Size, c.items[b.Tpl].Size
-	grid.used &^= s.mask(a.Slot) | t.mask(b.Slot)
+	grid.remove(s.mask(a.Slot))
+	grid.remove(t.mask(b.Slot))
 	if !grid.Place(s, b.Slot) || !grid.Place(t, a.Slot) {
 		return nil, ErrSpace
 	}
@@ -216,7 +228,7 @@ func (c Catalog) Move(items []Item, iid int64, to Position) ([]Item, error) {
 	from := items[src].Position
 	p := c.items[items[src].Tpl]
 	if !from.Worn {
-		grid.used &^= p.mask(from.Slot)
+		grid.remove(p.mask(from.Slot))
 	}
 	if !to.Worn {
 		if to.Slot == Auto {

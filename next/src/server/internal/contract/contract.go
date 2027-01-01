@@ -20,7 +20,7 @@ const (
 	BitChapter    = 1 << 24 // Bell chapter and optional vault
 	BitTraining   = 1 << 25 // nx_self 的职业、首招、主手熟练度
 	BitMaze       = 1 << 28 // 野外藏宝图和共享迷宫
-	BitSatchel    = 1 << 29 // 新建角色可选 8×5 多格行囊，依赖 BitItems
+	BitSatchel    = 1 << 29 // 新建角色可选 10×8 多格行囊，依赖 BitItems
 	BitRespawn    = 1 << 30 // 当前猎区内的首领刷新提示，依赖 BitMobView
 	BitLoot       = 1 << 27 // 个人 AQUA 堆和拾取成功回执
 	BitFieldUI    = 1 << 26 // 近处掉落列表、猎证进度与已学技能

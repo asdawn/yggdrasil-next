@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"reliquia/server/internal/next/night"
 	"reliquia/server/internal/wire"
 )
 
@@ -180,6 +181,9 @@ func TestPartyCoinPerKill(t *testing.T) {
 	commits := 0
 	db.Hook = func() error { commits++; return nil }
 	hit := landHit{level: 2, eid: 1, mx: 24, my: 32, killed: true} // 140 AQUA
+	for night.Basis(n.act.cid, hit.eid, int(s.cap.Tick()), "gear") < 2000 {
+		hit.eid++
+	}
 	for k := 1; k <= 6; k++ {
 		side := n.payKill(hit)
 		if commits != k || len(side.coins) != 4 {

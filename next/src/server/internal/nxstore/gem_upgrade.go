@@ -66,7 +66,7 @@ func gemGearSlot(tpl int) int {
 
 func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 	if op.Source <= 0 || op.Target <= 0 || op.Source == op.Target || op.SourceRev <= 0 || op.TargetRev <= 0 ||
-		op.Slot < 0 || op.Slot >= 48 || op.TargetSlot < 0 || op.TargetSlot >= 48 ||
+		op.Slot < 0 || op.Slot >= 80 || op.TargetSlot < 0 || op.TargetSlot >= 80 ||
 		(op.Box != BoxBag && op.Box != BoxEquip) {
 		return 0, ErrRange
 	}

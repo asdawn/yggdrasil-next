@@ -74,12 +74,12 @@ func TestForestFeatherBoundPriorityAndSpace(t *testing.T) {
 	if _, _, err := d.GrantCoin(cid, 10000); err != nil {
 		t.Fatal(err)
 	}
-	for i := range 8 {
+	for i := range 20 {
 		if _, err := d.GiveDrop(cid, 1061001+i, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
 		ring := guardItem(t, d, cid, 1061001+i, 0)
-		if _, err := d.MoveItem(cid, satchelMove(t, d, cid, ring, 1, BoxBag, 16+i)); err != nil {
+		if _, err := d.MoveItem(cid, satchelMove(t, d, cid, ring, 1, BoxBag, 20+i%10+30*(i/10))); err != nil {
 			t.Fatal(err)
 		}
 	}

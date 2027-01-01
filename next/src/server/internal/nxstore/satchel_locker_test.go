@@ -40,6 +40,7 @@ func TestSatchelTidyClaimKeepsIdentities(t *testing.T) {
 	for _, tpl := range []int{2100011, 2000001, 2000008, 2000031, 2100001, 2000032} {
 		guardStock(t, d, cid, tpl, BindStarter, 3)
 	}
+	fillRings(t, d, cid, 43)
 	chest, move := pendingSatchel(t, d, cid, FieldDrop{Tpl: 1052006, Grade: 4, Plus: 2, Bind: BindStarter})
 	unchanged := checkUnchanged(t, d, cid)
 	if d.FitsAfterTidy(cid, satchel.Size{W: 2, H: 3}) {
@@ -84,12 +85,15 @@ func TestSatchelTidyClaimKeepsIdentities(t *testing.T) {
 	if err != nil || len(after) != len(all) {
 		t.Fatal(len(after), len(all), err)
 	}
-	want := map[int]int{6: 24, 22: 26, 23: 27, 24: 28, 25: 29, 26: 30, 27: 31}
 	for i, h := range all {
-		if h.IID == chest.IID {
-			h.Container, h.Slot, h.Rev = BoxBag, 6, h.Rev+1
-		} else if to, ok := want[h.Slot]; h.Container == BoxBag && ok {
-			h.Slot, h.Rev = to, h.Rev+1
+		if h.Container == BoxBag || h.IID == chest.IID {
+			if h.IID == chest.IID && after[i].Slot != 6 {
+				t.Fatal("chest anchor", after[i])
+			}
+			if after[i].Slot != h.Slot || h.Container != BoxBag {
+				h.Rev++
+			}
+			h.Slot, h.Container = after[i].Slot, BoxBag
 		}
 		if after[i] != h {
 			t.Fatalf("iid %d got %+v want %+v", h.IID, after[i], h)
@@ -99,9 +103,8 @@ func TestSatchelTidyClaimKeepsIdentities(t *testing.T) {
 
 func TestSatchelTidyClaimImpossible(t *testing.T) {
 	d, _, cid, _ := mixedBagFixture(t, 3, 1002001)
-	// Five upright 2x3 items would all cover the middle row of an 8x5
-	// satchel. Ten columns are required even with sixteen free cells.
-	for range 4 {
+	// Two layers of five 2x3 items leave two rows with no third layer.
+	for range 10 {
 		if _, err := d.GiveDrop(cid, 1002001, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
@@ -122,7 +125,7 @@ func TestSatchelTidyClaimPreservesManualLayout(t *testing.T) {
 		d, _, cid, _ := mixedBagFixture(t, 1, 1001001)
 		guardStock(t, d, cid, 2100001, BindStarter, 99)
 		stack := guardItem(t, d, cid, 2100001, BindStarter)
-		fillRings(t, d, cid, 39)
+		fillRings(t, d, cid, 79)
 		drop := FieldDrop{Tpl: 2100001, Bind: BindStarter}
 		if !merge {
 			drop.Tpl = 2100011
@@ -182,6 +185,7 @@ func TestSatchelTidyClaimGreatsword(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	fillRings(t, d, cid, 46)
 	sword, move := pendingSatchel(t, d, cid, FieldDrop{Tpl: 1021110, Grade: 3, Plus: 5, Bind: BindStarter})
 	unchanged := checkUnchanged(t, d, cid)
 	_, claimErr := d.ClaimLocker(cid, sword.Slot, sword.IID, sword.Rev)
@@ -232,15 +236,15 @@ func TestSatchelTidyClaimGreatsword(t *testing.T) {
 	}
 	unchanged()
 
-	// Slide the bottom left gloves one column left. Sorting must restore
+	// Move the last ring to the vacant bottom-right cell. Sorting must restore
 	// the packed layout and increment only the moved item's revision.
-	var glove Holding
+	var ring Holding
 	for _, h := range after {
-		if h.Tpl == 1043103 {
-			glove = h
+		if h.Tpl == 1061001 && h.Slot == 78 {
+			ring = h
 		}
 	}
-	if _, err := d.MoveItem(cid, satchelMove(t, d, cid, glove, 1, BoxBag, glove.Slot-1)); err != nil {
+	if _, err := d.MoveItem(cid, satchelMove(t, d, cid, ring, 1, BoxBag, 79)); err != nil {
 		t.Fatal("slide", err)
 	}
 	tidy = tidyRequest(t, d, cid)
@@ -252,7 +256,7 @@ func TestSatchelTidyClaimGreatsword(t *testing.T) {
 		t.Fatal("restore count", err)
 	}
 	for i, h := range after {
-		if h.IID == glove.IID {
+		if h.IID == ring.IID {
 			h.Rev += 2
 		}
 		if restored[i] != h {

@@ -32,7 +32,7 @@ func TestDirectoryHasNoQueuePath(t *testing.T) {
 		"Leave", "LiveCount", "LoadRescue", "LoadRoadOutcome", "LoadTreasure", "LockerItems", "Login", "MazeEvents", "Mend", "MoveItem", "MoveVault", "Note",
 		"PickCoin", "PickDrop", // 当前连接手动拾取本人地面币或可拾取的物品。
 		"PlaceOf", "PrepareSatchel", "Query", "QuoteGuard", "QuoteReassignment", "Register", "Relocate", "RescueOffers", "RideCoach", "RoadTool", "Roster",
-		"Salvage", "SaveAxes", "SaveImpact", "SavePlace", "SaveRescue", "SaveTrail", "Seen", "SeenOnMap", "Select", "SelectWithCaps", "SelectedConn", "Sell", "Trail", "Train", "TrainGroup", "Training", "Transfer", "VaultItems", "Wallet",
+		"Salvage", "SaveAxes", "SaveImpact", "SavePlace", "SaveRescue", "SaveTrail", "Seen", "SeenOnMap", "Select", "SelectWithCaps", "SelectedConn", "Sell", "SellBatch", "Trail", "Train", "TrainGroup", "Training", "Transfer", "VaultItems", "Wallet",
 	}
 	typ := reflect.TypeOf(&Directory{})
 	var got []string

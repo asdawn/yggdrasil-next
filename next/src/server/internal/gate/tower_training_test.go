@@ -117,7 +117,7 @@ func fillTowerBag(t *testing.T, n *nxConn) {
 	}
 	free := 48
 	if a.satchel {
-		free = 40
+		free = 80
 	}
 	for _, h := range holds {
 		if h.Container == nxstore.BoxBag {

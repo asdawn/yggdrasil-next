@@ -10,11 +10,11 @@ func TestStarterSuppliesAtomic(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		cells int
-	}{{"satchel", 40}, {"plain", 48}} {
+	}{{"satchel", 80}, {"plain", 48}} {
 		t.Run(tc.name, func(t *testing.T) {
 			op := make([]byte, 16)
 			copy(op, tc.name)
-			who, err := d.CreatePerson(aid, op, op, Person{Name: tc.name, Satchel: tc.cells == 40,
+			who, err := d.CreatePerson(aid, op, op, Person{Name: tc.name, Satchel: tc.cells == 80,
 				Track: 1, Look: 1, Job: 1, Sex: 1, Level: 1, MapKey: "royalia"}, 1001001, 1)
 			if err != nil {
 				t.Fatal(err)

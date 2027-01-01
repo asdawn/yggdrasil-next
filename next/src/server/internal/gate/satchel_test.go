@@ -71,7 +71,7 @@ func keepMiddlePotions(t *testing.T, n *nxConn, db *nxstore.DB) {
 		t.Fatal(err)
 	}
 	for _, h := range rows {
-		if h.Container == nxstore.BoxBag && h.Tpl == potHP && h.Slot/satchel.Columns != 2 {
+		if h.Container == nxstore.BoxBag && h.Tpl == potHP && h.Slot/satchel.Columns != 2 && h.Slot/satchel.Columns != 5 {
 			if _, err := db.Consume(a.cid, h.IID, h.Rev); err != nil {
 				t.Fatal(err)
 			}
@@ -128,7 +128,7 @@ func TestSatchelForgeSpaceHint(t *testing.T) {
 	}
 	blocked("成品需要2×3连续空位。请先腾出位置再询价。")
 	keepMiddlePotions(t, n, db)
-	blocked("成品需要2×3连续空位。行囊点「大件优先整理」后可再询价。")
+	blocked("成品需要2×3连续空位。请拖动物品留出空间后再询价。")
 	tidyFieldBag(t, n, db)
 	n.onPrice(forgeRequest(a, 532, 1, 1))
 	leapFrame(t, n, wire.MsgQuote)
@@ -203,11 +203,11 @@ func TestSatchelVaultSpaceHint(t *testing.T) {
 			}
 			blocked("请先腾出位置。")
 			keepMiddlePotions(t, n, db)
-			blocked("关仓库后，在行囊点「大件优先整理」再取回。")
+			blocked("请在行囊拖动物品留出空位后再取回。")
 			tidyFieldBag(t, n, db)
 			n.onItem(retry)
 			got, err := db.CarriedItem(a.cid, h.IID)
-			if err != nil || got.Container != nxstore.BoxBag || got.Rev != h.Rev+1 || got.Slot != 8 || got.Bind != h.Bind || got.Plus != h.Plus {
+			if err != nil || got.Container != nxstore.BoxBag || got.Rev != h.Rev+1 || got.Slot != 20 || got.Bind != h.Bind || got.Plus != h.Plus {
 				t.Fatal("withdraw after manual tidy", got, err)
 			}
 		})
@@ -254,7 +254,7 @@ func TestSatchelPickupAfterManualTidy(t *testing.T) {
 	leapFrame(t, n, wire.MsgReject)
 	msg, _ := wire.Str(leapFrame(t, n, wire.MsgText)[6])
 	leapFrame(t, n, wire.MsgReject)
-	if msg != "暂存已满。行囊点「大件优先整理」可腾出1×3空位，再拾取。" || len(n.out) != 0 || len(others[0].out) != 0 {
+	if msg != "暂存已满。请手动留出1×3空位，再拾取。" || len(n.out) != 0 || len(others[0].out) != 0 {
 		t.Fatal("unexpected advice", msg)
 	}
 	after, err := db.Holdings(cid)
@@ -277,7 +277,7 @@ func TestSatchelPickupAfterManualTidy(t *testing.T) {
 		t.Fatal(total, err)
 	}
 	for _, h := range got {
-		if h.Container == nxstore.BoxBag && h.Tpl == item.Tpl && h.Slot == 16 && h.Grade == item.Grade && h.Plus == item.Plus {
+		if h.Container == nxstore.BoxBag && h.Tpl == item.Tpl && h.Slot == 40 && h.Grade == item.Grade && h.Plus == item.Plus {
 			return
 		}
 	}

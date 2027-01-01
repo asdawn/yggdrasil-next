@@ -217,6 +217,10 @@ func OpenPostgres(dsn, world string, items []dataspec.NextItem, init bool) (*DB,
 	db := &DB{sql: pool, world: world, table: &catalog, leaseLost: lost}
 	// PostgreSQL always has the satchel column. The per-character value
 	// still decides whether the compact or multi-cell rules apply.
+	if err := upgradeBagGeometry(pool); err != nil {
+		pool.Close()
+		return nil, err
+	}
 	db.multi.Store(true)
 	return db, nil
 }

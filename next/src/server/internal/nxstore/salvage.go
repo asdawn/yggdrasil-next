@@ -72,7 +72,7 @@ func SalvagePowder(h Holding) int {
 }
 
 func (d *DB) Salvage(cid int64, q SalvageQuote) (int64, error) {
-	if q.IID <= 0 || q.Revision <= 0 || q.Slot < 0 || q.Slot >= 48 || q.Powder < 1 {
+	if q.IID <= 0 || q.Revision <= 0 || q.Slot < 0 || q.Slot >= 80 || q.Powder < 1 {
 		return 0, ErrRange
 	}
 	tx, err := d.sql.Begin()

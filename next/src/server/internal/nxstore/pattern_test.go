@@ -97,12 +97,12 @@ func TestGuardPatternFullPack(t *testing.T) {
 			guardStock(t, d, cid, 2000011, 1, 8)
 			guardStock(t, d, cid, HarmonyShard, 1, 999)
 			unbound := guardItem(t, d, cid, 2000011, 0)
-			for i := 0; i <= 48; i++ {
+			for i := 0; i <= 80; i++ {
 				_, err := d.GiveDrop(cid, 1061001, 0, 1, 0)
 				if errors.Is(err, ErrSpace) {
 					break
 				}
-				if err != nil || i == 48 {
+				if err != nil || i == 80 {
 					t.Fatal("fill", err)
 				}
 			}

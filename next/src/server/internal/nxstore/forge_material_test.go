@@ -25,12 +25,12 @@ func TestSalvageMakesUsablePowder(t *testing.T) {
 				t.Fatal(err)
 			}
 			armour := guardItem(t, db, cid, 1042001, 1)
-			for i := 0; i <= 48; i++ {
+			for i := 0; i <= 80; i++ {
 				_, err := db.GiveDrop(cid, 1061001, 0, 1, 0)
 				if errors.Is(err, ErrSpace) {
 					break
 				}
-				if err != nil || i == 48 {
+				if err != nil || i == 80 {
 					t.Fatal("fill bag", err)
 				}
 			}

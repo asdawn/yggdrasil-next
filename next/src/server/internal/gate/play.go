@@ -1393,6 +1393,7 @@ func (n *nxConn) allocateKill(hit landHit, side *killSide) nxstore.PartyShare {
 	elite, level, eid, mx, my := hit.elite, hit.level, hit.eid, hit.mx, hit.my
 	var shareForParty nxstore.PartyShare
 	tick := int64(n.s.cap.Tick())
+	beforeDrops := len(side.drops)
 	n.dropChartFor(eid, int(tick), mx, my, side, hit.first)
 	if n.act.climb != nil {
 		n.act.fieldRecovery(level, elite)
@@ -1431,6 +1432,9 @@ func (n *nxConn) allocateKill(hit landHit, side *killSide) nxstore.PartyShare {
 		if proof != 0 {
 			n.awardBossProof(side, hit.hits, proof)
 		}
+	}
+	if len(items) > 0 || len(side.drops) > beforeDrops {
+		coin = 0
 	}
 	if coin > 0 {
 		same := n.s.coinMates(n.act)
@@ -1768,7 +1772,7 @@ func (n *nxConn) vaultSpaceHint(err error) {
 	}
 	next := "请先腾出位置。"
 	if n.s.dir.FitsAfterTidy(n.act.cid, full.Size) {
-		next = "关仓库后，在行囊点「大件优先整理」再取回。"
+		next = "请在行囊拖动物品留出空位后再取回。"
 	}
 	msg := fmt.Sprintf("取回需要%d×%d连续空位。%s", full.Size.W, full.Size.H, next)
 	n.write(wire.MsgText, textBody(n.act.scene, 0, "仓库", msg))
@@ -1779,9 +1783,9 @@ func (n *nxConn) lockerSpaceHint(err error) {
 	if !errors.As(err, &full) || !n.allowSpaceHint() {
 		return
 	}
-	next := "整理后仍放不下，请先腾出连续空位。"
+	next := "请先腾出连续空位。"
 	if full.FitsSorted {
-		next = "选中后点「整理并领取」能放下，会重排行囊。"
+		next = "请拖动行囊里的物品，留出连续空位再取回。"
 	}
 	msg := fmt.Sprintf("这件占%d×%d。%s", full.Size.W, full.Size.H, next)
 	n.write(wire.MsgText, textBody(n.act.scene, 0, "暂存", msg))
@@ -1795,7 +1799,7 @@ func (n *nxConn) pickupSpaceHint(err error) {
 	}
 	msg := fmt.Sprintf("暂存已满。行囊留出%d×%d空位，或先领回%d件再拾取。", full.Size.W, full.Size.H, full.Need)
 	if n.s.dir.FitsAfterTidy(a.cid, full.Size) {
-		msg = fmt.Sprintf("暂存已满。行囊点「大件优先整理」可腾出%d×%d空位，再拾取。", full.Size.W, full.Size.H)
+		msg = fmt.Sprintf("暂存已满。请手动留出%d×%d空位，再拾取。", full.Size.W, full.Size.H)
 	}
 	n.write(wire.MsgText, textBody(a.scene, 0, "拾取", msg))
 }
@@ -2001,7 +2005,7 @@ func (n *nxConn) onPrice(body []byte) {
 			if s := plan.BlockedSize; n.act.satchel && errors.Is(err, nxstore.ErrSpace) && s.W*s.H > 1 {
 				next := "请先腾出位置再询价。"
 				if plan.FitsAfterTidy {
-					next = "行囊点「大件优先整理」后可再询价。"
+					next = "请拖动物品留出空间后再询价。"
 				}
 				msg := fmt.Sprintf("成品需要%d×%d连续空位。%s", s.W, s.H, next)
 				n.write(wire.MsgText, textBody(n.act.scene, 0, "铁匠", msg))

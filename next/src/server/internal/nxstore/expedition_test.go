@@ -54,7 +54,7 @@ func TestSatchelExpeditionSupplies(t *testing.T) {
 	red.Rev++
 	red.Qty++
 	assertItem(red)
-	fillRings(t, db, cid, 38)
+	fillRings(t, db, cid, 78)
 	before, err := db.BagRev(cid)
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +92,7 @@ func TestSatchelExpeditionPendingClaim(t *testing.T) {
 	unbound := guardItem(t, db, cid, supplies, 0)
 	guardStock(t, db, cid, supplies, BindStarter, shopStack)
 	h := guardItem(t, db, cid, supplies, BindStarter)
-	fillRings(t, db, cid, 38)
+	fillRings(t, db, cid, 78)
 	win := road.State{Done: true, Cart: 2, Players: []road.Actor{{ID: int(cid), Credit: road.Credit{Damage: 240}}}}
 	out, err := db.CommitExpedition("pending", win)
 	p := out[int(cid)]
@@ -146,7 +146,7 @@ func TestSatchelExpeditionDoseBoundaries(t *testing.T) {
 		t.Fatal(err)
 	}
 	special := guardItem(t, db, cid, 2100011, BindStarter)
-	fillRings(t, db, cid, 37)
+	fillRings(t, db, cid, 77)
 	win := road.State{Done: true, Cart: 2, Players: []road.Actor{{ID: int(cid), Credit: road.Credit{Damage: 240}}}}
 	out, err := db.CommitExpedition("cap", win)
 	p := out[int(cid)]
@@ -165,7 +165,7 @@ func TestSatchelExpeditionDoseBoundaries(t *testing.T) {
 			}
 			found++
 		} else if h.Tpl == supplies {
-			if h.Qty != 1 || h.Bind != BindStarter || h.Container != BoxBag || h.Slot != 39 {
+			if h.Qty != 1 || h.Bind != BindStarter || h.Container != BoxBag || h.Slot != 79 {
 				t.Fatal("new stack", h)
 			}
 			found++

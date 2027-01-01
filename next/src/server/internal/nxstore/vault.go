@@ -114,7 +114,11 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 	} else if move.From != BoxBag {
 		return 0, ErrRange
 	}
-	if (vault != BoxPersonal && vault != BoxShared) || move.IID <= 0 || move.Revision <= 0 || move.Slot < 0 || move.Slot >= VaultSlots {
+	limitFrom := VaultSlots
+	if move.From == BoxBag && d.multi.Load() {
+		limitFrom = satchel.Cells
+	}
+	if (vault != BoxPersonal && vault != BoxShared) || move.IID <= 0 || move.Revision <= 0 || move.Slot < 0 || move.Slot >= limitFrom {
 		return 0, ErrRange
 	}
 	tx, err := d.sql.Begin()
@@ -165,11 +169,13 @@ func (d *DB) MoveVault(aid, cid int64, move VaultMove) (int64, error) {
 			rows.Close()
 			return 0, err
 		}
-		if dst.Slot < 0 || dst.Slot >= VaultSlots {
+		if dst.Slot < 0 || dst.Slot >= satchel.Cells || dst.Slot >= VaultSlots && move.To != BoxBag {
 			continue
 		}
-		used[dst.Slot] = true
-		contents[dst.Slot] = dst.Tpl
+		if dst.Slot < VaultSlots {
+			used[dst.Slot] = true
+			contents[dst.Slot] = dst.Tpl
+		}
 		if single || !plain || !ordinary || limit <= 1 || dst.Tpl != h.Tpl || dst.Bind != h.Bind ||
 			h.Qty <= 0 || h.Qty > limit || dst.Qty <= 0 || dst.Qty >= limit {
 			continue

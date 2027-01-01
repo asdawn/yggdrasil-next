@@ -22,7 +22,7 @@ func TestAtlasAutomaticPacking(t *testing.T) {
 		t.Fatal(err)
 	}
 	locker, total, err := d.LockerItems(cid)
-	if err != nil || total != 8 || len(got)+total != len(rows) {
+	if err != nil || total != 2 || len(got)+total != len(rows) {
 		t.Fatal(err, len(got), total, len(rows))
 	}
 	if _, err = d.MoveItem(cid, m); err != ErrRevision {

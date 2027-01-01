@@ -273,6 +273,13 @@ func openWorld(dir, world string, table *satchel.Catalog) (*DB, error) {
 		}
 	}
 	d := &DB{sql: sqlDB, lock: lock, world: world, table: table}
+	if ver == satchelVersion {
+		if err := upgradeBagGeometry(sqlDB); err != nil {
+			sqlDB.Close()
+			release()
+			return nil, err
+		}
+	}
 	d.multi.Store(ver == satchelVersion)
 	return d, nil
 }

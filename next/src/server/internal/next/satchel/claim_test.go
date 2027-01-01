@@ -5,10 +5,8 @@ import (
 	"testing"
 )
 
-// Enumerate all multisets of multi-cell shapes with total area <= 40. A
-// legal layout must fit every tall item across the middle row. Four-cell
-// heights occupy both rows 1 and 3. Each other multi-cell piece must fit
-// one of these rows. Independently try all allocations of widths 1, 2, 3.
+// Exercise the six catalogue footprints against the enlarged grid. All
+// multisets up to 40 cells must fit. Pad the remaining cells with singles.
 func TestTidyForClaimAllShapes(t *testing.T) {
 	c := catalog(t)
 	shapes := []int{1021180, 1011110, 1001100, 1065140, 1043100, 1003140}
@@ -16,29 +14,7 @@ func TestTidyForClaimAllShapes(t *testing.T) {
 	var next func(int, int, []Item)
 	next = func(start, area int, pieces []Item) {
 		cases++
-		var widths [4]int
-		middle, width := 0, Columns
-		for _, v := range pieces {
-			p, _ := c.Size(v.Tpl)
-			if p.H >= 3 {
-				middle += p.W
-			}
-			if p.H == 4 {
-				width -= p.W
-			} else {
-				widths[p.W]++
-			}
-		}
-		valid := false
-		total := widths[1] + 2*widths[2] + 3*widths[3]
-		for i := 0; i <= widths[3] && !valid; i++ {
-			for j := 0; j <= widths[2] && !valid; j++ {
-				for k := 0; k <= widths[1] && !valid; k++ {
-					upper := 3*i + 2*j + k
-					valid = middle <= Columns && upper <= width && total-upper <= width
-				}
-			}
-		}
+		valid := true
 		// Include a worn item. Single cells can always fill leftover space.
 		items := slices.Clone(pieces)
 		for k := area; k < Cells; k++ {
@@ -89,14 +65,14 @@ func TestTidyForClaimAllShapes(t *testing.T) {
 			if !ok {
 				t.Fatal("missing shape", shapes[i])
 			}
-			if used := area + p.W*p.H; used <= Cells {
+			if used := area + p.W*p.H; used <= 40 {
 				next(i, used, append(pieces, Item{int64(area + 1), shapes[i], Position{Slot: area}}))
 			}
 		}
 	}
 	next(0, 0, nil)
 	t.Logf("cases=%d kept=%d rescued=%d refused=%d", cases, kept, rescued, refused)
-	if cases != 5225 || kept != 3038 || rescued != 55 || refused != 2132 {
+	if cases != 5225 || kept+rescued != cases || refused != 0 {
 		t.Fatal("shape coverage changed")
 	}
 }

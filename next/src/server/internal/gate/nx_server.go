@@ -420,6 +420,8 @@ func (n *nxConn) loop() {
 		case wire.MsgInteract:
 			n.onInteract(f.Body)
 			n.s.fan(n)
+		case wire.MsgDirectSale:
+			n.onDirectSale(f.Body)
 		case wire.MsgPrice:
 			n.onPrice(f.Body)
 		case wire.MsgConfirm:
@@ -643,10 +645,9 @@ func readyBody(s *NxServer, offered uint32) []byte {
 		b.U8(27, 127) // rescue, town selection, Delphi, coaches, grid migration, extended shop
 	} // rescue dialogue and scroll destinations
 	if contract.SupportsSatchel(offered) {
-		// Keep tags 12–22 free for the display budget. A legacy READY
-		// with no tag 23 offers ordinary move, tidy, and claim only.
-		const swap, tidyClaim = 1, 2
-		b.U8(23, swap|tidyClaim)
+		// Only manual swaps are available on the carried grid.
+		const swap = 1
+		b.U8(23, swap)
 		b.U8(26, 1) // Explicit, one-way conversion of a legacy character.
 	}
 	if offered&contract.BitTraining != 0 {

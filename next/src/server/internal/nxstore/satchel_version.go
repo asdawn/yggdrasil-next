@@ -67,10 +67,56 @@ func (d *DB) enableSatchel(tx *sql.Tx, cid int64) error {
 		if _, err := tx.Exec("ALTER TABLE roster ADD COLUMN satchel INTEGER NOT NULL DEFAULT 0 CHECK(satchel IN (0,1))"); err != nil {
 			return err
 		}
+		if err := expandSatchels(tx); err != nil {
+			return err
+		}
 		if _, err := tx.Exec("PRAGMA user_version=2"); err != nil {
 			return err
 		}
 	}
 	_, err := tx.Exec("UPDATE roster SET satchel=1 WHERE cid=?", cid)
 	return err
+}
+
+// The legacy grid stored y*8+x. Retain both coordinates when adding two
+// columns. The marker commits with the move, including on PostgreSQL.
+func expandSatchels(tx *sql.Tx) error {
+	for _, q := range []string{
+		"CREATE TABLE IF NOT EXISTS bag_geometry (k INTEGER PRIMARY KEY, cols INTEGER NOT NULL)",
+		"INSERT INTO bag_geometry(k,cols) VALUES (1,8) ON CONFLICT(k) DO NOTHING",
+	} {
+		if _, err := tx.Exec(q); err != nil {
+			return err
+		}
+	}
+	var cols int
+	if err := tx.QueryRow("SELECT cols FROM bag_geometry WHERE k=1").Scan(&cols); err != nil {
+		return err
+	}
+	if cols == satchel.Columns {
+		return nil
+	}
+	if cols != 8 {
+		return fmt.Errorf("不支持的行囊列数 %d", cols)
+	}
+	// Move from high to low so unique position indexes remain valid.
+	for i := 39; i >= 8; i-- {
+		if _, err := tx.Exec("UPDATE holding SET slot=? WHERE container=? AND slot=? AND cid IN (SELECT cid FROM roster WHERE satchel=1)", i/8*satchel.Columns+i%8, BoxBag, i); err != nil {
+			return err
+		}
+	}
+	_, err := tx.Exec("UPDATE bag_geometry SET cols=? WHERE k=1", satchel.Columns)
+	return err
+}
+
+func upgradeBagGeometry(pool *sql.DB) error {
+	tx, err := pool.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = expandSatchels(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

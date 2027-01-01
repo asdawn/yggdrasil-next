@@ -11,7 +11,7 @@ func TestVaultFitsAcrossStacks(t *testing.T) {
 		name      string
 		to, slots int
 	}{
-		{"grid", BoxBag, 40},
+		{"grid", BoxBag, 80},
 		{"legacy", BoxBag, 48},
 		{"personal", BoxPersonal, 48},
 		{"shared", BoxShared, 48},

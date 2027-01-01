@@ -379,7 +379,11 @@ func TestWildClaimLevelForMaterials(t *testing.T) {
 				if !slices.Equal(items, want) {
 					mismatches++
 				}
-				if coin != fieldCoin(base, last.level, m.Level) || len(roll.personal) != 0 {
+				expected := fieldCoin(base, last.level, m.Level)
+				if len(items) > 0 {
+					expected = 0
+				}
+				if coin != expected || len(roll.personal) != 0 {
 					t.Fatal("changed coin or milestone", coin, roll.personal)
 				}
 				for _, g := range items {

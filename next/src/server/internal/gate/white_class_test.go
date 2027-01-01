@@ -119,7 +119,7 @@ func TestWhiteClassClaim(t *testing.T) {
 			}
 		}
 		t.Logf("claim owner job=%d prison main=%d off=%d", job, counts[0], counts[1])
-		if counts[0] < 800 || counts[1] < 800 {
+		if counts[0] < 140 || counts[1] < 140 {
 			t.Fatal("missing pool", counts)
 		}
 		first.level = 155

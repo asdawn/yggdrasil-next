@@ -11,7 +11,7 @@ type ElvenOrder struct {
 // selection order. Repeated ingredients are resolved after each removal. A
 // replay cannot match the old stack revision. All changes commit together.
 func (d *DB) ElvenCraft(cid int64, op ElvenOrder) (int64, error) {
-	if op.Source <= 0 || op.SourceRev <= 0 || op.Slot < 0 || op.Slot >= 48 {
+	if op.Source <= 0 || op.SourceRev <= 0 || op.Slot < 0 || op.Slot >= 80 {
 		return 0, ErrRange
 	}
 	inputs, ok := dataspec.ElvenFormula(op.Pattern, op.Output, op.Fee)

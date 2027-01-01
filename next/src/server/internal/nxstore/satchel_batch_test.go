@@ -21,12 +21,12 @@ func TestSatchelTidyAndForge(t *testing.T) {
 	}
 	// A strip of rings in the middle row blocks every height-three result.
 	// A quote must not assume the player has already chosen Tidy.
-	for i := range 8 {
+	for i := range 20 {
 		if _, err := d.GiveDrop(cid, 1061001+i, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
 		ring := guardItem(t, d, cid, 1061001+i, 0)
-		if _, err := d.MoveItem(cid, satchelMove(t, d, cid, ring, 1, BoxBag, 16+i)); err != nil {
+		if _, err := d.MoveItem(cid, satchelMove(t, d, cid, ring, 1, BoxBag, 20+i%10+30*(i/10))); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -64,7 +64,7 @@ func TestSatchelTidyAndForge(t *testing.T) {
 		t.Fatal("forge", coin, bag, err)
 	}
 	h := guardItem(t, d, cid, q.Tpl, 0)
-	if h.Slot != 10 || h.Grade != GuardGrade {
+	if h.Slot != 22 || h.Grade != GuardGrade {
 		t.Fatal("forged piece overlapped a ring", h)
 	}
 }
@@ -75,9 +75,9 @@ func TestSatchelForgeAdviceUsesSpentStacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Rings block the middle row even after consuming both ingredients.
-	// Tidy alone fills the first three rows. Only then can spending the
-	// last two stacks free cells 22 and 23 for the top edge of the result.
-	for range 24 {
+	// Tidy alone fills the first six rows. Only then can spending the
+	// last two stacks free cells 58 and 59 for the top edge of the result.
+	for range 60 {
 		if _, err := d.GiveDrop(cid, 1061001, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}
@@ -102,12 +102,12 @@ func TestSatchelForgeAdviceUsesSpentStacks(t *testing.T) {
 	if _, _, _, err := d.ForgeGuard(cid, q, time.Now().Add(time.Minute).UnixMilli()); err != nil {
 		t.Fatal(err)
 	}
-	if h := guardItem(t, d, cid, q.Tpl, 1); h.Slot != 22 {
+	if h := guardItem(t, d, cid, q.Tpl, 1); h.Slot != 58 {
 		t.Fatal(h)
 	}
 }
 
-func TestSatchelTidyWingsAfterPreviewFails(t *testing.T) {
+func TestSatchelTidyWingsAfterExpansion(t *testing.T) {
 	d, _, cid, _ := mixedBagFixture(t, 1, 1001001)
 	for _, tpl := range []int{1021001, 1065140, 1061001, 1064067, 1061002, 1065140, 1061003, 1065140} {
 		if _, err := d.GiveDrop(cid, tpl, 0, 1, 0); err != nil {
@@ -124,12 +124,12 @@ func TestSatchelTidyWingsAfterPreviewFails(t *testing.T) {
 			slots = append(slots, h.Slot)
 		}
 	}
-	if !slices.Equal(slots, []int{0, 2, 5, 6, 13, 18, 21, 29}) {
+	if !slices.Equal(slots, []int{0, 2, 5, 6, 8, 22, 9, 35}) {
 		t.Fatal("unexpected source layout", slots)
 	}
 	unchanged := checkUnchanged(t, d, cid)
-	if _, err := d.PreviewSatchel(cid, *d.table); err != ErrSpace {
-		t.Fatal("both legacy packing passes should fail", err)
+	if _, err := d.PreviewSatchel(cid, *d.table); err != nil {
+		t.Fatal("new bag should fit the wing layout", err)
 	}
 	unchanged()
 	req := tidyRequest(t, d, cid)
@@ -157,7 +157,7 @@ func TestSatchelForgePairAndRecheck(t *testing.T) {
 	if _, _, err := d.GrantCoin(cid, 3000); err != nil {
 		t.Fatal(err)
 	}
-	fillRings(t, d, cid, 38)
+	fillRings(t, d, cid, 78)
 	unchanged := checkUnchanged(t, d, cid)
 	if _, err := d.QuoteGuard(cid, 521); err != ErrSpace {
 		t.Fatal("only one anchor would be released", err)
@@ -211,7 +211,7 @@ func TestSatchelGroupedRewards(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fillRings(t, d, cid, 39)
+	fillRings(t, d, cid, 79)
 	unchanged := checkUnchanged(t, d, cid)
 	if _, _, err := d.ApplyTreasure(cid, trace.Rev, TreasureDig, 1, sites); err != ErrSpace {
 		t.Fatal("one reward fit but the other did not", err)
@@ -233,7 +233,7 @@ func TestSatchelGroupedRewards(t *testing.T) {
 	if err != nil || bag != rev+1 || done.Done != 1 {
 		t.Fatal("treasure retry", done, bag, err)
 	}
-	if guardItem(t, d, cid, GemSoul, BindStarter).Slot != 0 || guardItem(t, d, cid, TreasureRune(1), BindStarter).Slot != 39 {
+	if guardItem(t, d, cid, GemSoul, BindStarter).Slot != 0 || guardItem(t, d, cid, TreasureRune(1), BindStarter).Slot != 79 {
 		t.Fatal("whole award did not reuse both anchors")
 	}
 }
@@ -252,7 +252,7 @@ func TestSatchelCharmAndHuntBook(t *testing.T) {
 	}
 	first := guardItem(t, d, cid, 2000031, 0)
 	q := ElvenOrder{Source: first.IID, SourceRev: first.Rev, Pattern: pattern, Output: 2100131, Slot: first.Slot, Fee: 1000}
-	fillRings(t, d, cid, 34)
+	fillRings(t, d, cid, 74)
 	unchanged := checkUnchanged(t, d, cid)
 	if _, err := d.ElvenCraft(cid, q); err != ErrSpace {
 		t.Fatal("six horizontal cells cannot hold a tall charm", err)
@@ -269,7 +269,7 @@ func TestSatchelCharmAndHuntBook(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, h := range items {
-		if h.Container == BoxBag && (h.Slot == 8 || h.Slot == 16) {
+		if h.Container == BoxBag && (h.Slot == 10 || h.Slot == 20) {
 			if _, err := d.MoveVault(aid, cid, VaultMove{BoxBag, BoxPersonal, h.Slot, h.IID, h.Rev}); err != nil {
 				t.Fatal(err)
 			}
@@ -299,7 +299,7 @@ func TestSatchelTransfer(t *testing.T) {
 	if _, err := d.GrantHolding(cid, 9000001, 2); err != ErrRange {
 		t.Fatal("virtual M0 template accepted", err)
 	}
-	for i := range 4 {
+	for i := range 10 {
 		if _, err := d.GiveDrop(cid, 1021001+i, 0, 1, 0); err != nil {
 			t.Fatal(err)
 		}

@@ -315,7 +315,8 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 	} else {
 		items = fieldWeapon(job, wearer, 0, level, items)
 	}
-	if arm, ok := armourDrop(a, level); ok {
+	arm, armourMilestone := armourDrop(a, level)
+	if armourMilestone {
 		arm.Grade, _ = night.RollGrade(0, roll("armour.grade"), elite, luck)
 		r.markPersonal(len(items))
 		items = append(items, arm)
@@ -404,5 +405,22 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 		r.markPersonal(len(items))
 		items = append(items, night.Grant{Tpl: tpl, Bind: nxstore.BindStarter})
 	}
-	return fieldCoin(coin, a.level, level), items
+	// Keep guaranteed lessons and progression rewards on the item branch.
+	guaranteed := milestone || armourMilestone || lessons != 0 ||
+		(eligible && a.level <= 10 && k > 0 && k%6 == 0) || (a.zoneKey == "tower.ruins" && elite && eligible)
+	// Include the ordinary weapon interval in the item interval, so the
+	// original 3% weapon chance is not reduced to 0.6%. Elite gear already
+	// has a separate 30% table and must leave room for other drops.
+	kind := roll("gear")
+	if elite {
+		kind = roll("reward.kind")
+	}
+	if !guaranteed && kind >= 2000 {
+		return max(1, fieldCoin(coin, a.level, level)), nil
+	}
+	if len(items) == 0 {
+		// A failed equipment roll still yields a level-appropriate potion.
+		_, items = night.KillGrants(false, level, weaponJob, night.B, 0, 0, 0)
+	}
+	return 0, items
 }

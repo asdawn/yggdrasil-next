@@ -10,6 +10,12 @@ func TestCoachAndPublicDelphi(t *testing.T) {
 	_, db, players := mazeFixture(t)
 	n := players[0]
 	a := n.act
+	for id := 13; id <= len(coachMaps)+len(trainingStops); id++ {
+		to, ok := coachStop(uint32(id))
+		if !ok || !campAt(to.toMap, to.toX, to.toY) || !n.s.walkable(to.toMap, to.toX, to.toY) || !night.OpenHunt(zoneAt(to.toMap, to.toX, to.toY)) {
+			t.Fatalf("training stop %d: %+v", id, to)
+		}
+	}
 	for _, city := range coachMaps[:3] {
 		if !n.s.walkable(city, 48, 24) {
 			var open [][2]int

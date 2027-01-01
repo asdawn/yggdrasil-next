@@ -36,7 +36,7 @@ func TestPrototypeCatalog(t *testing.T) {
 	h := sha256.New()
 	for _, id := range ids {
 		s, ok := c.Size(id)
-		if !ok || s.mask(0) == 0 {
+		if !ok || s.mask(0) == (rowMask{}) {
 			t.Fatal("missing template", id)
 		}
 		fmt.Fprintf(h, "%d,%d,%d\n", id, s.W, s.H)
@@ -62,26 +62,30 @@ func TestPrototypeCatalog(t *testing.T) {
 
 func TestFootprints(t *testing.T) {
 	for size, count := range map[Size]int{
-		{1, 1}: 40, {1, 2}: 16, {1, 3}: 8, {2, 2}: 8, {2, 3}: 4, {2, 4}: 4, {3, 2}: 4,
+		{1, 1}: 80, {1, 2}: 40, {1, 3}: 20, {2, 2}: 20, {2, 3}: 10, {2, 4}: 10, {3, 2}: 12,
 	} {
 		for at := -1; at <= Cells; at++ {
 			var g Grid
-			valid := at >= 0 && at%8+size.W <= 8 && at/8+size.H <= 5
+			valid := at >= 0 && at%Columns+size.W <= Columns && at/Columns+size.H <= Rows
 			if g.Place(size, at) != valid {
 				t.Fatalf("size %v at %d", size, at)
 			}
 			if !valid {
-				if g.used != 0 {
+				if g.used != (rowMask{}) {
 					t.Fatal("failed placement changed grid")
 				}
 				continue
 			}
-			if bits.OnesCount64(g.used) != size.W*size.H {
+			n := 0
+			for _, row := range g.used {
+				n += bits.OnesCount16(row)
+			}
+			if n != size.W*size.H {
 				t.Fatal(size, at, g)
 			}
 			for y := range size.H {
 				for x := range size.W {
-					if g.Place(Size{1, 1}, at+y*8+x) {
+					if g.Place(Size{1, 1}, at+y*Columns+x) {
 						t.Fatal("covered cell accepted", size, at, x, y)
 					}
 				}
@@ -98,8 +102,8 @@ func TestFootprints(t *testing.T) {
 			t.Fatal("excess capacity", size)
 		}
 	}
-	for _, s := range []Size{{}, {-1, 1}, {1, 6}, {9, 1}, {math.MaxInt, 1}} {
-		if s.mask(0) != 0 || s.mask(math.MaxInt) != 0 {
+	for _, s := range []Size{{}, {-1, 1}, {1, Rows + 1}, {Columns + 1, 1}, {math.MaxInt, 1}} {
+		if s.mask(0) != (rowMask{}) || s.mask(math.MaxInt) != (rowMask{}) {
 			t.Fatal("invalid shape or anchor", s)
 		}
 	}
@@ -118,7 +122,7 @@ func TestTidyLegacyBag(t *testing.T) {
 	if err != nil || !slices.Equal(items, before) {
 		t.Fatal("unexpected change to legacy bag", err)
 	}
-	for i, want := range []int{6, 26, 4, 2, 0, 4} {
+	for i, want := range []int{9, 6, 4, 2, 0, 4} {
 		if got[i].Slot != want || got[i].IID != items[i].IID || got[i].Worn != items[i].Worn {
 			t.Fatal("placement order", got)
 		}
@@ -128,13 +132,13 @@ func TestTidyLegacyBag(t *testing.T) {
 	}
 	var full []Item
 	for i := range 48 {
-		full = append(full, Item{int64(i + 1), 2000001, Position{false, i}})
+		full = append(full, Item{int64(i + 1), 1021030, Position{false, i}})
 	}
 	before = slices.Clone(full)
 	if out, err := c.Tidy(full); err != ErrSpace || out != nil || !slices.Equal(full, before) {
 		t.Fatal("partial legacy migration", out, err)
 	}
-	for _, invalid := range []int{0, Auto, 48} {
+	for _, invalid := range []int{0, Auto, Cells + 1} {
 		full[1].Slot = invalid
 		if out, err := c.Tidy(full[:2]); err != ErrInvalid || out != nil {
 			t.Fatal("invalid legacy anchors", invalid, out, err)
@@ -142,17 +146,19 @@ func TestTidyLegacyBag(t *testing.T) {
 	}
 }
 
-func TestTidyExactForty(t *testing.T) {
+func TestTidyExactEighty(t *testing.T) {
 	c := catalog(t)
 	// Both passes could place this pair. The successful area-first layout wins.
 	pair := []Item{{1, 1001001, Position{false, 0}}, {2, 1031001, Position{false, 1}}}
 	if first, err := c.Tidy(pair); err != nil || first[0].Slot != 2 || first[1].Slot != 0 {
 		t.Fatal("tallest-first replaced a successful layout", first, err)
 	}
-	// The two square pieces block the last two tall items on an area-first
-	// pass. Restarting from an empty grid, tallest first, fits all 40 cells.
+	// A mixed 40-cell load and 40 single cells fill exactly eight rows.
 	templates := []int{1021030, 1064067, 1064067, 1031001, 1031001, 1001001, 1001001,
 		2000001, 2000002, 2000003, 2000004, 2000005, 2000006}
+	for range 40 {
+		templates = append(templates, 2000001)
+	}
 	items := make([]Item, len(templates))
 	for slot, tpl := range templates {
 		items[slot] = Item{int64(100 - slot), tpl, Position{false, slot}}
@@ -162,7 +168,7 @@ func TestTidyExactForty(t *testing.T) {
 	if err != nil || !slices.Equal(before, items) {
 		t.Fatal("could not place the exact-fit inventory", err)
 	}
-	for i, slot := range []int{0, 2, 4, 26, 28, 6, 7, 30, 31, 32, 33, 38, 39} {
+	for i, slot := range []int{0, 2, 4, 6, 8, 26, 27, 28, 29, 32, 33, 34, 35} {
 		if out[i].Slot != slot {
 			t.Fatal("fallback order", i, out)
 		}
@@ -176,11 +182,11 @@ func TestTidyExactForty(t *testing.T) {
 func TestMoveAndSwap(t *testing.T) {
 	c := catalog(t)
 	items := []Item{
-		{1, 1021030, Position{true, 1}}, {2, 1001001, Position{false, 7}},
-		{3, 1061002, Position{true, 8}}, {4, 1061003, Position{false, 16}},
+		{1, 1021030, Position{true, 1}}, {2, 1001001, Position{false, 9}},
+		{3, 1061002, Position{true, 8}}, {4, 1061003, Position{false, 20}},
 	}
 	before := slices.Clone(items)
-	// The old two-cell-wide weapon cannot go back into column seven.
+	// The old two-cell-wide weapon cannot go back into column nine.
 	got, err := c.Move(items, 2, Position{true, 1})
 	if err != nil || got[0].Position != (Position{false, 1}) || got[1].Position != (Position{true, 1}) {
 		t.Fatal("weapon fallback", got, err)
@@ -208,7 +214,7 @@ func TestMoveAndSwap(t *testing.T) {
 	if _, err = c.Inspect(got); err != nil {
 		t.Fatal(err)
 	}
-	for _, dst := range []Position{{true, 4}, {false, 0}, {false, 7}, {false, 40}} {
+	for _, dst := range []Position{{true, 4}, {false, 0}, {false, 9}, {false, Cells}} {
 		if out, err := c.Move(items, 1, dst); err == nil || out != nil || !slices.Equal(items, before) {
 			t.Fatal("invalid destination", dst, out, err)
 		}
@@ -260,7 +266,7 @@ func TestSwapBagGeometry(t *testing.T) {
 		}
 	}
 	t.Logf("%d shapes, %d allowed, %d rejected", len(representative), pass, reject)
-	items := []Item{{1, 1001001, Position{Slot: 0}}, {2, 1061002, Position{Slot: 1}}, {3, 1061003, Position{Slot: 9}}, {4, 1001001, Position{true, 1}}}
+	items := []Item{{1, 1001001, Position{Slot: 0}}, {2, 1061002, Position{Slot: 1}}, {3, 1061003, Position{Slot: 11}}, {4, 1001001, Position{true, 1}}}
 	if out, err := c.SwapBag(items, 1, 2); out != nil || err != ErrSpace {
 		t.Fatal("third item", out, err)
 	}
@@ -274,7 +280,7 @@ func TestSwapBagGeometry(t *testing.T) {
 func TestFragmentedBag(t *testing.T) {
 	c := catalog(t)
 	items := []Item{{100, 1032001, Position{true, 4}}}
-	for i := range 20 {
+	for i := range Cells / 2 {
 		items = append(items, Item{int64(i + 1), 2000001, Position{false, 2 * i}})
 	}
 	before := slices.Clone(items)

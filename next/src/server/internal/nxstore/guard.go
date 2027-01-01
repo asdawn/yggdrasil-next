@@ -78,7 +78,7 @@ type forgeInput struct {
 // The smith, socketing powder and elven recipes draw from the same plain
 // bag stacks. Preserve tradable materials when the player did not choose a
 // particular stack. Empty the smaller stacks first within each bind class.
-const forgeStack = `(slot BETWEEN 0 AND 47 AND bind BETWEEN 0 AND 1 AND qty BETWEEN 1 AND 999 AND ` + plainVaultStack + `)`
+const forgeStack = `(slot BETWEEN 0 AND 79 AND bind BETWEEN 0 AND 1 AND qty BETWEEN 1 AND 999 AND ` + plainVaultStack + `)`
 const forgeOrder = ` ORDER BY bind DESC,qty,slot`
 
 // This quote is retained by the connection, never reconstructed from a
@@ -237,7 +237,7 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 	}
 	if needed > freed {
 		var occupied int
-		if err = tx.QueryRow("SELECT count(*) FROM holding WHERE cid=? AND container=? AND slot BETWEEN 0 AND 47", cid, BoxBag).Scan(&occupied); err != nil {
+		if err = tx.QueryRow("SELECT count(*) FROM holding WHERE cid=? AND container=? AND slot BETWEEN 0 AND 79", cid, BoxBag).Scan(&occupied); err != nil {
 			return q, err
 		}
 		if occupied+needed-freed > 48 {

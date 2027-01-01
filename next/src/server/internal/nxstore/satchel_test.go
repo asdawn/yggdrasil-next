@@ -111,10 +111,21 @@ func TestSatchelPreviewPreservesItems(t *testing.T) {
 	}
 }
 
+// Five greatswords consume the additional 40 cells in a legacy preview.
+func previewSwords(t *testing.T, d *DB, cid int64) {
+	t.Helper()
+	for range 5 {
+		if _, err := d.GiveDrop(cid, 1021001, 0, 1, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestSatchelPreviewOverflow(t *testing.T) {
 	d, _, _, cid, _, _ := vaultFixture(t, t.TempDir())
 	c := satchelCatalog(t)
-	fillRings(t, d, cid, 48)
+	previewSwords(t, d, cid)
+	fillRings(t, d, cid, 43)
 	if _, stored, err := d.PickDrop(cid, FieldDrop{Tpl: 1064067, Grade: 2}); err != nil || !stored {
 		t.Fatal("locker setup", stored, err)
 	}
@@ -131,6 +142,7 @@ func TestSatchelPreviewBatch(t *testing.T) {
 	d, _, _, cid, _, _ := vaultFixture(t, t.TempDir())
 	c := satchelCatalog(t)
 	guardStock(t, d, cid, GemLife, 0, 998)
+	previewSwords(t, d, cid)
 	fillRings(t, d, cid, 38)
 	defer checkUnchanged(t, d, cid)()
 	p, err := d.PreviewSatchel(cid, c)
@@ -140,7 +152,7 @@ func TestSatchelPreviewBatch(t *testing.T) {
 	before := slices.Clone(p.Items)
 	gem := FieldDrop{Tpl: GemLife}
 	bound := FieldDrop{Tpl: GemLife, Bind: BindStarter}
-	if got, err := p.PlanDrops(gem, gem, gem); err != nil || !slices.Equal(got, []int{0, 39, 39}) {
+	if got, err := p.PlanDrops(gem, gem, gem); err != nil || !slices.Equal(got, []int{40, 79, 79}) {
 		t.Fatal("expected carry into new stack", got, err)
 	}
 	if got, err := p.PlanDrops(gem, gem, bound); err != ErrSpace || got != nil {
@@ -193,6 +205,7 @@ func TestSatchelPreviewStackCompatibility(t *testing.T) {
 	if _, err := d.sql.Exec("UPDATE holding SET rune1=2000031 WHERE cid=? AND tpl=?", cid, GemLife); err != nil {
 		t.Fatal(err)
 	}
+	previewSwords(t, d, cid)
 	fillRings(t, d, cid, 38)
 	defer checkUnchanged(t, d, cid)()
 	p, err := d.PreviewSatchel(cid, c)
@@ -200,7 +213,7 @@ func TestSatchelPreviewStackCompatibility(t *testing.T) {
 		t.Fatal(err)
 	}
 	pot := FieldDrop{Tpl: 2100011, Bind: BindStarter}
-	if got, err := p.PlanDrops(pot); err != nil || !slices.Equal(got, []int{0}) {
+	if got, err := p.PlanDrops(pot); err != nil || !slices.Equal(got, []int{40}) {
 		t.Fatal("field potion should stack", got, err)
 	}
 	if _, err := p.PlanDrops(FieldDrop{Tpl: GemLife}); err != ErrSpace {
@@ -219,7 +232,7 @@ func TestSatchelPreviewForge(t *testing.T) {
 		stock, qty, powder int
 		want               []int
 	}{
-		{"pair frees two anchors", 521, 2000021, 1, 2, []int{0, 1}},
+		{"pair frees two anchors", 521, 2000021, 1, 2, []int{40, 41}},
 		{"one stack remains", 521, 2000021, 1, 3, nil},
 		{"cloak needs a rectangle", 532, 2000011, 2, 8, nil},
 	} {
@@ -230,6 +243,7 @@ func TestSatchelPreviewForge(t *testing.T) {
 			if _, _, err := d.GrantCoin(cid, GuardFee); err != nil {
 				t.Fatal(err)
 			}
+			previewSwords(t, d, cid)
 			fillRings(t, d, cid, 38)
 			defer checkUnchanged(t, d, cid)()
 			q, err := d.QuoteGuard(cid, tc.recipe)

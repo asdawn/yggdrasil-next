@@ -62,6 +62,7 @@ const (
 	MsgPick         = 0x5202 // E01 nx_pick：eid + drop_id + drop_rev
 	MsgPrice        = 0x5204
 	MsgConfirm      = 0x5205
+	MsgDirectSale   = 0x5206
 	MsgQuote        = 0x5284
 	MsgCost         = 0x5287 // one material required by a forge quote
 	MsgCell         = 0x5281
