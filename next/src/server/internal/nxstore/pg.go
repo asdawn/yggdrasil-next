@@ -124,8 +124,21 @@ func (p *pgConn) CheckNamedValue(v *driver.NamedValue) error {
 	return driver.ErrSkip
 }
 
-const pgVersion = "1"
+const pgVersion = "2"
 const pgSchema = "yggdrasil_next"
+
+// Keep the new-world and v1 migration paths identical. The caller owns
+// the world lease and checks all required tables in the same transaction.
+const pgEquipmentV2 = `
+ALTER TABLE roster ADD COLUMN fairy_tier BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE holding
+ ADD COLUMN jewel1 BIGINT NOT NULL DEFAULT 0,
+ ADD COLUMN jewel2 BIGINT NOT NULL DEFAULT 0,
+ ADD COLUMN addition BIGINT NOT NULL DEFAULT 0,
+ ADD COLUMN plain BIGINT NOT NULL DEFAULT 0,
+ ADD COLUMN blessing BIGINT NOT NULL DEFAULT 0;
+UPDATE holding SET grade=5 WHERE tpl=1090001 AND grade=0;
+`
 
 // All IDs start above 2^48. Keep SQLite's signed 64-bit integer semantics.
 // The base table definitions are shared, including the partial unique
@@ -252,7 +265,7 @@ func setupWorld(ctx context.Context, pool *sql.DB, world string, init bool) erro
 		if _, err = tx.ExecContext(ctx, "CREATE SCHEMA "+pgSchema); err != nil {
 			return err
 		}
-		if _, err = tx.ExecContext(ctx, postgresSchema()); err != nil {
+		if _, err = tx.ExecContext(ctx, postgresSchema()+pgEquipmentV2); err != nil {
 			return err
 		}
 		if _, err = tx.ExecContext(ctx, "INSERT INTO meta(k,v) VALUES('world',?),('version',?)", world, pgVersion); err != nil {
@@ -267,6 +280,15 @@ func setupWorld(ctx context.Context, pool *sql.DB, world string, init bool) erro
 	}
 	if saved != world {
 		return fmt.Errorf("PostgreSQL 已绑定世界 %q，与 -world 不符", saved)
+	}
+	if version == "1" {
+		if _, err = tx.ExecContext(ctx, pgEquipmentV2); err != nil {
+			return fmt.Errorf("PostgreSQL 装备字段升级失败: %w", err)
+		}
+		if _, err = tx.ExecContext(ctx, "UPDATE meta SET v=? WHERE k='version'", pgVersion); err != nil {
+			return err
+		}
+		version = pgVersion
 	}
 	if version != pgVersion {
 		return fmt.Errorf("不支持的 PostgreSQL 存档版本 %q", version)
@@ -315,11 +337,12 @@ FROM idseq WHERE k='serial'`).Scan(&next, &highest)
 const pgCheckColumns = `
 SELECT aid,login_key,pass_hash,token_hash,token_ver,roster_rev FROM account LIMIT 0;
 SELECT cid,aid,name,name_key,track,look,sex,job,level,map_key,char_rev,x,y,layer,board,hp,beasts,fangs,kit,
-       str_n,agi_n,vit_n,spi_n,bag_rev,starter_supplies,satchel FROM roster LIMIT 0;
+       str_n,agi_n,vit_n,spi_n,bag_rev,starter_supplies,satchel,fairy_tier FROM roster LIMIT 0;
 SELECT aid,op,param_hash,kind,status,code,cid,roster_rev,tx FROM receipt LIMIT 0;
 SELECT cid,coin,rev FROM wallet LIMIT 0;
 SELECT iid,cid,rev,tpl,grade,plus,rune1,rune2,bind,powder FROM salvage_log LIMIT 0;
-SELECT iid,cid,tpl,slot,rev,bind,dig_map,dig_x,dig_y,container,qty,dur,max_dur,grade,plus,rune1,rune2 FROM holding LIMIT 0;
+SELECT iid,cid,tpl,slot,rev,bind,dig_map,dig_x,dig_y,container,qty,dur,max_dur,grade,plus,rune1,rune2,
+       jewel1,jewel2,addition,plain,blessing FROM holding LIMIT 0;
 SELECT world,cid,rev,steps,bronze,forged,tempered,socket,vaults,best FROM bell_chapter LIMIT 0;
 SELECT world,cid,owned,relic,sites FROM expedition_gear LIMIT 0;
 SELECT world,occurrence,cid,damage,counters,objectives,pending,rowid FROM expedition_rewards LIMIT 0;

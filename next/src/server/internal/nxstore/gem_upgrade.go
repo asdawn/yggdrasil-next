@@ -114,7 +114,7 @@ func (d *DB) ApplyGem(cid int64, op GemUpgrade) (int64, error) {
 		if addition >= 16 {
 			return 0, ErrUnmet
 		}
-		column = "addition=MIN(16,addition+4)"
+		column = "addition=CASE WHEN addition >= 12 THEN 16 ELSE addition+4 END"
 	case !IsGem(gem) || nextGem(plus) != gem:
 		return 0, ErrUnmet
 	}
