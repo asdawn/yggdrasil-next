@@ -139,7 +139,7 @@ func TestRotationSearch(t *testing.T) {
 							a.invested[2] = progress.Budget(lv) - a.invested[axis]
 							h := nxstore.Holding{Tpl: map[int]int{1: 1001000, 2: 1003000, 3: 1002000, 90: 1090000}[job] + lv, Slot: 1, Container: 2, MaxDur: 1000, Dur: 1000}
 							if job == 90 {
-								h.Tpl = 1090001
+								h.Tpl, h.Grade = 1090001, 5
 							}
 							if runes > 0 {
 								h.Rune1 = map[int]int{1: 2000033, 2: 2000035, 3: 2000031, 90: 2000033}[job]

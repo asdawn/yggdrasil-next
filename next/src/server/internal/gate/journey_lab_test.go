@@ -41,11 +41,8 @@ func (j *journeyLab) init(p *dataspec.NextPack, card int, seed int64, pair, poli
 	issue := func(slot, tpl int) {
 		j.gear[slot] = nxstore.Holding{Tpl: tpl, Qty: 1, Container: nxstore.BoxEquip, Slot: slot, Bind: nxstore.BindStarter, MaxDur: 1000, Dur: 1000}
 	}
-	issue(1, map[int]int{1: 1001001, 2: 1003001, 3: 1002001, 4: 1004001, 5: 1005001, 90: 1090001}[job])
-	if job == 90 {
-		issue(4, 1090002)
-		issue(11, 1090003)
-	} else if origin, ok := progress.OriginOf(job, sex); ok {
+	issue(1, map[int]int{1: 1001001, 2: 1003001, 3: 1002001, 4: 1004001, 5: 1005001, 90: 1001001}[job])
+	if origin, ok := progress.OriginOf(job, sex); ok && job != 90 {
 		issue(origin.Slot, origin.Tpl)
 	}
 	e := expeditionLab{journey: j, a: a, policy: policy}
@@ -147,14 +144,14 @@ func (j *journeyLab) keep(e *expeditionLab) {
 			j.powder++
 		case g.Tpl >= 2000031 && g.Tpl <= 2000036:
 			j.materials[g.Tpl-2000030]++
-		case g.Tpl >= 1001001 && g.Tpl < 1090000 && e.a.job != 90:
+		case g.Tpl >= 1001001 && g.Tpl < 2000000:
 			slot := 1
-			if _, _, isWeapon := weaponInfo(g.Tpl); !isWeapon {
+			if _, _, isWeapon := weaponInfo(g.Tpl); !isWeapon && g.Tpl != 1090001 {
 				// Named drops do not encode their equipment slot in the
 				// last digit. Use the same restrictions as a player.
 				slot = 0
 				for _, candidate := range [...]int{2, 3, 4, 5, 6, 7, 8, 10, 11} {
-					if canEquip(g.Tpl, e.a.job, e.a.level, candidate) {
+					if e.a.wearer().CanEquip(g.Tpl, candidate) {
 						slot = candidate
 						break
 					}
@@ -169,7 +166,7 @@ func (j *journeyLab) keep(e *expeditionLab) {
 			h := nxstore.Holding{Tpl: g.Tpl, Qty: 1, Bind: g.Bind, Container: nxstore.BoxEquip, Slot: slot, Grade: g.Grade, Plus: g.Plus, MaxDur: 1000, Dur: 1000}
 			prev := j.gear[slot]
 			if slot == 1 {
-				fit := canEquip(h.Tpl, e.a.job, e.a.level, slot)
+				fit := e.a.wearer().CanEquip(h.Tpl, slot)
 				if j.pair > 0 && h.Grade != 1 {
 					fit = false
 				}
@@ -321,7 +318,7 @@ func TestJourneyStarterRoutes(t *testing.T) {
 			t.Fatalf("card %d missing starting weapon", card)
 		}
 		if a.job == 90 {
-			if a.mainTemplate != 1090001 || j.gear[4].Tpl != 1090002 || j.gear[11].Tpl != 1090003 {
+			if a.mainTemplate != 1001001 || j.gear[4].Tpl != 0 || j.gear[11].Tpl != 0 {
 				t.Fatal("hero outfit", card)
 			}
 		} else {

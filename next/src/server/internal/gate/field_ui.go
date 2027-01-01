@@ -18,7 +18,10 @@ func weaponInfo(tpl int) (job, lv int, ok bool) {
 }
 
 func canEquip(tpl, job, level, slot int) bool {
-	return (nxstore.Wearer{Job: job, Level: level}).CanEquip(tpl, slot)
+	// Catalogue compatibility only. Live moves use actor.wearer with
+	// the real wearer sex and allocated stats.
+	p, _ := attire.Get(tpl)
+	return (nxstore.Wearer{Job: job, Level: level, Sex: p.Sex, Stats: p.Need}).CanEquip(tpl, slot)
 }
 
 func equippedBonus(a *actor, holds []nxstore.Holding) int {
@@ -26,7 +29,7 @@ func equippedBonus(a *actor, holds []nxstore.Holding) int {
 		if h.Container != nxstore.BoxEquip || h.Slot != 1 {
 			continue
 		}
-		if h.Tpl == 1090001 && a.job == 90 && h.Dur > 0 {
+		if h.Tpl == 1090001 && a.wearer().CanEquip(h.Tpl, 1) && attire.ValidGrade(h.Tpl, h.Grade) && h.Dur > 0 {
 			return gearBoost(h)
 		}
 		job, lv, ok := weaponInfo(h.Tpl)

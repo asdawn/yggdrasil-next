@@ -32,10 +32,14 @@ func (t traits) packed() uint32 {
 
 type outfitBonus struct {
 	traits
-	suit attire.Suit
+	suit  attire.Suit
+	noven int
 }
 
 func (o *outfitBonus) add(h nxstore.Holding) {
+	if attire.Noven(h.Tpl) {
+		o.noven |= 1 << (h.Tpl - 1090001)
+	}
 	t := traitsFor(h)
 	o.luck += t.luck
 	o.steal += t.steal
@@ -47,6 +51,21 @@ func (o *outfitBonus) add(h nxstore.Holding) {
 	if p, ok := attire.Get(h.Tpl); ok {
 		o.suit.Add(p, h.Plus)
 	}
+}
+
+// Apply once after gathering only intact, wearable pieces.
+func (o *outfitBonus) activate() {
+	if o.noven == 7 {
+		o.reduce += 3
+	}
+	b := o.suit.Special()
+	o.luck += b.Luck
+	o.steal += b.Steal
+	o.life += b.Life
+	o.mana += b.Mana
+	o.reduce += b.Reduce
+	o.reflect += b.Reflect
+	o.stun += b.Stun
 }
 
 func (a *actor) recoverGear(now int) bool {

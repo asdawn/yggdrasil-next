@@ -62,7 +62,7 @@ func TestSatchelCreationAndSelection(t *testing.T) {
 	if err != nil || !hero.OK || !hero.Person.Satchel || hero.Person.Level != 1 || hero.Person.Job != 90 {
 		t.Fatal("hero", hero, err)
 	}
-	if items, err := db.Holdings(hero.Person.CID); err != nil || len(items) != 3 {
+	if items, err := db.Holdings(hero.Person.CID); err != nil || len(items) != 1 || items[0].Tpl != 1001001 || items[0].Bind != nxstore.BindStarter {
 		t.Fatal("hero equipment", items, err)
 	}
 	roster, err := d.Roster(a.AID)

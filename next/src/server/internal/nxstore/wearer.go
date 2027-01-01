@@ -8,6 +8,7 @@ type Wearer struct {
 	Job, Level, Sex int
 	Stats           [4]int
 	Jobless         bool
+	SharedMage      bool
 }
 
 // GearJob is the equipment school, not the identity used for skills or XP.
@@ -47,15 +48,18 @@ func WeaponInfo(tpl int) (job, lv int, ok bool) {
 // required level, including for the single-item wing and crest families.
 func (w Wearer) CanEquip(tpl, slot int) bool {
 	job, level := w.JobFor(tpl), w.Level
-	if tpl >= 1090001 && tpl <= 1090003 {
-		return w.Job == 90 && slot == [...]int{1, 4, 11}[tpl-1090001]
+	if attire.Noven(tpl) {
+		p, _ := attire.Get(tpl)
+		return w.Level >= 1 && w.Sex == p.Sex && GearJob(w.Job) == p.Job && slot == p.Slot
 	}
 	family, lv := tpl/1000, tpl%1000
 	if lv < 1 || lv > 200 || lv > level {
 		return false
 	}
 	if p, ok := attire.Get(tpl); ok {
-		if slot != p.Slot || (p.Job != 0 && p.Job != job) || (p.Sex != 0 && p.Sex != w.Sex) {
+		// Only the shared, ordinary mage line has a unisex fit.
+		sharedMage := p.Outfit/1000 == 3 && w.SharedMage && w.Job == 2 && w.Sex == 2
+		if slot != p.Slot || (p.Job != 0 && p.Job != job) || (p.Sex != 0 && p.Sex != w.Sex && !sharedMage) {
 			return false
 		}
 		for i, v := range p.Need {

@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
+
+	"reliquia/server/internal/next/attire"
 )
 
 const (
@@ -49,10 +51,18 @@ func migrateBag(db *sql.DB) error {
 	if _, err := db.Exec("CREATE INDEX IF NOT EXISTS holding_owner ON holding(cid,container,iid)"); err != nil {
 		return err
 	}
-	// Former drops had both fields unset. Never reset wear on existing gear.
-	if _, err := db.Exec("UPDATE holding SET grade=5 WHERE tpl=1090001 AND grade=0"); err != nil {
+	tx, err := db.Begin()
+	if err != nil {
 		return err
 	}
+	if err = migrateNamed(tx); err != nil {
+		tx.Rollback()
+		return err
+	}
+	if err = tx.Commit(); err != nil {
+		return err
+	}
+	// Former drops had both fields unset. Never reset wear on existing gear.
 	if _, err := db.Exec(`UPDATE holding SET dur=1000,max_dur=1000 WHERE max_dur=0 AND dur=0 AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001)`); err != nil {
 		return err
 	}
@@ -396,7 +406,7 @@ func (d *DB) GiveDrop(cid int64, tpl, bind, grade, plus int) (int64, error) {
 }
 
 func validGrant(tpl, bind, grade, plus int) bool {
-	return tpl > 0 && (bind == 0 || bind == BindStarter) &&
+	return tpl > 0 && attire.ValidGrade(tpl, grade) && (bind == 0 || bind == BindStarter) &&
 		grade >= 0 && grade <= 7 && plus >= 0 && plus <= 15 &&
 		(grade == 0 && plus == 0 || gearDurability(tpl) != 0)
 }
@@ -495,6 +505,9 @@ func (d *DB) giveDropIn(tx *sql.Tx, cid int64, tpl, bind, grade, plus int, fromF
 
 // The caller bumps the bag revision once for the complete transaction.
 func (d *DB) placeDropIn(tx *sql.Tx, cid int64, tpl, bind, grade, plus int, fromField bool) error {
+	if !attire.ValidGrade(tpl, grade) {
+		return ErrRange
+	}
 	if grade == 0 && plus == 0 {
 		if merged, err := stackOne(tx, cid, tpl, bind, fromField); err != nil {
 			return err

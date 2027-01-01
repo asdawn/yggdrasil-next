@@ -298,6 +298,9 @@ func setupWorld(ctx context.Context, pool *sql.DB, world string, init bool) erro
 	if _, err := tx.ExecContext(ctx, pgCheckColumns); err != nil {
 		return fmt.Errorf("PostgreSQL 存档结构不完整，请检查备份: %w", err)
 	}
+	if err := migrateNamed(tx); err != nil {
+		return fmt.Errorf("PostgreSQL 英灵装备升级失败: %w", err)
+	}
 	if err := checkPostgresSerial(ctx, tx); err != nil {
 		return fmt.Errorf("PostgreSQL 存档序号校验失败，拒绝启动: %w", err)
 	}

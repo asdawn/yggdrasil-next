@@ -63,9 +63,10 @@ func TestRuneForgeRecipesAndHeroWeapon(t *testing.T) {
 			}
 		}
 	}
-	for _, tpl := range []int{2000035, 2000036} {
+	for index, tpl := range []int{2000035, 2000036} {
 		h := guardItem(t, d, cid, tpl, 0)
-		w := guardItem(t, d, cid, 1090001, 1)
+		// The first inscription binds the previously transferable weapon.
+		w := guardItem(t, d, cid, 1090001, index)
 		op := Etch{Source: h.IID, SourceRev: h.Rev, Slot: h.Slot, Weapon: w.IID, WeaponRev: w.Rev}
 		if _, err = d.Engrave(cid, op, p.Runes); err != nil {
 			t.Fatal("hero socket", tpl, err)

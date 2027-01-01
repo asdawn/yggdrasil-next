@@ -57,7 +57,7 @@ func TestHarmonyHeroReplayAndEquipment(t *testing.T) {
 	if _, err = d.sql.Exec("UPDATE holding SET plus=9 WHERE cid=? AND tpl=1090001", cid); err != nil {
 		t.Fatal(err)
 	}
-	sword := guardItem(t, d, cid, 1090001, 1)
+	sword := guardItem(t, d, cid, 1090001, 0)
 	if _, err = d.ApplyGem(cid, GemUpgrade{Source: gem.IID, SourceRev: gem.Rev, Slot: gem.Slot, Target: sword.IID, TargetRev: sword.Rev, Box: BoxEquip, TargetSlot: 1}); err != nil {
 		t.Fatal("usable on hero", err)
 	}

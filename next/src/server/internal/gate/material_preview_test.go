@@ -87,7 +87,7 @@ func TestHeroGearMaterialPreview(t *testing.T) {
 	}
 	n.prepareEquipment(items)
 	start, ok := a.attack()
-	if !ok || a.level != 1 || a.gearArmour != 1 {
+	if !ok || a.level != 1 || a.gearArmour != 10 {
 		t.Fatal("hero starting gear", start, a.level, a.gearArmour)
 	}
 	item := func(tpl int) nxstore.Holding {
@@ -130,13 +130,12 @@ func TestHeroGearMaterialPreview(t *testing.T) {
 	}
 	cast(14, 2000001, 1090001, false)
 	cast(14, 2000001, 1090002, true)
-	if power, ok := a.attack(); !ok || power != start+3 || a.gearArmour != 4 || !a.runes.ordered(2000035) {
+	if power, ok := a.attack(); !ok || power != start+3 || a.gearArmour != 13 || !a.runes.ordered(2000035) {
 		t.Fatal("upgrade", power, start, a.gearArmour, a.runes)
 	}
-	gem, cape := item(2000001), item(1090003)
-	n.onItem(itemTargetRequest(t, a, gem, 14, nxstore.BoxEquip, 11, cape))
-	if gem != item(2000001) || cape != item(1090003) {
-		t.Fatal("cosmetic cape consumed a gem")
+	cast(14, 2000001, 1090003, false)
+	if a.gearArmour != 16 || item(1090003).Plus != 1 {
+		t.Fatal("upgraded cloak", a.gearArmour)
 	}
 	cast(12, 2000008, 1090001, false)
 	if a.runes.first != 0 || a.runes.second != 0 || a.coins != 0 || item(1090001).Plus != 1 || item(1090002).Plus != 1 {

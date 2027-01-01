@@ -549,7 +549,7 @@ type hitOut struct {
 // change during windup. Target selection and timing of release stay fixed.
 func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 	row, ok := night.SkillOf(id)
-	if !ok || row.Job != a.job {
+	if !ok || (row.Job != a.job && !(id == 9007 && a.job == 1)) {
 		return night.Skill{}, contract.CodeClosed
 	}
 	if step && id == heroReturnSkill {
@@ -558,7 +558,7 @@ func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 		row.Kind, row.R1, row.Cap = night.KindPoint, 0, 1
 	}
 	if id == 9007 {
-		if a.legend != 16 || a.mainTemplate != 1090001 {
+		if a.mainTemplate != 1090001 || !a.wearer().CanEquip(1090001, 1) {
 			return night.Skill{}, contract.CodeUnmet
 		}
 		return row, 0
@@ -2510,6 +2510,9 @@ func (n *nxConn) writeEquippedSnapshot(holds []nxstore.Holding) {
 	a.hands = nxstore.CastHands{}
 	for _, h := range holds {
 		if h.Container != nxstore.BoxEquip {
+			continue
+		}
+		if attire.Named(h.Tpl) && (!attire.ValidGrade(h.Tpl, h.Grade) || !a.wearer().CanEquip(h.Tpl, h.Slot)) {
 			continue
 		}
 		if h.Slot >= 3 && h.Slot <= 11 && h.Dur > 0 && h.MaxDur > 0 {

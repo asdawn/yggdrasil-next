@@ -410,7 +410,7 @@ func TestSatchelShopSpillRollback(t *testing.T) {
 	}
 }
 
-func TestSatchelHeroBound(t *testing.T) {
+func TestSatchelNovenUnbound(t *testing.T) {
 	d, aid, _, _ := mixedBagFixture(t, 1, 1001001)
 	op := []byte("preset-hero-0001")
 	p := Person{Name: "Hero", Satchel: true, Track: contract.TrackHero, Look: 16, Sex: 2, Job: 90, Level: 1, MapKey: "royalia"}
@@ -431,11 +431,11 @@ func TestSatchelHeroBound(t *testing.T) {
 			t.Fatal(err)
 		}
 		i := slices.IndexFunc(rows, func(now Holding) bool { return now.IID == h.IID })
-		if i < 0 || rows[i].Container != BoxBag || rows[i].Bind != BindStarter || !storable(h.Tpl, h.Bind, h.Grade, false) || storable(h.Tpl, h.Bind, h.Grade, true) {
+		if i < 0 || rows[i].Container != BoxBag || rows[i].Bind != 0 || !storable(h.Tpl, h.Bind, h.Grade, false) || !storable(h.Tpl, h.Bind, h.Grade, true) {
 			t.Fatal(rows)
 		}
 		m := satchelMove(t, d, r.CID, rows[i], 2, BoxEquip, h.Slot)
-		m.Wearer = &Wearer{Job: 90, Level: 1}
+		m.Wearer = &Wearer{Job: 90, Sex: 2, Level: 1}
 		if _, err := d.MoveItem(r.CID, m); err != nil {
 			t.Fatal(err)
 		}

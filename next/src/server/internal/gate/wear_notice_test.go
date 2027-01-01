@@ -92,7 +92,7 @@ func TestWearNoticeGroupsSameReceipt(t *testing.T) {
 	check("")
 }
 
-func TestWearNoticeExcludesBagAndPresets(t *testing.T) {
+func TestWearNoticeForNovenExcludesBagAndProof(t *testing.T) {
 	var seen wearReport
 	rows := []nxstore.Holding{
 		{Container: nxstore.BoxBag, Slot: 1, IID: 12, Tpl: 1001001, Dur: 101, MaxDur: 1000},
@@ -105,7 +105,7 @@ func TestWearNoticeExcludesBagAndPresets(t *testing.T) {
 	for i := range rows {
 		rows[i].Dur = 0
 	}
-	if got := seen.update(rows); got != "" {
+	if got := seen.update(rows); !strings.Contains(got, "主手和披风已损坏") {
 		t.Fatal(got)
 	}
 }

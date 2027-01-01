@@ -132,20 +132,24 @@ func labLoadout(rules dataspec.NextRuneRules, card, lv, gearLevel, mainPercent, 
 	a.invested[2] = progress.Budget(lv) - a.invested[axis]
 	h := nxstore.Holding{Tpl: map[int]int{1: 1001000, 2: 1003000, 3: 1002000, 4: 1004000, 5: 1005000, 6: 1006000}[job] + gearLevel, Slot: 1, Container: 2, MaxDur: 1000, Dur: 1000}
 	if job == 90 {
-		h.Tpl = 1090001
+		if sex == 2 {
+			h.Tpl, h.Grade = 1090001, 5
+		} else {
+			h.Tpl = 1001000 + gearLevel
+		}
 	}
 	h.Rune1, h.Rune2 = first, second
 	gear := []nxstore.Holding{h}
 	if offhand && job >= 1 && job <= 5 {
 		gear = append(gear, nxstore.Holding{Tpl: h.Tpl + 10000, Slot: 2, Container: nxstore.BoxEquip, Grade: 1, MaxDur: 1000, Dur: 1000})
 	}
-	if job == 90 {
+	if job == 90 && sex == 2 {
 		gear = append(gear,
-			nxstore.Holding{Tpl: 1090002, Slot: 4, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000},
-			nxstore.Holding{Tpl: 1090003, Slot: 11, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000},
+			nxstore.Holding{Tpl: 1090002, Grade: 5, Slot: 4, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000},
+			nxstore.Holding{Tpl: 1090003, Grade: 5, Slot: 11, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000},
 		)
 	} else {
-		base := map[int]int{1: 1041000, 2: 1031000, 3: 1051000, 4: 1031000, 5: 1051000, 6: 1031000}[job]
+		base := map[int]int{1: 1041000, 2: 1031000, 3: 1051000, 4: 1031000, 5: 1051000, 6: 1031000, 90: 1041000}[job]
 		for slot := 3; slot <= 7; slot++ {
 			gear = append(gear, nxstore.Holding{Tpl: base + (slot-3)*1000 + gearLevel, Slot: slot, Container: 2, MaxDur: 1000, Dur: 1000})
 		}

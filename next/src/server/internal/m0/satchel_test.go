@@ -627,7 +627,7 @@ func TestSatchelNewHeroAndLegacy(t *testing.T) {
 		}
 		cell := waitID(t, c, wire.MsgCell)
 		if multi {
-			if fieldU32(t, cell.Body, 15) != 1090001 {
+			if fieldU32(t, cell.Body, 15) != 1001001 {
 				t.Fatal("hero")
 			}
 			writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag, 3, nxstore.BoxEquip, 1, nxstore.BoxBag, ^uint32(0), fieldQ(t, cell.Body, 11), fieldQ(t, cell.Body, 13), 1))

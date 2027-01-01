@@ -50,8 +50,17 @@ func cityStock(city string, epoch int64, level int) []nxstore.CityOrder {
 			lv, grade, plus := 1+rng.IntN(200), 5+rng.IntN(3), rng.IntN(7)
 			id := families[index]*1000 + lv
 			if len(rows) == 0 {
-				id = attire.Legend(200, rng.IntN(50))
+				index := rng.IntN(53)
+				if index >= 50 {
+					id = 1090001 + index - 50
+				} else {
+					id = attire.Legend(200, index)
+				}
+				grade = attire.NamedGrade(rng.IntN(10000))
 				lv = id % 1000
+				if attire.Noven(id) {
+					lv = 1
+				}
 			}
 			if len(rows) == 1 {
 				id = attire.Standard(1+rng.IntN(5), 1+rng.IntN(2), 20*(1+rng.IntN(10)), rng.IntN(5))

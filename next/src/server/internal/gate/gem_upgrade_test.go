@@ -47,13 +47,13 @@ func TestGemRewardsAndEquipment(t *testing.T) {
 			}
 		}
 	}
-	a := &actor{job: 90, level: 1}
+	a := &actor{job: 90, sex: 2, level: 1}
 	gear := []nxstore.Holding{
-		{Tpl: 1090001, Slot: 1, Bind: 1, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000, Plus: 1},
-		{Tpl: 1090002, Slot: 4, Bind: 1, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000, Plus: 15},
+		{Tpl: 1090001, Slot: 1, Grade: 5, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000, Plus: 1},
+		{Tpl: 1090002, Slot: 4, Grade: 5, Container: nxstore.BoxEquip, MaxDur: 1000, Dur: 1000, Plus: 15},
 	}
 	a.loadEquipment(gear, dataspec.NextRuneRules{})
-	if equippedBonus(a, gear) != 3 || a.gearArmour != 67 {
+	if equippedBonus(a, gear) != 7 || a.gearArmour != 71 {
 		t.Fatal("hero attack/armour", equippedBonus(a, gear), a.gearArmour)
 	}
 	gear[0].Dur, gear[1].Dur = 0, 0

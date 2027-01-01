@@ -87,7 +87,9 @@ func TestVaultPages(t *testing.T) {
 	}
 	move(aid, a, give(1001001, 1), BoxPersonal, ErrBound)
 	move(aid, a, give(2200012, 1), BoxShared, ErrBound)
-	move(aid, a, give(1090002, 0), BoxPersonal, ErrBound)
+	if _, err := db.GiveBound(a, 1090002, 0); err != ErrRange {
+		t.Fatal("invalid novice grade", err)
+	}
 	bound := give(goldBoot, BindStarter)
 	move(aid, a, bound, BoxShared, ErrBound)
 	move(aid, a, bound, BoxPersonal, nil)
@@ -133,7 +135,7 @@ func TestVaultPages(t *testing.T) {
 	overflow := give(1001002, 0)
 	move(aid, a, overflow, BoxPersonal, ErrSpace)
 	vault(a, VaultSlots)
-	for i := 4; i < VaultSlots; i++ {
+	for i := 3; i < VaultSlots; i++ {
 		give(2100001, 0)
 	}
 	move(aid, a, private, BoxBag, ErrSpace)

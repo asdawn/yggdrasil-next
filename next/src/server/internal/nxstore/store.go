@@ -12,6 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"reliquia/server/internal/next/attire"
 	"reliquia/server/internal/next/satchel"
 
 	_ "modernc.org/sqlite"
@@ -704,9 +705,9 @@ func (d *DB) CreatePerson(aid int64, op, param []byte, p Person, tpl, slot int, 
 		tx.Rollback()
 		return Receipt{}, err
 	}
-	// Issue the entire bound outfit in the same transaction as the roster entry.
+	// Issue starting equipment in the same transaction as the roster entry.
 	outfit := append([][2]int{{tpl, slot}}, extra...)
-	if p.Track == 2 && p.Look == 16 {
+	if p.Track == 2 && p.Look == 16 && tpl == 1090001 {
 		outfit = append(outfit, [2]int{1090002, 4}, [2]int{1090003, 11})
 	}
 	for _, item := range outfit {
@@ -715,11 +716,11 @@ func (d *DB) CreatePerson(aid int64, op, param []byte, p Person, tpl, slot int, 
 			tx.Rollback()
 			return Receipt{}, err
 		}
-		grade := 0
-		if item[0] == 1090001 {
-			grade = 5
+		grade, bind := 0, BindStarter
+		if attire.Named(item[0]) {
+			grade, bind = 5, 0
 		}
-		if _, err := tx.Exec(`INSERT INTO holding(iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur,grade) VALUES(?,?,?,?,1,?,?,1,1000,1000,?)`, iid, cid, item[0], item[1], BindStarter, BoxEquip, grade); err != nil {
+		if _, err := tx.Exec(`INSERT INTO holding(iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur,grade) VALUES(?,?,?,?,1,?,?,1,1000,1000,?)`, iid, cid, item[0], item[1], bind, BoxEquip, grade); err != nil {
 			tx.Rollback()
 			return Receipt{}, err
 		}

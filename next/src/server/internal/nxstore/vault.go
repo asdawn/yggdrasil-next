@@ -65,14 +65,10 @@ func personalGear(tpl, grade int) bool {
 
 func storable(tpl, bind, grade int, shared bool) bool {
 	if attire.Has(tpl) {
-		return bind == 0 || !shared
+		return attire.ValidGrade(tpl, grade) && (bind == 0 || !shared)
 	}
 	if tpl == LifeJewel || SocketStone(tpl) || tpl == TownScroll {
 		return bind == 0 || !shared
-	}
-	// A hero may put their own bound starter gear away, never share it.
-	if tpl >= 1090001 && tpl <= 1090003 {
-		return !shared && bind == BindStarter && (grade == 0 || tpl == 1090001 && grade == 5)
 	}
 	if tpl == TownScroll {
 		return bind == 0
@@ -87,7 +83,7 @@ func storable(tpl, bind, grade int, shared bool) bool {
 	if bind != 0 {
 		if tpl == HarmonyShard || tpl == GemHarmony || tpl == RunePowder || tpl == ForestFeather || tpl == GuardPattern ||
 			tpl == RecipeScrap || tpl >= 2000021 && tpl <= 2000023 || tpl >= 2000031 && tpl <= 2000036 {
-			return !shared && bind == BindStarter && (grade == 0 || tpl == 1090001 && grade == 5)
+			return !shared && bind == BindStarter && grade == 0
 		}
 		return !shared && bind == BindStarter && (tpl == ReassignDew || personalGear(tpl, grade))
 	}

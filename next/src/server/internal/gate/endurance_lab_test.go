@@ -668,7 +668,7 @@ func TestEnduranceLab(t *testing.T) {
 					a.invested[2] = progress.Budget(lv) - a.invested[axis]
 					hand := nxstore.Holding{Tpl: map[int]int{1: 1001000, 2: 1003000, 3: 1002000, 90: 1090000}[job] + lv, Slot: 1, Container: 2, MaxDur: 1000, Dur: 1000}
 					if job == 90 {
-						hand.Tpl = 1090001
+						hand.Tpl, hand.Grade = 1090001, 5
 					}
 					if pair != 0 {
 						hand.Rune1 = 2000000 + pair

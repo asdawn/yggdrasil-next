@@ -174,10 +174,10 @@ func TestHeroTemplate(t *testing.T) {
 			t.Fatal("receipt replay or duplicate hero")
 		}
 		items, err := dir.Holdings(p.CID)
-		if err != nil || len(items) != 3 {
+		if err != nil || len(items) != 1 {
 			t.Fatal("outfit", err)
 		}
-		want := map[int]int{1090001: 1, 1090002: 4, 1090003: 11}
+		want := map[int]int{1001001: 1}
 		for _, it := range items {
 			if it.Slot != want[it.Tpl] || it.Bind != nxstore.BindStarter || it.Container != nxstore.BoxEquip {
 				t.Fatalf("unexpected item: %+v", it)

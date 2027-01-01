@@ -200,12 +200,7 @@ func (a *actor) wearer() nxstore.Wearer {
 	for i := range stats {
 		stats[i] += eff[i]
 	}
-	// Stella uses the regular mage line, which only has one outfit profile.
-	profileSex := a.sex
-	if a.legend == 35 && a.job == 2 {
-		profileSex = 1
-	}
-	return nxstore.Wearer{Job: a.job, Level: a.level, Sex: profileSex, Stats: stats, Jobless: a.jobless()}
+	return nxstore.Wearer{Job: a.job, Level: a.level, Sex: a.sex, Stats: stats, Jobless: a.jobless(), SharedMage: a.legend == 35}
 }
 
 func (a *actor) equipJob(tpl int) int {

@@ -31,7 +31,7 @@ func TestNextCompileRealPack(t *testing.T) {
 	if !strings.Contains(string(note), "风痕→空鸣") || !strings.Contains(string(note), "2600") {
 		t.Fatal("刻纹.md 缺正序或两孔费用")
 	}
-	if pack.RulesDigest != "8acfa4409c7eba393b712b944444bdb3e2653adcadb67d327067412228e2bcfd" {
+	if pack.RulesDigest != "7d9359a615fbeeb55145f43aa18b667709f3ee232a20a6749797d42cf5186e4d" {
 		t.Fatalf("rules digest=%s", pack.RulesDigest)
 	}
 	if pack.SpawnMap != "royalia" {

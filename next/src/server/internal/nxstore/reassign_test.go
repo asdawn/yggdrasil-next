@@ -162,7 +162,7 @@ func TestReassignStopsOnStackChangeAndPreservesHeroTraining(t *testing.T) {
 		t.Fatal("hero rates changed", after, err)
 	}
 	for _, tpl := range []int{1090001, 1090002, 1090003} {
-		if guardItem(t, d, cid, tpl, 1).Container != BoxEquip {
+		if guardItem(t, d, cid, tpl, 0).Container != BoxEquip {
 			t.Fatal("removed preset", tpl)
 		}
 	}

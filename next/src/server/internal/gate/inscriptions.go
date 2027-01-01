@@ -122,7 +122,9 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 	a.gearArmour = 0
 	a.gearStats = outfitBonus{}
 	w := a.wearer()
-	active := func(h nxstore.Holding) bool { return !attire.Has(h.Tpl) || w.CanEquip(h.Tpl, h.Slot) }
+	active := func(h nxstore.Holding) bool {
+		return !attire.Has(h.Tpl) || (attire.ValidGrade(h.Tpl, h.Grade) && w.CanEquip(h.Tpl, h.Slot))
+	}
 	var focusBoot int64
 	var main, off int
 	for _, h := range holds {
@@ -178,6 +180,7 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 			}
 		}
 	}
+	a.gearStats.activate()
 	updateLimits(a)
 	a.hp = min(a.maxHP, a.hp)
 	a.mp = min(a.maxMP, a.mp)
@@ -187,7 +190,7 @@ func armourBonus(h nxstore.Holding) int {
 	if h.MaxDur <= 0 || h.Dur <= 0 {
 		return 0
 	}
-	if h.Slot == 11 && nxstore.ArmouredCloak(h.Tpl) {
+	if h.Slot == 11 && (nxstore.ArmouredCloak(h.Tpl) || h.Tpl == 1090003) {
 		return max(1, h.Tpl%1000/6) + gearBoost(h)
 	}
 	if h.Slot >= 3 && h.Slot <= 7 {
@@ -439,8 +442,12 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 					switch {
 					case rel != 0 && (pick < 400 || (p.Source == r.source && pick < 3500)):
 						it.Tpl = rel
+					case pick >= 7500 && pick < 7900:
+						it.Tpl = 1090001 + roll("equipment.noven")%3
+						it.Grade, it.Bind = attire.NamedGrade(roll("equipment.legend.grade")), 0
 					case level >= 100 && pick >= 3500 && pick < 4500:
 						it.Tpl = attire.Legend(level, roll("equipment.legend"))
+						it.Grade, it.Bind = attire.NamedGrade(roll("equipment.legend.grade")), 0
 					case pick >= 4500 && pick < 7500 && sex > 0:
 						if id := attire.Standard(job, sex, level, roll("equipment.slot")%5); id != 0 {
 							it.Tpl = id

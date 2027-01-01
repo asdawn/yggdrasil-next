@@ -23,9 +23,6 @@ func TestEquipCatalog(t *testing.T) {
 		case 1006, 1016:
 			// Reserved school in 物品表.md. Its old TOML records use mage.
 			required = 6
-		case 1090:
-			// The hero preset is issued as a unit and cannot be transferred.
-			required = 90
 		}
 		for job := 1; job <= 6; job++ {
 			for slot := 1; slot <= 11; slot++ {
@@ -113,7 +110,7 @@ func TestEquipFromBag(t *testing.T) {
 	wear(issue(1012011), 2, false)
 }
 
-func TestHeroBoundOutfit(t *testing.T) {
+func TestNovenTransferableOutfit(t *testing.T) {
 	_, db, players := mazeFixture(t)
 	op := make([]byte, 16)
 	op[0] = 16
@@ -127,7 +124,7 @@ func TestHeroBoundOutfit(t *testing.T) {
 		t.Fatal(items, err)
 	}
 	for _, h := range items {
-		if h.Container != nxstore.BoxEquip || h.Bind != nxstore.BindStarter ||
+		if h.Container != nxstore.BoxEquip || h.Bind != 0 || h.Grade != 5 ||
 			h.Tpl != map[int]int{1: 1090001, 4: 1090002, 11: 1090003}[h.Slot] {
 			t.Fatal("hero outfit", h)
 		}
@@ -145,10 +142,10 @@ func TestHeroBoundOutfit(t *testing.T) {
 				continue
 			}
 			found = true
-			if row.Container != nxstore.BoxBag || row.Bind != nxstore.BindStarter {
+			if row.Container != nxstore.BoxBag || row.Bind != 0 {
 				t.Fatal(row)
 			}
-			if _, err := db.MoveItem(hero.CID, nxstore.ItemMove{Verb: 2, From: nxstore.BoxBag, Slot: row.Slot, To: nxstore.BoxEquip, Target: h.Slot, IID: row.IID, Revision: row.Rev, Wearer: &nxstore.Wearer{Job: 90, Level: 1}}); err != nil {
+			if _, err := db.MoveItem(hero.CID, nxstore.ItemMove{Verb: 2, From: nxstore.BoxBag, Slot: row.Slot, To: nxstore.BoxEquip, Target: h.Slot, IID: row.IID, Revision: row.Rev, Wearer: &nxstore.Wearer{Job: 90, Sex: 2, Level: 1}}); err != nil {
 				t.Fatal(err)
 			}
 		}

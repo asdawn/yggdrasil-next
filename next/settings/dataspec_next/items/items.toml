@@ -74706,6 +74706,10 @@ name = "诺文.长剑"
 kind = 1
 stack = 1
 slot = 1
+req_lv = 1
+job = 1
+sex = 2
+suit_effect = "诺文三件 · 减伤 +3%"
 
 [[item]]
 id = 1090002
@@ -74714,6 +74718,10 @@ name = "银灰竖褶战斗礼服"
 kind = 1
 stack = 1
 slot = 4
+req_lv = 1
+job = 1
+sex = 2
+suit_effect = "诺文三件 · 减伤 +3%"
 
 [[item]]
 id = 1090003
@@ -74722,6 +74730,10 @@ name = "深青披袖外袍"
 kind = 1
 stack = 1
 slot = 11
+req_lv = 1
+job = 1
+sex = 2
+suit_effect = "诺文三件 · 减伤 +3%"
 
 [[item]]
 id = 2000060
@@ -80855,8 +80867,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 100
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1051
 outfit = 7100
 tint = 4289844
@@ -80864,6 +80876,7 @@ need_str = 0
 need_agi = 260
 need_vit = 110
 need_spi = 0
+suit_effect = "猎手直觉 · 击昏 +3%"
 
 [[item]]
 id = 1132100
@@ -80873,8 +80886,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 100
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1052
 outfit = 7100
 tint = 4289844
@@ -80882,6 +80895,7 @@ need_str = 0
 need_agi = 260
 need_vit = 110
 need_spi = 0
+suit_effect = "猎手直觉 · 击昏 +3%"
 
 [[item]]
 id = 1133100
@@ -80891,8 +80905,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 100
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1053
 outfit = 7100
 tint = 4289844
@@ -80900,6 +80914,7 @@ need_str = 0
 need_agi = 260
 need_vit = 110
 need_spi = 0
+suit_effect = "猎手直觉 · 击昏 +3%"
 
 [[item]]
 id = 1134100
@@ -80909,8 +80924,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 100
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1054
 outfit = 7100
 tint = 4289844
@@ -80918,6 +80933,7 @@ need_str = 0
 need_agi = 260
 need_vit = 110
 need_spi = 0
+suit_effect = "猎手直觉 · 击昏 +3%"
 
 [[item]]
 id = 1135100
@@ -80927,8 +80943,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 100
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1055
 outfit = 7100
 tint = 4289844
@@ -80936,6 +80952,7 @@ need_str = 0
 need_agi = 260
 need_vit = 110
 need_spi = 0
+suit_effect = "猎手直觉 · 击昏 +3%"
 
 [[item]]
 id = 1136100
@@ -80945,8 +80962,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 100
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1031
 outfit = 8100
 tint = 15328212
@@ -80954,6 +80971,7 @@ need_str = 0
 need_agi = 0
 need_vit = 108
 need_spi = 260
+suit_effect = "白灯守护 · 每五秒回血 +5%"
 
 [[item]]
 id = 1137100
@@ -80963,8 +80981,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 100
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1032
 outfit = 8100
 tint = 15328212
@@ -80972,6 +80990,7 @@ need_str = 0
 need_agi = 0
 need_vit = 108
 need_spi = 260
+suit_effect = "白灯守护 · 每五秒回血 +5%"
 
 [[item]]
 id = 1138100
@@ -80981,8 +81000,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 100
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1033
 outfit = 8100
 tint = 15328212
@@ -80990,6 +81009,7 @@ need_str = 0
 need_agi = 0
 need_vit = 108
 need_spi = 260
+suit_effect = "白灯守护 · 每五秒回血 +5%"
 
 [[item]]
 id = 1139100
@@ -80999,8 +81019,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 100
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1034
 outfit = 8100
 tint = 15328212
@@ -81008,6 +81028,7 @@ need_str = 0
 need_agi = 0
 need_vit = 108
 need_spi = 260
+suit_effect = "白灯守护 · 每五秒回血 +5%"
 
 [[item]]
 id = 1140100
@@ -81017,8 +81038,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 100
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1035
 outfit = 8100
 tint = 15328212
@@ -81026,6 +81047,7 @@ need_str = 0
 need_agi = 0
 need_vit = 108
 need_spi = 260
+suit_effect = "白灯守护 · 每五秒回血 +5%"
 
 [[item]]
 id = 1141120
@@ -81035,8 +81057,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 120
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1031
 outfit = 9120
 tint = 5211323
@@ -81044,6 +81066,7 @@ need_str = 0
 need_agi = 127
 need_vit = 0
 need_spi = 310
+suit_effect = "星图冥想 · 每五秒回蓝 +5%"
 
 [[item]]
 id = 1142120
@@ -81053,8 +81076,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 120
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1032
 outfit = 9120
 tint = 5211323
@@ -81062,6 +81085,7 @@ need_str = 0
 need_agi = 127
 need_vit = 0
 need_spi = 310
+suit_effect = "星图冥想 · 每五秒回蓝 +5%"
 
 [[item]]
 id = 1143120
@@ -81071,8 +81095,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 120
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1033
 outfit = 9120
 tint = 5211323
@@ -81080,6 +81104,7 @@ need_str = 0
 need_agi = 127
 need_vit = 0
 need_spi = 310
+suit_effect = "星图冥想 · 每五秒回蓝 +5%"
 
 [[item]]
 id = 1144120
@@ -81089,8 +81114,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 120
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1034
 outfit = 9120
 tint = 5211323
@@ -81098,6 +81123,7 @@ need_str = 0
 need_agi = 127
 need_vit = 0
 need_spi = 310
+suit_effect = "星图冥想 · 每五秒回蓝 +5%"
 
 [[item]]
 id = 1145120
@@ -81107,8 +81133,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 120
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1035
 outfit = 9120
 tint = 5211323
@@ -81116,6 +81142,7 @@ need_str = 0
 need_agi = 127
 need_vit = 0
 need_spi = 310
+suit_effect = "星图冥想 · 每五秒回蓝 +5%"
 
 [[item]]
 id = 1146120
@@ -81125,8 +81152,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 120
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1051
 outfit = 10120
 tint = 4966085
@@ -81134,6 +81161,7 @@ need_str = 0
 need_agi = 310
 need_vit = 130
 need_spi = 0
+suit_effect = "雷羽回击 · 反伤 +5%"
 
 [[item]]
 id = 1147120
@@ -81143,8 +81171,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 120
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1052
 outfit = 10120
 tint = 4966085
@@ -81152,6 +81180,7 @@ need_str = 0
 need_agi = 310
 need_vit = 130
 need_spi = 0
+suit_effect = "雷羽回击 · 反伤 +5%"
 
 [[item]]
 id = 1148120
@@ -81161,8 +81190,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 120
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1053
 outfit = 10120
 tint = 4966085
@@ -81170,6 +81199,7 @@ need_str = 0
 need_agi = 310
 need_vit = 130
 need_spi = 0
+suit_effect = "雷羽回击 · 反伤 +5%"
 
 [[item]]
 id = 1149120
@@ -81179,8 +81209,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 120
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1054
 outfit = 10120
 tint = 4966085
@@ -81188,6 +81218,7 @@ need_str = 0
 need_agi = 310
 need_vit = 130
 need_spi = 0
+suit_effect = "雷羽回击 · 反伤 +5%"
 
 [[item]]
 id = 1150120
@@ -81197,8 +81228,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 120
-job = 0
-sex = 0
+job = 3
+sex = 2
 family = 1055
 outfit = 10120
 tint = 4966085
@@ -81206,6 +81237,7 @@ need_str = 0
 need_agi = 310
 need_vit = 130
 need_spi = 0
+suit_effect = "雷羽回击 · 反伤 +5%"
 
 [[item]]
 id = 1151140
@@ -81215,8 +81247,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 140
-job = 0
-sex = 0
+job = 2
+sex = 2
 family = 1031
 outfit = 11140
 tint = 7785451
@@ -81224,6 +81256,7 @@ need_str = 0
 need_agi = 147
 need_vit = 0
 need_spi = 360
+suit_effect = "冰光凝滞 · 击昏 +5%"
 
 [[item]]
 id = 1152140
@@ -81233,8 +81266,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 140
-job = 0
-sex = 0
+job = 2
+sex = 2
 family = 1032
 outfit = 11140
 tint = 7785451
@@ -81242,6 +81275,7 @@ need_str = 0
 need_agi = 147
 need_vit = 0
 need_spi = 360
+suit_effect = "冰光凝滞 · 击昏 +5%"
 
 [[item]]
 id = 1153140
@@ -81251,8 +81285,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 140
-job = 0
-sex = 0
+job = 2
+sex = 2
 family = 1033
 outfit = 11140
 tint = 7785451
@@ -81260,6 +81294,7 @@ need_str = 0
 need_agi = 147
 need_vit = 0
 need_spi = 360
+suit_effect = "冰光凝滞 · 击昏 +5%"
 
 [[item]]
 id = 1154140
@@ -81269,8 +81304,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 140
-job = 0
-sex = 0
+job = 2
+sex = 2
 family = 1034
 outfit = 11140
 tint = 7785451
@@ -81278,6 +81313,7 @@ need_str = 0
 need_agi = 147
 need_vit = 0
 need_spi = 360
+suit_effect = "冰光凝滞 · 击昏 +5%"
 
 [[item]]
 id = 1155140
@@ -81287,8 +81323,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 140
-job = 0
-sex = 0
+job = 2
+sex = 2
 family = 1035
 outfit = 11140
 tint = 7785451
@@ -81296,6 +81332,7 @@ need_str = 0
 need_agi = 147
 need_vit = 0
 need_spi = 360
+suit_effect = "冰光凝滞 · 击昏 +5%"
 
 [[item]]
 id = 1156140
@@ -81305,8 +81342,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 140
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1031
 outfit = 12140
 tint = 8770735
@@ -81314,6 +81351,7 @@ need_str = 0
 need_agi = 0
 need_vit = 148
 need_spi = 360
+suit_effect = "莲华护体 · 减伤 +4%"
 
 [[item]]
 id = 1157140
@@ -81323,8 +81361,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 140
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1032
 outfit = 12140
 tint = 8770735
@@ -81332,6 +81370,7 @@ need_str = 0
 need_agi = 0
 need_vit = 148
 need_spi = 360
+suit_effect = "莲华护体 · 减伤 +4%"
 
 [[item]]
 id = 1158140
@@ -81341,8 +81380,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 140
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1033
 outfit = 12140
 tint = 8770735
@@ -81350,6 +81389,7 @@ need_str = 0
 need_agi = 0
 need_vit = 148
 need_spi = 360
+suit_effect = "莲华护体 · 减伤 +4%"
 
 [[item]]
 id = 1159140
@@ -81359,8 +81399,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 140
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1034
 outfit = 12140
 tint = 8770735
@@ -81368,6 +81408,7 @@ need_str = 0
 need_agi = 0
 need_vit = 148
 need_spi = 360
+suit_effect = "莲华护体 · 减伤 +4%"
 
 [[item]]
 id = 1160140
@@ -81377,8 +81418,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 140
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1035
 outfit = 12140
 tint = 8770735
@@ -81386,6 +81427,7 @@ need_str = 0
 need_agi = 0
 need_vit = 148
 need_spi = 360
+suit_effect = "莲华护体 · 减伤 +4%"
 
 [[item]]
 id = 1161160
@@ -81395,8 +81437,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 160
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1031
 outfit = 13160
 tint = 9607073
@@ -81404,6 +81446,7 @@ need_str = 0
 need_agi = 167
 need_vit = 0
 need_spi = 410
+suit_effect = "灰袍屏障 · 减伤 +5%"
 
 [[item]]
 id = 1162160
@@ -81413,8 +81456,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 160
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1032
 outfit = 13160
 tint = 9607073
@@ -81422,6 +81465,7 @@ need_str = 0
 need_agi = 167
 need_vit = 0
 need_spi = 410
+suit_effect = "灰袍屏障 · 减伤 +5%"
 
 [[item]]
 id = 1163160
@@ -81431,8 +81475,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 160
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1033
 outfit = 13160
 tint = 9607073
@@ -81440,6 +81484,7 @@ need_str = 0
 need_agi = 167
 need_vit = 0
 need_spi = 410
+suit_effect = "灰袍屏障 · 减伤 +5%"
 
 [[item]]
 id = 1164160
@@ -81449,8 +81494,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 160
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1034
 outfit = 13160
 tint = 9607073
@@ -81458,6 +81503,7 @@ need_str = 0
 need_agi = 167
 need_vit = 0
 need_spi = 410
+suit_effect = "灰袍屏障 · 减伤 +5%"
 
 [[item]]
 id = 1165160
@@ -81467,8 +81513,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 160
-job = 0
-sex = 0
+job = 2
+sex = 1
 family = 1035
 outfit = 13160
 tint = 9607073
@@ -81476,6 +81522,7 @@ need_str = 0
 need_agi = 167
 need_vit = 0
 need_spi = 410
+suit_effect = "灰袍屏障 · 减伤 +5%"
 
 [[item]]
 id = 1166160
@@ -81485,8 +81532,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 160
-job = 0
-sex = 0
+job = 1
+sex = 2
 family = 1041
 outfit = 14160
 tint = 11257582
@@ -81494,6 +81541,7 @@ need_str = 409
 need_agi = 0
 need_vit = 172
 need_spi = 0
+suit_effect = "月白剑意 · 吸血 +5%"
 
 [[item]]
 id = 1167160
@@ -81503,8 +81551,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 160
-job = 0
-sex = 0
+job = 1
+sex = 2
 family = 1042
 outfit = 14160
 tint = 11257582
@@ -81512,6 +81560,7 @@ need_str = 409
 need_agi = 0
 need_vit = 172
 need_spi = 0
+suit_effect = "月白剑意 · 吸血 +5%"
 
 [[item]]
 id = 1168160
@@ -81521,8 +81570,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 160
-job = 0
-sex = 0
+job = 1
+sex = 2
 family = 1043
 outfit = 14160
 tint = 11257582
@@ -81530,6 +81579,7 @@ need_str = 409
 need_agi = 0
 need_vit = 172
 need_spi = 0
+suit_effect = "月白剑意 · 吸血 +5%"
 
 [[item]]
 id = 1169160
@@ -81539,8 +81589,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 160
-job = 0
-sex = 0
+job = 1
+sex = 2
 family = 1044
 outfit = 14160
 tint = 11257582
@@ -81548,6 +81598,7 @@ need_str = 409
 need_agi = 0
 need_vit = 172
 need_spi = 0
+suit_effect = "月白剑意 · 吸血 +5%"
 
 [[item]]
 id = 1170160
@@ -81557,8 +81608,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 160
-job = 0
-sex = 0
+job = 1
+sex = 2
 family = 1045
 outfit = 14160
 tint = 11257582
@@ -81566,6 +81617,7 @@ need_str = 409
 need_agi = 0
 need_vit = 172
 need_spi = 0
+suit_effect = "月白剑意 · 吸血 +5%"
 
 [[item]]
 id = 1171180
@@ -81575,15 +81627,16 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 180
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1031
 outfit = 15180
 tint = 3707883
 need_str = 0
-need_agi = 187
-need_vit = 0
+need_agi = 0
+need_vit = 188
 need_spi = 460
+suit_effect = "潮汐回响 · 每五秒回血 +4%"
 
 [[item]]
 id = 1172180
@@ -81593,15 +81646,16 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 180
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1032
 outfit = 15180
 tint = 3707883
 need_str = 0
-need_agi = 187
-need_vit = 0
+need_agi = 0
+need_vit = 188
 need_spi = 460
+suit_effect = "潮汐回响 · 每五秒回血 +4%"
 
 [[item]]
 id = 1173180
@@ -81611,15 +81665,16 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 180
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1033
 outfit = 15180
 tint = 3707883
 need_str = 0
-need_agi = 187
-need_vit = 0
+need_agi = 0
+need_vit = 188
 need_spi = 460
+suit_effect = "潮汐回响 · 每五秒回血 +4%"
 
 [[item]]
 id = 1174180
@@ -81629,15 +81684,16 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 180
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1034
 outfit = 15180
 tint = 3707883
 need_str = 0
-need_agi = 187
-need_vit = 0
+need_agi = 0
+need_vit = 188
 need_spi = 460
+suit_effect = "潮汐回响 · 每五秒回血 +4%"
 
 [[item]]
 id = 1175180
@@ -81647,15 +81703,16 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 180
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1035
 outfit = 15180
 tint = 3707883
 need_str = 0
-need_agi = 187
-need_vit = 0
+need_agi = 0
+need_vit = 188
 need_spi = 460
+suit_effect = "潮汐回响 · 每五秒回血 +4%"
 
 [[item]]
 id = 1176200
@@ -81665,8 +81722,8 @@ kind = 1
 stack = 1
 slot = 3
 req_lv = 200
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1031
 outfit = 16200
 tint = 13142476
@@ -81674,6 +81731,7 @@ need_str = 0
 need_agi = 0
 need_vit = 208
 need_spi = 510
+suit_effect = "金秤眷顾 · 幸运 +3"
 
 [[item]]
 id = 1177200
@@ -81683,8 +81741,8 @@ kind = 1
 stack = 1
 slot = 4
 req_lv = 200
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1032
 outfit = 16200
 tint = 13142476
@@ -81692,6 +81750,7 @@ need_str = 0
 need_agi = 0
 need_vit = 208
 need_spi = 510
+suit_effect = "金秤眷顾 · 幸运 +3"
 
 [[item]]
 id = 1178200
@@ -81701,8 +81760,8 @@ kind = 1
 stack = 1
 slot = 5
 req_lv = 200
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1033
 outfit = 16200
 tint = 13142476
@@ -81710,6 +81769,7 @@ need_str = 0
 need_agi = 0
 need_vit = 208
 need_spi = 510
+suit_effect = "金秤眷顾 · 幸运 +3"
 
 [[item]]
 id = 1179200
@@ -81719,8 +81779,8 @@ kind = 1
 stack = 1
 slot = 6
 req_lv = 200
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1034
 outfit = 16200
 tint = 13142476
@@ -81728,6 +81788,7 @@ need_str = 0
 need_agi = 0
 need_vit = 208
 need_spi = 510
+suit_effect = "金秤眷顾 · 幸运 +3"
 
 [[item]]
 id = 1180200
@@ -81737,8 +81798,8 @@ kind = 1
 stack = 1
 slot = 7
 req_lv = 200
-job = 0
-sex = 0
+job = 4
+sex = 2
 family = 1035
 outfit = 16200
 tint = 13142476
@@ -81746,6 +81807,7 @@ need_str = 0
 need_agi = 0
 need_vit = 208
 need_spi = 510
+suit_effect = "金秤眷顾 · 幸运 +3"
 
 [[item]]
 id = 1201045

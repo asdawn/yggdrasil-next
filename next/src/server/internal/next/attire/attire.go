@@ -7,9 +7,40 @@ type Piece struct {
 	Source                         string
 }
 
-var pieces = map[int]Piece{}
+var pieces = map[int]Piece{
+	1090001: {Slot: 1, Job: 1, Sex: 2, Family: 1090},
+	1090002: {Slot: 4, Job: 1, Sex: 2, Family: 1090},
+	1090003: {Slot: 11, Job: 1, Sex: 2, Family: 1090},
+}
 var relics []int
 var legends []int
+
+type Bonus struct{ Luck, Steal, Life, Mana, Reduce, Reflect, Stun int }
+
+var bonuses = map[int]Bonus{}
+
+func (s Suit) Special() Bonus {
+	if s.Mask != 31 {
+		return Bonus{}
+	}
+	return bonuses[s.ID]
+}
+
+// Noven has three slots (weapon, dress, cloak) at Lv.1. The last
+// digit is a piece index for these legacy IDs, not the level.
+func Noven(id int) bool { return id >= 1090001 && id <= 1090003 }
+func Named(id int) bool {
+	return Noven(id) || pieces[id].Outfit >= 7000
+}
+func ValidGrade(id, grade int) bool {
+	return !Named(id) || grade == 5 || grade == 7
+}
+func NamedGrade(roll int) int {
+	if roll < 1000 {
+		return 7
+	}
+	return 5
+}
 
 func addSet(line, lv, job, sex, family int, need [4]int) {
 	for i := range 5 {
