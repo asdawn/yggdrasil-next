@@ -52,7 +52,7 @@ func (s *NxServer) recordHit(index int, a *actor, now uint64, killed bool) attac
 // Both normal and skill hits pass this point, including each target of a
 // multi-hit skill. Only damage accepted by the world is a contribution.
 func (s *NxServer) resolveHit(a *actor, m *night.MobActor, index, damage int) landHit {
-	h := landHit{eid: uint32(index + 1), level: m.Level, elite: m.Elite, mx: m.X, my: m.Y}
+	h := landHit{source: m.Name, eid: uint32(index + 1), level: m.Level, elite: m.Elite, mx: m.X, my: m.Y}
 	// A skill can land after the deadline but before the next monster tick.
 	if a.climb == nil {
 		if c, _ := s.rescue.convoy(index); c != nil && c.Phase == nxstore.RescuePortal && time.Now().Unix() >= c.TeleportAt {

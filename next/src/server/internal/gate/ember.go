@@ -7,6 +7,7 @@ import (
 // Each direct hit owns its two pulses. Do not put them into the cast's
 // native segment queue: a later click can legally start before the second.
 type ember struct {
+	reflection  int
 	life        *night.MobLife
 	zone        string
 	target, seq uint32
@@ -23,6 +24,9 @@ func (a *actor) ignite(m *night.MobActor, eid uint32, seg pendSeg, power strikeP
 // C02 §3. Once applied, burn damage follows that monster, without a new
 // range check, critical roll, weapon wear, or secondary effect.
 func (b ember) damage(a *actor, m *night.MobActor) int {
+	if b.reflection > 0 {
+		return b.reflection
+	}
 	raw := night.Strike(b.power.attack, night.EmberCoeff, m.Armor, b.power.level, night.B, false, false, false)
 	return m.Incoming(a.x, a.y, raw)
 }
@@ -59,6 +63,9 @@ func (n *nxConn) stepEmbersLocked(now int, hits []hitOut, side *killSide) []hitO
 		hit := n.s.strikeEmber(a, b)
 		if hit.dmg > 0 {
 			seg := pendSeg{skill: night.Fireball, at: b.at, seq: b.seq}
+			if b.reflection > 0 {
+				seg.skill = 0
+			}
 			hits = n.settleCast(seg, []landHit{hit}, hits, side)
 		}
 	}

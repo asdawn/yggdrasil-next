@@ -6,11 +6,23 @@ type Offer struct {
 }
 
 func (o Offer) Create(track, tpl, clientLevel int) (job, level, rank int, ok bool) {
-	if !o.Enabled || track != 2 || tpl != 16 {
+	profile, ok := Heroes[tpl]
+	if !o.Enabled || track != 2 || !ok {
 		return 0, 0, 0, false
 	}
-	_ = clientLevel
-	return 90, 1, 0, true
+	return profile.Job, 1, 0, true
+}
+
+type Hero struct {
+	Name, City  string
+	Job, Weapon int
+}
+
+var Heroes = map[int]Hero{
+	16: {"拉丝媞雅拉", "royalia", 90, 1090001},
+	35: {"史黛拉·霍华德", "arcana", 2, 1003001},
+	38: {"阿库娅", "arcana", 4, 1004001},
+	39: {"厄里斯", "arcana", 4, 1004001},
 }
 
 // Recall 死亡后 60 秒才能确认。123456 死，183455 拒绝，183456 可以。

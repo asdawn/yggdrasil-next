@@ -1,12 +1,14 @@
 package night
 
+import "reliquia/server/internal/next/attire"
+
 // BasicProfile returns the interval in 50 ms ticks and reach in milli-cells.
 // A zero reach inherits the job's default. Spells keep their own profiles.
 func BasicProfile(tpl int) (int, int) {
 	if tpl == 1074040 {
 		return 22, 6800
 	}
-	switch tpl / 1000 {
+	switch attire.Family(tpl) {
 	case 1001:
 		return 20, 1750
 	case 1002:

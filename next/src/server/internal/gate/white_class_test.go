@@ -119,8 +119,10 @@ func TestWhiteClassClaim(t *testing.T) {
 			}
 		}
 		t.Logf("claim owner job=%d prison main=%d off=%d", job, counts[0], counts[1])
-		if counts[0] < 140 || counts[1] < 140 {
-			t.Fatal("missing pool", counts)
+		// Retaining 60% of ordinary equipment gives about 120 pieces
+		// per hand here. Guard against both empty pools and old rates.
+		if counts[0] < 84 || counts[1] < 84 || counts[0] > 160 || counts[1] > 160 {
+			t.Fatal("unexpected frequency after reduction", counts)
 		}
 		first.level = 155
 		for tick := 0; tick < 120; tick++ {

@@ -122,7 +122,8 @@ func TestAccessoryWildOwner(t *testing.T) {
 		}
 		first := s.claimAt(a, nil)
 		var old []night.Grant
-		for end := eid + 100000; eid < end; {
+		// Search more seeds for the rarer upgraded amulet after equipment thinning.
+		for end := eid + 400000; eid < end; {
 			eid++
 			if night.Basis(a.cid, eid, 0, "gear") >= 300 || night.Basis(a.cid, eid, 0, "reward.kind") >= 2000 {
 				continue

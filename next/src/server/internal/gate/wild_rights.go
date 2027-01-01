@@ -11,20 +11,20 @@ import (
 // engagement, even if that hit is no longer recent enough for shared XP.
 // Only copy loot inputs, never keep a reference to a live character.
 type huntClaim struct {
-	life             *night.MobLife
-	owner            int64
-	party            []int64
-	job, level, luck int
-	replacement      int
+	life                  *night.MobLife
+	owner                 int64
+	party                 []int64
+	job, level, luck, sex int
+	replacement, legend   int
 }
 
 func fieldLuck(a *actor) int {
 	luck, _ := progress.Luck(a.baseJob(), a.sex, a.level)
-	return luck + a.equipmentLuck()
+	return a.luckScale(luck + a.equipmentLuck())
 }
 
 func (s *NxServer) claimAt(a *actor, life *night.MobLife) *huntClaim {
-	return &huntClaim{life: life, owner: a.cid, party: s.parties.mates(a.cid), job: a.job, level: a.level,
+	return &huntClaim{life: life, owner: a.cid, legend: a.legend, party: s.parties.mates(a.cid), job: a.job, level: a.level, sex: a.sex,
 		luck: fieldLuck(a), replacement: a.replacementFamily()}
 }
 
@@ -56,12 +56,14 @@ func (s *NxServer) claimHit(index int, life *night.MobLife, a *actor, killed boo
 // Per-character milestones use the killer's own battle count. They may be
 // mixed with ordinary loot of the same template, so mark positions, not IDs.
 type fieldRoll struct {
-	first    *huntClaim
-	personal []int
+	source      string
+	first       *huntClaim
+	personal    []int
+	doubleShare bool
 }
 
 func (r *fieldRoll) markPersonal(index int) {
-	if r.first != nil {
+	if r.first != nil || r.doubleShare {
 		r.personal = append(r.personal, index)
 	}
 }

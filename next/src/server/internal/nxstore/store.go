@@ -134,6 +134,7 @@ type Holding struct {
 	MaxDur                             int
 	Grade, Plus, Rune1, Rune2          int
 	Jewel1, Jewel2, Addition, Blessing int
+	Plain                              bool
 }
 
 type Receipt struct {
@@ -714,7 +715,11 @@ func (d *DB) CreatePerson(aid int64, op, param []byte, p Person, tpl, slot int, 
 			tx.Rollback()
 			return Receipt{}, err
 		}
-		if _, err := tx.Exec(`INSERT INTO holding(iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur) VALUES(?,?,?,?,1,?,?,1,1000,1000)`, iid, cid, item[0], item[1], BindStarter, BoxEquip); err != nil {
+		grade := 0
+		if item[0] == 1090001 {
+			grade = 5
+		}
+		if _, err := tx.Exec(`INSERT INTO holding(iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur,grade) VALUES(?,?,?,?,1,?,?,1,1000,1000,?)`, iid, cid, item[0], item[1], BindStarter, BoxEquip, grade); err != nil {
 			tx.Rollback()
 			return Receipt{}, err
 		}
@@ -774,7 +779,7 @@ type itemReader interface {
 }
 
 func readItems(db itemReader, filter string, args ...any) ([]Holding, error) {
-	rows, err := db.Query(`SELECT iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur, grade, plus, rune1, rune2, dig_map, dig_x, dig_y, jewel1,jewel2,addition,blessing FROM holding WHERE `+filter+` ORDER BY iid`, args...)
+	rows, err := db.Query(`SELECT iid, cid, tpl, slot, rev, bind, container, qty, dur, max_dur, grade, plus, rune1, rune2, dig_map, dig_x, dig_y, jewel1,jewel2,addition,blessing,plain FROM holding WHERE `+filter+` ORDER BY iid`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -791,7 +796,7 @@ func readItems(db itemReader, filter string, args ...any) ([]Holding, error) {
 	var out []Holding
 	var h Holding
 	for {
-		if err := rows.Scan(&h.IID, &h.CID, &h.Tpl, &h.Slot, &h.Rev, &h.Bind, &h.Container, &h.Qty, &h.Dur, &h.MaxDur, &h.Grade, &h.Plus, &h.Rune1, &h.Rune2, &h.Site.Map, &h.Site.X, &h.Site.Y, &h.Jewel1, &h.Jewel2, &h.Addition, &h.Blessing); err != nil {
+		if err := rows.Scan(&h.IID, &h.CID, &h.Tpl, &h.Slot, &h.Rev, &h.Bind, &h.Container, &h.Qty, &h.Dur, &h.MaxDur, &h.Grade, &h.Plus, &h.Rune1, &h.Rune2, &h.Site.Map, &h.Site.X, &h.Site.Y, &h.Jewel1, &h.Jewel2, &h.Addition, &h.Blessing, &h.Plain); err != nil {
 			return nil, err
 		}
 		if n < len(first) {

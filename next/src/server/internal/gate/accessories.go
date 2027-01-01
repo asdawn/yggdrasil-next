@@ -13,7 +13,7 @@ func (a *actor) addAccessory(h nxstore.Holding) {
 	if h.MaxDur <= 0 || h.Dur <= 0 || !nxstore.FieldAccessory(h) || !canEquip(h.Tpl, a.job, a.level, h.Slot) {
 		return
 	}
-	value := 5 + max(h.Tpl%1000, h.Blessing)
+	value := 5 + h.Tpl%1000
 	if h.Tpl/1000 == 1061 {
 		a.accessories.life += value
 	} else {

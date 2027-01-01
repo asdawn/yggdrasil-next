@@ -1,10 +1,12 @@
 package nxstore
 
+import "reliquia/server/internal/next/attire"
+
 import "database/sql"
 
 // PC drops currently have the base durability tier. Exclude presets and proofs.
 func gearDurability(tpl int) int {
-	if tpl >= 1001001 && tpl < 1090000 && tpl != 1071001 && tpl != 1072001 {
+	if attire.Has(tpl) || tpl >= 1001001 && tpl < 1090000 && tpl != 1071001 && tpl != 1072001 {
 		return 1000
 	}
 	return 0
@@ -17,7 +19,7 @@ type CastHands [2]int64
 // Return the bag revision and whether either hand crossed the zero boundary
 // in this transaction. A second lookup could see a different loadout.
 func wearHands(tx *sql.Tx, cid int64, hands *CastHands) (int64, bool, error) {
-	const wear = `UPDATE holding SET dur=dur-1, rev=rev+1 WHERE cid=? AND dur>0 AND tpl BETWEEN 1001001 AND 1089999 AND `
+	const wear = `UPDATE holding SET dur=dur-1, rev=rev+1 WHERE cid=? AND dur>0 AND (tpl BETWEEN 1001001 AND 1089999 OR tpl BETWEEN 1101001 AND 1212200) AND `
 	var rows *sql.Rows
 	var err error
 	if hands == nil {
@@ -83,7 +85,7 @@ func (d *DB) SaveImpact(cid int64, hit FieldImpact) (int64, error) {
 
 func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error) {
 	rows, err := tx.Query(`SELECT iid,slot FROM holding WHERE cid=? AND container=? AND dur>0
-		AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001) ORDER BY slot`, cid, BoxEquip)
+		AND (tpl BETWEEN 1001001 AND 1089999 OR tpl BETWEEN 1101001 AND 1212200) AND tpl NOT IN (1071001,1072001) ORDER BY slot`, cid, BoxEquip)
 	if err != nil {
 		return 0, err
 	}
@@ -117,7 +119,7 @@ func wearArmour(tx *sql.Tx, cid int64, roll int, campPenalty bool) (int64, error
 		}
 	}
 	if campPenalty {
-		if _, err = tx.Exec(`UPDATE holding SET dur=CASE WHEN dur>(max_dur+49)/50 THEN dur-(max_dur+49)/50 ELSE 0 END, rev=rev+1 WHERE cid=? AND container=? AND dur>0 AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001)`, cid, BoxEquip); err != nil {
+		if _, err = tx.Exec(`UPDATE holding SET dur=CASE WHEN dur>(max_dur+49)/50 THEN dur-(max_dur+49)/50 ELSE 0 END, rev=rev+1 WHERE cid=? AND container=? AND dur>0 AND (tpl BETWEEN 1001001 AND 1089999 OR tpl BETWEEN 1101001 AND 1212200) AND tpl NOT IN (1071001,1072001)`, cid, BoxEquip); err != nil {
 			return 0, err
 		}
 	}

@@ -1,5 +1,7 @@
 package nxstore
 
+import "reliquia/server/internal/next/attire"
+
 const (
 	TownScroll  = 2100030
 	ScrollPrice = 80
@@ -9,7 +11,10 @@ const (
 // The shop has white basics only. Weapons cost more than their resale price.
 func SmithPrice(tpl int) (int, bool) {
 	lv := tpl % 1000
-	if lv != 1 && lv != 10 && lv != 25 {
+	if attire.Plain(tpl) {
+		return 90 + 50*lv, true
+	}
+	if lv != 1 && lv != 10 && lv != 25 && lv != 20 && lv != 40 && lv != 60 {
 		return 0, false
 	}
 	switch f := tpl / 1000; {

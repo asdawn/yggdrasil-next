@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/next/attire"
 	"reliquia/server/internal/nxstore"
 	"reliquia/server/internal/wire"
 	"time"
@@ -41,13 +42,22 @@ func cityStock(city string, epoch int64, level int) []nxstore.CityOrder {
 			}
 		}
 	case "sylvan":
-		rows = append(rows, nxstore.CityOrder{Bless: level})
+		return nil
 	case "royalia":
 		rng := rand.New(rand.NewPCG(uint64(epoch), 0x41515541))
 		families := []int{1001, 1002, 1003, 1004, 1005, 1021, 1022, 1023, 1031, 1032, 1033, 1034, 1035, 1041, 1042, 1043, 1044, 1045, 1051, 1052, 1053, 1054, 1055}
 		for _, index := range rng.Perm(len(families))[:6] {
 			lv, grade, plus := 1+rng.IntN(200), 5+rng.IntN(3), rng.IntN(7)
-			rows = append(rows, nxstore.CityOrder{Tpl: families[index]*1000 + lv, Grade: grade, Plus: plus, Price: int64((300000+lv*6000)*(grade-4) + plus*30000)})
+			id := families[index]*1000 + lv
+			if len(rows) == 0 {
+				id = attire.Legend(200, rng.IntN(50))
+				lv = id % 1000
+			}
+			if len(rows) == 1 {
+				id = attire.Standard(1+rng.IntN(5), 1+rng.IntN(2), 20*(1+rng.IntN(10)), rng.IntN(5))
+				lv = id % 1000
+			}
+			rows = append(rows, nxstore.CityOrder{Tpl: id, Grade: grade, Plus: plus, Price: int64((300000+lv*6000)*(grade-4) + plus*30000)})
 		}
 		rare := []int{2000011, 2000012, 2000007, 2000009, 2010005, 2010015, 2010025, 2010035, 2010045}
 		for _, i := range rng.Perm(len(rare))[:3] {
@@ -135,13 +145,11 @@ func (n *nxConn) market(r itemRequest) bool {
 	}
 	n.writeSnapshot()
 	msg := "交易成功，物品已放入行囊。"
-	if order.Bless > 0 {
-		msg = "祝福已施加到当前穿戴的装备。"
-	} else if order.Book > 0 {
+	if order.Book > 0 {
 		msg = "已获得魔法书并学会技能。"
 	} else if order.Input > 0 {
 		msg = "三枚同阶宝石已合成一枚高阶宝石。"
 	}
 	n.write(wire.MsgText, textBody(a.scene, 0, "城镇", msg))
-	return order.Bless > 0
+	return false
 }

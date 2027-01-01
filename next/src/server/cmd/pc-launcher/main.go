@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"reliquia/server/internal/dataspec"
@@ -19,8 +20,11 @@ import (
 	"reliquia/server/internal/nxstore"
 )
 
+// The Windows preview uses a separate save directory, selected at build time.
+var saveProfile = "PC-Beta-3D"
+
 func main() {
-	check := flag.String("check", "", "临时世界自检 world-1 / world-2 / world-3 / world-4 / world-5 / world-11 / world-90 / world-duo / world-runes 或二维回归")
+	check := flag.String("check", "", "临时世界自检 world-1 / world-2 / world-3 / world-4 / world-5 / world-11 / world-90 / legend-90..93 / world-duo / world-runes 或二维回归")
 	listen := flag.String("listen", "127.0.0.1:0", "本机服务地址")
 	flag.Parse()
 	if err := run(*check, *listen); err != nil {
@@ -42,13 +46,14 @@ func run(check, listen string) (err error) {
 	worldJob, worldCheck := map[string]string{
 		"world-1": "1", "world-2": "2", "world-3": "3", "world-4": "4", "world-5": "5", "world-11": "11", "world-90": "90",
 		"world-duo": "1", "world-runes": "1",
+		"legend-90": "90", "legend-91": "91", "legend-92": "92", "legend-93": "93",
 	}[check]
 	// Launch the 3D world by default. Only legacy protocol checks use a flat map.
 	terrain := filepath.Join(project, "maps", "royalia.json")
 	if check != "" && !worldCheck {
 		terrain = ""
 	}
-	restart := check == "entrance" || (worldCheck && check != "world-duo")
+	restart := check == "entrance" || (worldCheck && check != "world-duo" && !strings.HasPrefix(check, "legend-"))
 	var data string
 	log := io.Writer(os.Stdout)
 	if check != "" {
@@ -63,7 +68,7 @@ func run(check, listen string) (err error) {
 		if err != nil {
 			return err
 		}
-		data = filepath.Join(base, "Reliquia", "PC-Beta-3D")
+		data = filepath.Join(base, "Reliquia", saveProfile)
 		if err = os.MkdirAll(data, 0700); err != nil {
 			return err
 		}
@@ -126,6 +131,9 @@ func run(check, listen string) (err error) {
 			switch check {
 			case "":
 				args = append(args, "--", "--server="+addr)
+			case "legend-90", "legend-91", "legend-92", "legend-93":
+				args = append(args, "--", "--server="+addr, "--verify-online", "--legends", "--job="+worldJob)
+				marker = "WINDOWS LEGEND PASS"
 			case "world-1", "world-2", "world-3", "world-4", "world-5", "world-11", "world-90", "world-duo", "world-runes":
 				args = append(args, "--", "--server="+addr, "--verify-online", "--package-check", "--job="+worldJob)
 				marker = "3D ONLINE PASS"

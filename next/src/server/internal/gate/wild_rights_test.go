@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"reliquia/server/internal/next/attire"
 	"slices"
 	"testing"
 
@@ -125,7 +126,7 @@ func TestWildPersonalStarterMilestones(t *testing.T) {
 	side := p[1].payKill(s.resolveHit(finisher, m, i, m.HP))
 	personal := 0
 	for _, it := range side.drops {
-		if it.Tpl == nxstore.GemLife || it.Tpl == night.Gear(1, min(finisher.level+1, m.Level)) || it.Tpl == night.Gear(42, min(finisher.level, m.Level)) {
+		if it.Tpl == nxstore.GemLife || it.Tpl == night.Gear(1, min(finisher.level+1, m.Level)) || it.Tpl == attire.Standard(finisher.job, finisher.sex, min(finisher.level, m.Level), 1) {
 			if it.Owner != finisher.cid {
 				t.Fatal("lost starter milestone", it)
 			}
@@ -456,6 +457,10 @@ func TestWildHuntRewardsAndDuplicates(t *testing.T) {
 			got[items[j].Tpl]++
 		}
 		switch k {
+		case 80:
+			if got[attire.Standard(b.job, b.sex, 10, 0)] != 1 {
+				t.Fatal("no personal replacement armour", got)
+			}
 		case 4, 9:
 			if got[2000008] != 1 || got[2000033]+got[2000034] != 1 {
 				t.Fatal("starter rune", k, got)

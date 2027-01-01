@@ -15,11 +15,11 @@ func (d *DB) CityTrade(cid int64, o CityOrder) error {
 	}
 	defer tx.Rollback()
 	var balance, rev, bag int64
-	var tier int
+
 	if err = tx.QueryRow("SELECT coin,rev FROM wallet WHERE cid=?", cid).Scan(&balance, &rev); err != nil {
 		return err
 	}
-	if err = tx.QueryRow("SELECT bag_rev,fairy_tier FROM roster WHERE cid=?", cid).Scan(&bag, &tier); err != nil {
+	if err = tx.QueryRow("SELECT bag_rev FROM roster WHERE cid=?", cid).Scan(&bag); err != nil {
 		return err
 	}
 	if o.Wallet != rev || o.Bag != bag {
@@ -28,34 +28,10 @@ func (d *DB) CityTrade(cid int64, o CityOrder) error {
 	if o.Price < 0 || balance < o.Price {
 		return ErrBalance
 	}
-	if o.Bless > 0 {
-		if o.Bless < 10 || o.Bless > 200 || o.Bless/10 <= tier {
-			return ErrUnmet
-		}
-		items, e := readItems(tx, "cid=? AND container=?", cid, BoxEquip)
-		if e != nil {
-			return e
-		}
-		changed := false
-		for _, h := range items {
-			if h.Dur <= 0 || h.Blessing >= o.Bless || (gemGearSlot(h.Tpl) == 0 && h.Slot != 2 && !FieldAccessory(h)) {
-				continue
-			}
-			if h.Tpl%1000 > o.Bless && h.Tpl < 1090000 {
-				continue
-			}
-			if _, err = tx.Exec("UPDATE holding SET blessing=?,rev=rev+1 WHERE cid=? AND iid=?", o.Bless, cid, h.IID); err != nil {
-				return err
-			}
-			changed = true
-		}
-		if !changed {
-			return ErrUnmet
-		}
-		if _, err = tx.Exec("UPDATE roster SET fairy_tier=? WHERE cid=?", o.Bless/10, cid); err != nil {
-			return err
-		}
-	} else {
+	if o.Bless != 0 {
+		return ErrUnmet
+	}
+	{
 		if o.Price == 0 || o.Tpl <= 0 {
 			return ErrRange
 		}

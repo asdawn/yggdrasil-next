@@ -98,6 +98,7 @@ func (m *MobActor) ActiveLife(life *MobLife) bool {
 
 // MobActor 是一只常驻怪。
 type MobActor struct {
+	StunUntil                             int
 	life                                  *MobLife
 	frostUntil, leapUntil, iceUntil       int
 	scripted, slowResist                  bool
@@ -380,6 +381,7 @@ func (m *MobActor) walkGain(now, gain int) int {
 }
 
 func (m *MobActor) clearMovementEffects() {
+	m.StunUntil = 0
 	m.frostUntil, m.leapUntil, m.iceUntil = 0, 0, 0
 	m.slowResist = false
 }
@@ -396,6 +398,9 @@ func (m *MobActor) Tick(now, px, py, armor int, safe bool, blocked func(int, int
 	}
 	if !milliHit(px-m.HomeX, py-m.HomeY, m.leash()) && m.Wind == 0 && m.After == 0 && (m.Engaged() || m.Returning) {
 		m.Disengage(blocked)
+		return 0
+	}
+	if now < m.StunUntil {
 		return 0
 	}
 	if milliHit(px-m.X, py-m.Y, m.sight()) && milliHit(px-m.HomeX, py-m.HomeY, m.leash()) {

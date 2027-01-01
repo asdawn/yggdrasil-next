@@ -145,14 +145,9 @@ func TestSatchelHandshakeMovesAndTakeover(t *testing.T) {
 		writeFrame(t, c, wire.MsgItem, 1, move(1, bagBox, pair[0], bagBox, pair[1]))
 		snapshot(c, bagBox, pair[1], bagBox, 1)
 	}
-	// The 2x3 shield sorts ahead of the 1x3 sword.
+	// Retired bag sorting must not move either item, including on reconnect.
 	writeFrame(t, c, wire.MsgItem, 1, tidy(0))
-	snapshot(c, bagBox, 2, bagBox, 0)
-	writeFrame(t, c, wire.MsgItem, 1, tidy(0))
-	snapshot(c, bagBox, 2, bagBox, 0)
-	if bag != start+5 || shieldRev != initialShield+2 {
-		t.Fatal("no-op tidy bumped revision", bag, start)
-	}
+	waitCode(t, c, contract.CodeClosed)
 	again := open(contract.RequiredCaps|contract.BitCombat|contract.BitSatchel|contract.BitItems, wire.MsgLogin)
 	person := waitID(t, again, wire.MsgPerson)
 	if fieldU8(t, person.Body, 24) != 1 || fieldQ(t, person.Body, 7) != cid {
@@ -160,16 +155,16 @@ func TestSatchelHandshakeMovesAndTakeover(t *testing.T) {
 	}
 	pres = writeRead(t, again, wire.MsgSelect, selectBody(cid, 0, true))
 	scene = fieldU32(t, pres.Body, 5)
-	snapshot(again, bagBox, 2, bagBox, 0)
-	writeFrame(t, again, wire.MsgItem, 1, move(2, bagBox, 2, equip, 1))
-	snapshot(again, equip, 1, bagBox, 0)
-	writeFrame(t, again, wire.MsgItem, 1, satchelMove(scene, char, bag, 2, bagBox, 0, equip, 2, shieldID, shieldRev, 1))
+	snapshot(again, bagBox, 6, bagBox, 1)
+	writeFrame(t, again, wire.MsgItem, 1, move(2, bagBox, 6, equip, 1))
+	snapshot(again, equip, 1, bagBox, 1)
+	writeFrame(t, again, wire.MsgItem, 1, satchelMove(scene, char, bag, 2, bagBox, 1, equip, 2, shieldID, shieldRev, 1))
 	snapshot(again, equip, 1, equip, 2)
 	p, err := db.Person(cid)
-	if err != nil || !p.Satchel || bag != start+7 || shieldRev != initialShield+3 {
+	if err != nil || !p.Satchel || bag != start+6 || shieldRev != initialShield+2 {
 		t.Fatal(p, bag, start, err)
 	}
-	t.Logf("new role bag %d to %d, auto unequip, anchor zero, tidy, resume, equip", start, bag)
+	t.Logf("new role bag %d to %d, auto unequip, anchor zero, no tidy, resume, equip", start, bag)
 }
 
 func TestSatchelSwapOverWire(t *testing.T) {
@@ -255,16 +250,12 @@ func TestSatchelSwapOverWire(t *testing.T) {
 	}
 }
 
-func TestSatchelTidyClaimOverWire(t *testing.T) {
-	t.Run("chest", func(t *testing.T) {
-		checkSatchelClaim(t, []int{1002001, 1002001, 1022006, 1053001, 2100011, 2000001, 2000008, 2000031, 2100001, 2000032}, 1052006, 6)
-	})
-	t.Run("greatsword", func(t *testing.T) {
-		checkSatchelClaim(t, []int{1011108, 1001110, 1043101, 1043102, 1043103, 1043104}, 1021110, 0)
-	})
+func TestSatchelClosedTidyClaimOverWire(t *testing.T) {
+	t.Run("chest", func(t *testing.T) { checkSatchelClaim(t, 1052006) })
+	t.Run("greatsword", func(t *testing.T) { checkSatchelClaim(t, 1021110) })
 }
 
-func checkSatchelClaim(t *testing.T, items []int, claim int, anchor uint32) {
+func checkSatchelClaim(t *testing.T, claim int) {
 	db, dir := openDB(t)
 	srv := listen(t, mustPack(t), dir)
 	defer srv.Close()
@@ -277,9 +268,9 @@ func checkSatchelClaim(t *testing.T, items []int, claim int, anchor uint32) {
 	readFrame(t, c)
 	rec := writeRead(t, c, wire.MsgCreate, satchelCreate(createBody("12341234123412341234123412341234", "行囊戊", 1, 1, 1, 1), 1))
 	cid := fieldQ(t, rec.Body, 6)
-	for _, tpl := range items {
-		if _, stored, err := db.PickDrop(cid, nxstore.FieldDrop{Tpl: tpl}); err != nil || stored {
-			t.Fatal("bag", tpl, err)
+	for range 80 {
+		if _, err := db.GiveBound(cid, 2100001, 0); err != nil {
+			t.Fatal("bag", err)
 		}
 	}
 	for _, tpl := range []int{claim, claim + 1} {
@@ -316,47 +307,23 @@ func checkSatchelClaim(t *testing.T, items []int, claim int, anchor uint32) {
 		size = "2×4"
 	}
 	if fieldU32(t, hint.Body, 1) != scene || fieldQ(t, hint.Body, 3) != 0 || fieldStr(t, hint.Body, 5) != "暂存" ||
-		fieldStr(t, hint.Body, 6) != "这件占"+size+"。选中后点「整理并领取」能放下，会重排行囊。" {
+		fieldStr(t, hint.Body, 6) != "这件占"+size+"。请先腾出连续空位。" {
 		t.Fatal("wrong combined claim hint", fieldStr(t, hint.Body, 6))
 	}
 	send(19, 0, rev)
 	waitCode(t, c, contract.CodeFormat)
-	send(19, 1, rev+1)
-	waitCode(t, c, contract.CodeRevision)
 	send(19, 1, rev)
-	self = waitID(t, c, wire.MsgSelf)
-	if fieldQ(t, self.Body, 25) != bag+1 || fieldU32(t, self.Body, 60) != 1 {
-		t.Fatal("expected one claim and one revision")
+	waitCode(t, c, contract.CodeClosed)
+	rows, total, err := db.LockerItems(cid)
+	if err != nil || total != 2 || len(rows) != 2 {
+		t.Fatal("unexpected locker change", total, err)
 	}
-	var placed, pending bool
-	for f := readFrame(t, c); f.ID != wire.MsgEnd; f = readFrame(t, c) {
-		if f.ID != wire.MsgCell {
-			continue
-		}
-		switch fieldU32(t, f.Body, 15) {
-		case uint32(claim):
-			placed = fieldQ(t, f.Body, 7) == nxstore.BoxBag && fieldU32(t, f.Body, 9) == anchor && fieldQ(t, f.Body, 11) == iid && fieldQ(t, f.Body, 13) == rev+1 && fieldU8(t, f.Body, 18) == 2 && fieldU8(t, f.Body, 23) == 4
-		case uint32(claim + 1):
-			pending = fieldQ(t, f.Body, 7) == nxstore.BoxLocker
+	for _, h := range rows {
+		if h.IID == iid && h.Rev == rev && h.Grade == 4 && h.Plus == 2 && int(slot) == h.Slot {
+			return
 		}
 	}
-	if !placed || !pending {
-		t.Fatal("selected item only", placed, pending)
-	}
-	send(19, 1, rev)
-	waitCode(t, c, contract.CodeRevision)
-	writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag+1, 18, nxstore.BoxBag, 0, nxstore.BoxBag, 0, 0, 0, 0))
-	for f := readFrame(t, c); ; f = readFrame(t, c) {
-		if f.ID == wire.MsgReject {
-			t.Fatal("tidy after claim", fieldU16(t, f.Body, 3))
-		}
-		if f.ID == wire.MsgSelf {
-			if fieldQ(t, f.Body, 25) != bag+1 || fieldU32(t, f.Body, 60) != 1 {
-				t.Fatal("tidy changed bag revision or claimed the next item")
-			}
-			break
-		}
-	}
+	t.Fatal("claim mutated on disabled tidy")
 }
 
 func TestSatchelFieldPickupAndLocker(t *testing.T) {
@@ -382,7 +349,7 @@ func TestSatchelFieldPickupAndLocker(t *testing.T) {
 	info := newHunter(t, c, db, cid, scene, 23, 32).hunt()
 	// Fill the rest with separate unbound potions, so an actual field drop
 	// cannot merge into them even when its template is the same.
-	for range 41 {
+	for range 81 {
 		if _, err := db.GiveBound(cid, 2100001, 0); err == nxstore.ErrSpace {
 			break
 		} else if err != nil {
@@ -399,7 +366,7 @@ func TestSatchelFieldPickupAndLocker(t *testing.T) {
 			count++
 		}
 	}
-	if count != 40 {
+	if count != 80 {
 		t.Fatalf("satchel filled at %d", count)
 	}
 	// Tower charts may extend the queue beyond its 48 visible entries.
@@ -448,11 +415,11 @@ func TestSatchelFieldPickupAndLocker(t *testing.T) {
 		t.Fatal("lost item", total, len(waiting), err)
 	}
 	for _, h := range rows {
-		if h.Container == nxstore.BoxBag && h.Slot >= 37 {
+		if h.Container == nxstore.BoxBag && h.Slot >= 77 {
 			if _, err := db.Consume(cid, h.IID, h.Rev); err != nil {
 				t.Fatal(err)
 			}
-			ring := waiting[h.Slot-37]
+			ring := waiting[h.Slot-77]
 			if _, err := db.ClaimLocker(cid, ring.Slot, ring.IID, ring.Rev); err != nil {
 				t.Fatal("release locker slot", err)
 			}
@@ -487,7 +454,7 @@ func TestSatchelFieldPickupAndLocker(t *testing.T) {
 	writeFrame(t, c, wire.MsgItem, 1, claim)
 	waitCode(t, c, contract.CodeSpace)
 	for _, h := range rows {
-		if h.Container == nxstore.BoxBag && h.Slot%8 < 2 && h.Slot/8 < 4 {
+		if h.Container == nxstore.BoxBag && h.Slot%10 < 2 && h.Slot/10 < 4 {
 			if _, err := db.Consume(cid, h.IID, 0); err != nil {
 				t.Fatal(err)
 			}
@@ -512,7 +479,7 @@ func TestSatchelFieldPickupAndLocker(t *testing.T) {
 	}
 	writeFrame(t, c, wire.MsgItem, 1, claim)
 	waitCode(t, c, contract.CodeMissing)
-	t.Logf("field tpl %d with 40/40 cells filled, locker %d then anchor 0", info.tpl, slot)
+	t.Logf("field tpl %d with 80/80 cells filled, locker %d then anchor 0", info.tpl, slot)
 }
 
 // A skill book is 1x2 on an actual satchel. Two neighbouring cells on the
@@ -536,12 +503,12 @@ func TestSatchelBookRetryOverWire(t *testing.T) {
 	if err := db.SavePlace(cid, "royalia", 46, 33, 0, 0); err != nil {
 		t.Fatal(err)
 	}
-	for i := range 88 {
+	for i := range 128 {
 		drop := nxstore.FieldDrop{Tpl: 1061001, Grade: 1}
 		if i < 2 {
 			drop = nxstore.FieldDrop{Tpl: 2100001 + 10*i, Bind: nxstore.BindStarter}
 		}
-		if _, stored, err := db.PickDrop(cid, drop); err != nil || stored != (i >= 40) {
+		if _, stored, err := db.PickDrop(cid, drop); err != nil || stored != (i >= 80) {
 			t.Fatal("fill", i, stored, err)
 		}
 	}
@@ -554,7 +521,7 @@ func TestSatchelBookRetryOverWire(t *testing.T) {
 		if h.Container != nxstore.BoxBag {
 			continue
 		}
-		if h.Slot == 8 {
+		if h.Slot == 10 {
 			ring = h
 		}
 		if h.Slot < 2 {
@@ -585,7 +552,7 @@ func TestSatchelBookRetryOverWire(t *testing.T) {
 	if _, _, _, kit, err := db.Trail(cid); err != nil || kit != 0 {
 		t.Fatal("consumed claim", err, kit)
 	}
-	writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag, 1, nxstore.BoxBag, 8, nxstore.BoxBag, 1, ring.IID, ring.Rev, 1))
+	writeFrame(t, c, wire.MsgItem, 1, satchelMove(scene, char, bag, 1, nxstore.BoxBag, 10, nxstore.BoxBag, 1, ring.IID, ring.Rev, 1))
 	moved := waitID(t, c, wire.MsgSelf)
 	if fieldQ(t, moved.Body, 25) != bag+1 {
 		t.Fatal("failed bag move")
@@ -615,7 +582,7 @@ func TestSatchelBookRetryOverWire(t *testing.T) {
 	if count != 1 {
 		t.Fatal("book count", count)
 	}
-	t.Logf("locker=48, gap 0+1 -> 0+8, %s", msg)
+	t.Logf("locker=48, gap 0+1 -> 0+10, %s", msg)
 }
 
 func TestSatchelNewHeroAndLegacy(t *testing.T) {

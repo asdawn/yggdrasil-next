@@ -3,6 +3,7 @@ package gate
 import (
 	"reliquia/server/internal/contract"
 	"reliquia/server/internal/dataspec"
+	"reliquia/server/internal/next/attire"
 	"reliquia/server/internal/next/night"
 	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/nxstore"
@@ -20,7 +21,7 @@ func (r inscription) has(id int) bool     { return r.first == id || r.second == 
 func (r inscription) ordered(id int) bool { return r.first == id && r.second == id+1 }
 
 func readRunes(h nxstore.Holding, rules dataspec.NextRuneRules) inscription {
-	if h.Rune1 == 0 || h.Grade > 1 || (h.MaxDur > 0 && h.Dur == 0) {
+	if h.Rune1 == 0 || h.Grade > 1 && h.Tpl != 1090001 || (h.MaxDur > 0 && h.Dur == 0) {
 		return inscription{}
 	}
 	holes := [2]int{h.Rune1, h.Rune2}
@@ -90,7 +91,7 @@ func (a *actor) runicHit(dmg, now int) int {
 	if dmg == 0 {
 		return 0
 	}
-	bp := a.runes.resist
+	bp := min(9000, a.runes.resist+a.gearStats.reduce*100)
 	if a.runes.has(2000033) {
 		if now >= a.wardReady {
 			a.wardReady = now + 160
@@ -119,11 +120,17 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 	a.runes = inscription{}
 	a.accessories = accessoryBonus{}
 	a.gearArmour = 0
+	a.gearStats = outfitBonus{}
+	w := a.wearer()
+	active := func(h nxstore.Holding) bool { return !attire.Has(h.Tpl) || w.CanEquip(h.Tpl, h.Slot) }
 	var focusBoot int64
 	var main, off int
 	for _, h := range holds {
-		if h.Container != nxstore.BoxEquip || h.MaxDur > 0 && h.Dur <= 0 {
+		if h.Container != nxstore.BoxEquip || !active(h) || h.MaxDur > 0 && h.Dur <= 0 {
 			continue
+		}
+		if h.Slot != 2 {
+			a.gearStats.add(h)
 		}
 		if h.Slot == 1 {
 			a.runes = readRunes(h, rules)
@@ -132,7 +139,7 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 			}
 		}
 		if h.Slot == 2 && h.Dur > 0 {
-			off = h.Tpl/1000*1000 + max(h.Tpl%1000, h.Blessing)
+			off = h.Tpl
 		}
 		if h.Slot == 7 && h.Tpl == 1073022 && h.Dur > 0 {
 			focusBoot = h.IID
@@ -146,8 +153,11 @@ func (a *actor) loadEquipment(holds []nxstore.Holding, rules dataspec.NextRuneRu
 	a.offhand = a.offhandBonus(main, off)
 	a.runes.applyCharm(holds)
 	for _, h := range holds {
-		if h.Container != nxstore.BoxEquip || h.Dur <= 0 {
+		if h.Container != nxstore.BoxEquip || !active(h) || h.Dur <= 0 {
 			continue
+		}
+		if h.Slot == 2 && a.offhand.skill != 0 {
+			a.gearStats.add(h)
 		}
 		for _, stone := range []int{h.Jewel1, h.Jewel2} {
 			if !nxstore.SocketStone(stone) {
@@ -189,22 +199,6 @@ func armourBonus(h nxstore.Holding) int {
 func gearBoost(h nxstore.Holding) int {
 	lv := h.Tpl % 1000
 	base := max(0, h.Grade-1) * (1 + lv/40)
-	if h.Blessing > 0 {
-		diff := max(1, h.Blessing/3) - max(1, lv/3)
-		if h.Slot == 1 {
-			current := 3 * lv
-			if h.Bind != 0 && h.Grade == 0 && h.Tpl != nxstore.SpineBow {
-				current -= 3
-			}
-			if h.Tpl == 1090001 {
-				current = 0
-			}
-			diff = 3*h.Blessing - current
-		} else if h.Slot == 11 {
-			diff = max(1, h.Blessing/6) - max(1, lv/6)
-		}
-		base = max(base, diff+2*(1+h.Blessing/40))
-	}
 	return base + h.Addition + 3*h.Plus + max(0, h.Plus-9)*(max(0, h.Plus-9)+1)/2
 }
 
@@ -291,10 +285,13 @@ func fieldRewards(a *actor, level int, elite bool, eid uint32, tick int) (int, [
 }
 
 func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick int) (int, []night.Grant) {
+	legend := a.legend
 	cid, job, wearer, luck := a.cid, a.job, a.level, fieldLuck(a)
 	if f := r.first; f != nil {
+		legend = f.legend
 		cid, job, wearer, luck = f.owner, f.job, f.level, f.luck
 	}
+	r.doubleShare = legend == 39
 	roll := func(domain string) int { return night.Basis(cid, eid, tick, domain) }
 	// A guaranteed weapon replaces the random weapon slot. Keep exactly
 	// one roll, fitted to the player reaching this personal milestone.
@@ -322,7 +319,7 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 		items = append(items, arm)
 	}
 	for i, it := range items {
-		if it.Tpl < 1001001 || it.Tpl >= 1090000 {
+		if it.Tpl < 1001001 || it.Tpl >= 1090000 && !attire.Has(it.Tpl) {
 			continue
 		}
 		if it.Grade == 0 {
@@ -416,11 +413,62 @@ func (r *fieldRoll) rewards(a *actor, level int, elite bool, eid uint32, tick in
 		kind = roll("reward.kind")
 	}
 	if !guaranteed && kind >= 2000 {
-		return max(1, fieldCoin(coin, a.level, level)), nil
+		coins := max(1, fieldCoin(coin, a.level, level))
+		if legend == 39 {
+			coins *= 2
+		}
+		return coins, nil
+	}
+	// Thin only non-guaranteed equipment. Keep the original 80/20
+	// money/item split and replace failed gear rolls with potions.
+	if !guaranteed {
+		kept := items[:0]
+		sex := a.sex
+		if r.first != nil {
+			sex = r.first.sex
+		}
+		for _, it := range items {
+			if it.Tpl >= 1000000 && it.Tpl < 2000000 {
+				if roll("equipment.keep") >= 6000 && (level > 10 || it.Grade <= 1) {
+					continue
+				}
+				if _, _, weapon := weaponInfo(it.Tpl); weapon && claimXP && r.source != "" && family == 0 {
+					pick := roll("equipment.kind")
+					rel := attire.Relic(r.source, level, roll("equipment.relic"))
+					p, _ := attire.Get(rel)
+					switch {
+					case rel != 0 && (pick < 400 || (p.Source == r.source && pick < 3500)):
+						it.Tpl = rel
+					case level >= 100 && pick >= 3500 && pick < 4500:
+						it.Tpl = attire.Legend(level, roll("equipment.legend"))
+					case pick >= 4500 && pick < 7500 && sex > 0:
+						if id := attire.Standard(job, sex, level, roll("equipment.slot")%5); id != 0 {
+							it.Tpl = id
+						}
+					}
+				}
+			}
+			kept = append(kept, it)
+		}
+		items = kept
 	}
 	if len(items) == 0 {
 		// A failed equipment roll still yields a level-appropriate potion.
 		_, items = night.KillGrants(false, level, weaponJob, night.B, 0, 0, 0)
+	}
+	if r.doubleShare {
+		for i, it := range items {
+			personal := false
+			for _, index := range r.personal {
+				if i == index {
+					personal = true
+					break
+				}
+			}
+			if !personal {
+				items = append(items, it)
+			}
+		}
 	}
 	return 0, items
 }

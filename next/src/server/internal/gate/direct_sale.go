@@ -19,7 +19,7 @@ func resaleUnit(h nxstore.Holding) int {
 		return p / 4
 	}
 	if _, lv, gear := weaponInfo(h.Tpl); gear {
-		return 30 + 10*lv
+		return 50 + 20*lv
 	}
 	// Both containers use the same prices. Never change the stored container.
 	h.Container = nxstore.BoxBag

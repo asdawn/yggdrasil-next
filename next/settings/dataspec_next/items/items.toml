@@ -74702,7 +74702,7 @@ job = 0
 [[item]]
 id = 1090001
 key = "hero16.blade"
-name = "单星直剑"
+name = "诺文.长剑"
 kind = 1
 stack = 1
 slot = 1
@@ -74904,3 +74904,7085 @@ key = "gem.5.5"
 name = "完美·钻石"
 kind = 3
 stack = 999
+
+# BEGIN attire (tools/attire.py)
+
+[[item]]
+id = 1101001
+key = "gear.101.1"
+name = "白垩·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 1
+sex = 1
+family = 1041
+outfit = 1001
+tint = 4286883
+need_str = 10
+need_agi = 0
+need_vit = 10
+need_spi = 0
+
+[[item]]
+id = 1102001
+key = "gear.102.1"
+name = "白垩·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 1
+sex = 1
+family = 1042
+outfit = 1001
+tint = 4286883
+need_str = 10
+need_agi = 0
+need_vit = 10
+need_spi = 0
+
+[[item]]
+id = 1103001
+key = "gear.103.1"
+name = "白垩·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 1
+sex = 1
+family = 1043
+outfit = 1001
+tint = 4286883
+need_str = 10
+need_agi = 0
+need_vit = 10
+need_spi = 0
+
+[[item]]
+id = 1104001
+key = "gear.104.1"
+name = "白垩·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 1
+sex = 1
+family = 1044
+outfit = 1001
+tint = 4286883
+need_str = 10
+need_agi = 0
+need_vit = 10
+need_spi = 0
+
+[[item]]
+id = 1105001
+key = "gear.105.1"
+name = "白垩·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 1
+sex = 1
+family = 1045
+outfit = 1001
+tint = 4286883
+need_str = 10
+need_agi = 0
+need_vit = 10
+need_spi = 0
+
+[[item]]
+id = 1101020
+key = "gear.101.20"
+name = "铁誓·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 1
+sex = 1
+family = 1041
+outfit = 1020
+tint = 4286883
+need_str = 57
+need_agi = 0
+need_vit = 29
+need_spi = 0
+
+[[item]]
+id = 1102020
+key = "gear.102.20"
+name = "铁誓·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 1
+sex = 1
+family = 1042
+outfit = 1020
+tint = 4286883
+need_str = 57
+need_agi = 0
+need_vit = 29
+need_spi = 0
+
+[[item]]
+id = 1103020
+key = "gear.103.20"
+name = "铁誓·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 1
+sex = 1
+family = 1043
+outfit = 1020
+tint = 4286883
+need_str = 57
+need_agi = 0
+need_vit = 29
+need_spi = 0
+
+[[item]]
+id = 1104020
+key = "gear.104.20"
+name = "铁誓·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 1
+sex = 1
+family = 1044
+outfit = 1020
+tint = 4286883
+need_str = 57
+need_agi = 0
+need_vit = 29
+need_spi = 0
+
+[[item]]
+id = 1105020
+key = "gear.105.20"
+name = "铁誓·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 1
+sex = 1
+family = 1045
+outfit = 1020
+tint = 4286883
+need_str = 57
+need_agi = 0
+need_vit = 29
+need_spi = 0
+
+[[item]]
+id = 1101040
+key = "gear.101.40"
+name = "城垒·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 1
+sex = 1
+family = 1041
+outfit = 1040
+tint = 4286883
+need_str = 107
+need_agi = 0
+need_vit = 49
+need_spi = 0
+
+[[item]]
+id = 1102040
+key = "gear.102.40"
+name = "城垒·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 1
+sex = 1
+family = 1042
+outfit = 1040
+tint = 4286883
+need_str = 107
+need_agi = 0
+need_vit = 49
+need_spi = 0
+
+[[item]]
+id = 1103040
+key = "gear.103.40"
+name = "城垒·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 1
+sex = 1
+family = 1043
+outfit = 1040
+tint = 4286883
+need_str = 107
+need_agi = 0
+need_vit = 49
+need_spi = 0
+
+[[item]]
+id = 1104040
+key = "gear.104.40"
+name = "城垒·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 1
+sex = 1
+family = 1044
+outfit = 1040
+tint = 4286883
+need_str = 107
+need_agi = 0
+need_vit = 49
+need_spi = 0
+
+[[item]]
+id = 1105040
+key = "gear.105.40"
+name = "城垒·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 1
+sex = 1
+family = 1045
+outfit = 1040
+tint = 4286883
+need_str = 107
+need_agi = 0
+need_vit = 49
+need_spi = 0
+
+[[item]]
+id = 1101060
+key = "gear.101.60"
+name = "蓝狮·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 1
+sex = 1
+family = 1041
+outfit = 1060
+tint = 4286883
+need_str = 157
+need_agi = 0
+need_vit = 69
+need_spi = 0
+
+[[item]]
+id = 1102060
+key = "gear.102.60"
+name = "蓝狮·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 1
+sex = 1
+family = 1042
+outfit = 1060
+tint = 4286883
+need_str = 157
+need_agi = 0
+need_vit = 69
+need_spi = 0
+
+[[item]]
+id = 1103060
+key = "gear.103.60"
+name = "蓝狮·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 1
+sex = 1
+family = 1043
+outfit = 1060
+tint = 4286883
+need_str = 157
+need_agi = 0
+need_vit = 69
+need_spi = 0
+
+[[item]]
+id = 1104060
+key = "gear.104.60"
+name = "蓝狮·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 1
+sex = 1
+family = 1044
+outfit = 1060
+tint = 4286883
+need_str = 157
+need_agi = 0
+need_vit = 69
+need_spi = 0
+
+[[item]]
+id = 1105060
+key = "gear.105.60"
+name = "蓝狮·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 1
+sex = 1
+family = 1045
+outfit = 1060
+tint = 4286883
+need_str = 157
+need_agi = 0
+need_vit = 69
+need_spi = 0
+
+[[item]]
+id = 1101080
+key = "gear.101.80"
+name = "晨钟·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 1
+sex = 1
+family = 1041
+outfit = 1080
+tint = 4286883
+need_str = 207
+need_agi = 0
+need_vit = 89
+need_spi = 0
+
+[[item]]
+id = 1102080
+key = "gear.102.80"
+name = "晨钟·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 1
+sex = 1
+family = 1042
+outfit = 1080
+tint = 4286883
+need_str = 207
+need_agi = 0
+need_vit = 89
+need_spi = 0
+
+[[item]]
+id = 1103080
+key = "gear.103.80"
+name = "晨钟·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 1
+sex = 1
+family = 1043
+outfit = 1080
+tint = 4286883
+need_str = 207
+need_agi = 0
+need_vit = 89
+need_spi = 0
+
+[[item]]
+id = 1104080
+key = "gear.104.80"
+name = "晨钟·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 1
+sex = 1
+family = 1044
+outfit = 1080
+tint = 4286883
+need_str = 207
+need_agi = 0
+need_vit = 89
+need_spi = 0
+
+[[item]]
+id = 1105080
+key = "gear.105.80"
+name = "晨钟·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 1
+sex = 1
+family = 1045
+outfit = 1080
+tint = 4286883
+need_str = 207
+need_agi = 0
+need_vit = 89
+need_spi = 0
+
+[[item]]
+id = 1101100
+key = "gear.101.100"
+name = "远征·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 1
+sex = 1
+family = 1041
+outfit = 1100
+tint = 4286883
+need_str = 257
+need_agi = 0
+need_vit = 109
+need_spi = 0
+
+[[item]]
+id = 1102100
+key = "gear.102.100"
+name = "远征·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 1
+sex = 1
+family = 1042
+outfit = 1100
+tint = 4286883
+need_str = 257
+need_agi = 0
+need_vit = 109
+need_spi = 0
+
+[[item]]
+id = 1103100
+key = "gear.103.100"
+name = "远征·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 1
+sex = 1
+family = 1043
+outfit = 1100
+tint = 4286883
+need_str = 257
+need_agi = 0
+need_vit = 109
+need_spi = 0
+
+[[item]]
+id = 1104100
+key = "gear.104.100"
+name = "远征·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 1
+sex = 1
+family = 1044
+outfit = 1100
+tint = 4286883
+need_str = 257
+need_agi = 0
+need_vit = 109
+need_spi = 0
+
+[[item]]
+id = 1105100
+key = "gear.105.100"
+name = "远征·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 1
+sex = 1
+family = 1045
+outfit = 1100
+tint = 4286883
+need_str = 257
+need_agi = 0
+need_vit = 109
+need_spi = 0
+
+[[item]]
+id = 1101120
+key = "gear.101.120"
+name = "王权·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 1
+sex = 1
+family = 1041
+outfit = 1120
+tint = 4286883
+need_str = 307
+need_agi = 0
+need_vit = 129
+need_spi = 0
+
+[[item]]
+id = 1102120
+key = "gear.102.120"
+name = "王权·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 1
+sex = 1
+family = 1042
+outfit = 1120
+tint = 4286883
+need_str = 307
+need_agi = 0
+need_vit = 129
+need_spi = 0
+
+[[item]]
+id = 1103120
+key = "gear.103.120"
+name = "王权·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 1
+sex = 1
+family = 1043
+outfit = 1120
+tint = 4286883
+need_str = 307
+need_agi = 0
+need_vit = 129
+need_spi = 0
+
+[[item]]
+id = 1104120
+key = "gear.104.120"
+name = "王权·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 1
+sex = 1
+family = 1044
+outfit = 1120
+tint = 4286883
+need_str = 307
+need_agi = 0
+need_vit = 129
+need_spi = 0
+
+[[item]]
+id = 1105120
+key = "gear.105.120"
+name = "王权·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 1
+sex = 1
+family = 1045
+outfit = 1120
+tint = 4286883
+need_str = 307
+need_agi = 0
+need_vit = 129
+need_spi = 0
+
+[[item]]
+id = 1101140
+key = "gear.101.140"
+name = "天秤·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 1
+sex = 1
+family = 1041
+outfit = 1140
+tint = 4286883
+need_str = 357
+need_agi = 0
+need_vit = 149
+need_spi = 0
+
+[[item]]
+id = 1102140
+key = "gear.102.140"
+name = "天秤·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 1
+sex = 1
+family = 1042
+outfit = 1140
+tint = 4286883
+need_str = 357
+need_agi = 0
+need_vit = 149
+need_spi = 0
+
+[[item]]
+id = 1103140
+key = "gear.103.140"
+name = "天秤·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 1
+sex = 1
+family = 1043
+outfit = 1140
+tint = 4286883
+need_str = 357
+need_agi = 0
+need_vit = 149
+need_spi = 0
+
+[[item]]
+id = 1104140
+key = "gear.104.140"
+name = "天秤·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 1
+sex = 1
+family = 1044
+outfit = 1140
+tint = 4286883
+need_str = 357
+need_agi = 0
+need_vit = 149
+need_spi = 0
+
+[[item]]
+id = 1105140
+key = "gear.105.140"
+name = "天秤·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 1
+sex = 1
+family = 1045
+outfit = 1140
+tint = 4286883
+need_str = 357
+need_agi = 0
+need_vit = 149
+need_spi = 0
+
+[[item]]
+id = 1101160
+key = "gear.101.160"
+name = "破晓·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 1
+sex = 1
+family = 1041
+outfit = 1160
+tint = 4286883
+need_str = 407
+need_agi = 0
+need_vit = 169
+need_spi = 0
+
+[[item]]
+id = 1102160
+key = "gear.102.160"
+name = "破晓·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 1
+sex = 1
+family = 1042
+outfit = 1160
+tint = 4286883
+need_str = 407
+need_agi = 0
+need_vit = 169
+need_spi = 0
+
+[[item]]
+id = 1103160
+key = "gear.103.160"
+name = "破晓·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 1
+sex = 1
+family = 1043
+outfit = 1160
+tint = 4286883
+need_str = 407
+need_agi = 0
+need_vit = 169
+need_spi = 0
+
+[[item]]
+id = 1104160
+key = "gear.104.160"
+name = "破晓·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 1
+sex = 1
+family = 1044
+outfit = 1160
+tint = 4286883
+need_str = 407
+need_agi = 0
+need_vit = 169
+need_spi = 0
+
+[[item]]
+id = 1105160
+key = "gear.105.160"
+name = "破晓·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 1
+sex = 1
+family = 1045
+outfit = 1160
+tint = 4286883
+need_str = 407
+need_agi = 0
+need_vit = 169
+need_spi = 0
+
+[[item]]
+id = 1101180
+key = "gear.101.180"
+name = "圣裁·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 1
+sex = 1
+family = 1041
+outfit = 1180
+tint = 4286883
+need_str = 457
+need_agi = 0
+need_vit = 189
+need_spi = 0
+
+[[item]]
+id = 1102180
+key = "gear.102.180"
+name = "圣裁·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 1
+sex = 1
+family = 1042
+outfit = 1180
+tint = 4286883
+need_str = 457
+need_agi = 0
+need_vit = 189
+need_spi = 0
+
+[[item]]
+id = 1103180
+key = "gear.103.180"
+name = "圣裁·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 1
+sex = 1
+family = 1043
+outfit = 1180
+tint = 4286883
+need_str = 457
+need_agi = 0
+need_vit = 189
+need_spi = 0
+
+[[item]]
+id = 1104180
+key = "gear.104.180"
+name = "圣裁·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 1
+sex = 1
+family = 1044
+outfit = 1180
+tint = 4286883
+need_str = 457
+need_agi = 0
+need_vit = 189
+need_spi = 0
+
+[[item]]
+id = 1105180
+key = "gear.105.180"
+name = "圣裁·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 1
+sex = 1
+family = 1045
+outfit = 1180
+tint = 4286883
+need_str = 457
+need_agi = 0
+need_vit = 189
+need_spi = 0
+
+[[item]]
+id = 1101200
+key = "gear.101.200"
+name = "不落王冠·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 1
+sex = 1
+family = 1041
+outfit = 1200
+tint = 4286883
+need_str = 507
+need_agi = 0
+need_vit = 209
+need_spi = 0
+
+[[item]]
+id = 1102200
+key = "gear.102.200"
+name = "不落王冠·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 1
+sex = 1
+family = 1042
+outfit = 1200
+tint = 4286883
+need_str = 507
+need_agi = 0
+need_vit = 209
+need_spi = 0
+
+[[item]]
+id = 1103200
+key = "gear.103.200"
+name = "不落王冠·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 1
+sex = 1
+family = 1043
+outfit = 1200
+tint = 4286883
+need_str = 507
+need_agi = 0
+need_vit = 209
+need_spi = 0
+
+[[item]]
+id = 1104200
+key = "gear.104.200"
+name = "不落王冠·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 1
+sex = 1
+family = 1044
+outfit = 1200
+tint = 4286883
+need_str = 507
+need_agi = 0
+need_vit = 209
+need_spi = 0
+
+[[item]]
+id = 1105200
+key = "gear.105.200"
+name = "不落王冠·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 1
+sex = 1
+family = 1045
+outfit = 1200
+tint = 4286883
+need_str = 507
+need_agi = 0
+need_vit = 209
+need_spi = 0
+
+[[item]]
+id = 1106001
+key = "gear.106.1"
+name = "蔷薇·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 1
+sex = 2
+family = 1041
+outfit = 2001
+tint = 11289949
+need_str = 12
+need_agi = 0
+need_vit = 13
+need_spi = 0
+
+[[item]]
+id = 1107001
+key = "gear.107.1"
+name = "蔷薇·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 1
+sex = 2
+family = 1042
+outfit = 2001
+tint = 11289949
+need_str = 12
+need_agi = 0
+need_vit = 13
+need_spi = 0
+
+[[item]]
+id = 1108001
+key = "gear.108.1"
+name = "蔷薇·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 1
+sex = 2
+family = 1043
+outfit = 2001
+tint = 11289949
+need_str = 12
+need_agi = 0
+need_vit = 13
+need_spi = 0
+
+[[item]]
+id = 1109001
+key = "gear.109.1"
+name = "蔷薇·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 1
+sex = 2
+family = 1044
+outfit = 2001
+tint = 11289949
+need_str = 12
+need_agi = 0
+need_vit = 13
+need_spi = 0
+
+[[item]]
+id = 1110001
+key = "gear.110.1"
+name = "蔷薇·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 1
+sex = 2
+family = 1045
+outfit = 2001
+tint = 11289949
+need_str = 12
+need_agi = 0
+need_vit = 13
+need_spi = 0
+
+[[item]]
+id = 1106020
+key = "gear.106.20"
+name = "绯刃·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 1
+sex = 2
+family = 1041
+outfit = 2020
+tint = 11289949
+need_str = 59
+need_agi = 0
+need_vit = 32
+need_spi = 0
+
+[[item]]
+id = 1107020
+key = "gear.107.20"
+name = "绯刃·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 1
+sex = 2
+family = 1042
+outfit = 2020
+tint = 11289949
+need_str = 59
+need_agi = 0
+need_vit = 32
+need_spi = 0
+
+[[item]]
+id = 1108020
+key = "gear.108.20"
+name = "绯刃·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 1
+sex = 2
+family = 1043
+outfit = 2020
+tint = 11289949
+need_str = 59
+need_agi = 0
+need_vit = 32
+need_spi = 0
+
+[[item]]
+id = 1109020
+key = "gear.109.20"
+name = "绯刃·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 1
+sex = 2
+family = 1044
+outfit = 2020
+tint = 11289949
+need_str = 59
+need_agi = 0
+need_vit = 32
+need_spi = 0
+
+[[item]]
+id = 1110020
+key = "gear.110.20"
+name = "绯刃·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 1
+sex = 2
+family = 1045
+outfit = 2020
+tint = 11289949
+need_str = 59
+need_agi = 0
+need_vit = 32
+need_spi = 0
+
+[[item]]
+id = 1106040
+key = "gear.106.40"
+name = "银隼·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 1
+sex = 2
+family = 1041
+outfit = 2040
+tint = 11289949
+need_str = 109
+need_agi = 0
+need_vit = 52
+need_spi = 0
+
+[[item]]
+id = 1107040
+key = "gear.107.40"
+name = "银隼·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 1
+sex = 2
+family = 1042
+outfit = 2040
+tint = 11289949
+need_str = 109
+need_agi = 0
+need_vit = 52
+need_spi = 0
+
+[[item]]
+id = 1108040
+key = "gear.108.40"
+name = "银隼·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 1
+sex = 2
+family = 1043
+outfit = 2040
+tint = 11289949
+need_str = 109
+need_agi = 0
+need_vit = 52
+need_spi = 0
+
+[[item]]
+id = 1109040
+key = "gear.109.40"
+name = "银隼·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 1
+sex = 2
+family = 1044
+outfit = 2040
+tint = 11289949
+need_str = 109
+need_agi = 0
+need_vit = 52
+need_spi = 0
+
+[[item]]
+id = 1110040
+key = "gear.110.40"
+name = "银隼·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 1
+sex = 2
+family = 1045
+outfit = 2040
+tint = 11289949
+need_str = 109
+need_agi = 0
+need_vit = 52
+need_spi = 0
+
+[[item]]
+id = 1106060
+key = "gear.106.60"
+name = "朱鸢·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 1
+sex = 2
+family = 1041
+outfit = 2060
+tint = 11289949
+need_str = 159
+need_agi = 0
+need_vit = 72
+need_spi = 0
+
+[[item]]
+id = 1107060
+key = "gear.107.60"
+name = "朱鸢·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 1
+sex = 2
+family = 1042
+outfit = 2060
+tint = 11289949
+need_str = 159
+need_agi = 0
+need_vit = 72
+need_spi = 0
+
+[[item]]
+id = 1108060
+key = "gear.108.60"
+name = "朱鸢·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 1
+sex = 2
+family = 1043
+outfit = 2060
+tint = 11289949
+need_str = 159
+need_agi = 0
+need_vit = 72
+need_spi = 0
+
+[[item]]
+id = 1109060
+key = "gear.109.60"
+name = "朱鸢·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 1
+sex = 2
+family = 1044
+outfit = 2060
+tint = 11289949
+need_str = 159
+need_agi = 0
+need_vit = 72
+need_spi = 0
+
+[[item]]
+id = 1110060
+key = "gear.110.60"
+name = "朱鸢·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 1
+sex = 2
+family = 1045
+outfit = 2060
+tint = 11289949
+need_str = 159
+need_agi = 0
+need_vit = 72
+need_spi = 0
+
+[[item]]
+id = 1106080
+key = "gear.106.80"
+name = "流霞·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 1
+sex = 2
+family = 1041
+outfit = 2080
+tint = 11289949
+need_str = 209
+need_agi = 0
+need_vit = 92
+need_spi = 0
+
+[[item]]
+id = 1107080
+key = "gear.107.80"
+name = "流霞·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 1
+sex = 2
+family = 1042
+outfit = 2080
+tint = 11289949
+need_str = 209
+need_agi = 0
+need_vit = 92
+need_spi = 0
+
+[[item]]
+id = 1108080
+key = "gear.108.80"
+name = "流霞·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 1
+sex = 2
+family = 1043
+outfit = 2080
+tint = 11289949
+need_str = 209
+need_agi = 0
+need_vit = 92
+need_spi = 0
+
+[[item]]
+id = 1109080
+key = "gear.109.80"
+name = "流霞·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 1
+sex = 2
+family = 1044
+outfit = 2080
+tint = 11289949
+need_str = 209
+need_agi = 0
+need_vit = 92
+need_spi = 0
+
+[[item]]
+id = 1110080
+key = "gear.110.80"
+name = "流霞·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 1
+sex = 2
+family = 1045
+outfit = 2080
+tint = 11289949
+need_str = 209
+need_agi = 0
+need_vit = 92
+need_spi = 0
+
+[[item]]
+id = 1106100
+key = "gear.106.100"
+name = "血月·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 1
+sex = 2
+family = 1041
+outfit = 2100
+tint = 11289949
+need_str = 259
+need_agi = 0
+need_vit = 112
+need_spi = 0
+
+[[item]]
+id = 1107100
+key = "gear.107.100"
+name = "血月·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 1
+sex = 2
+family = 1042
+outfit = 2100
+tint = 11289949
+need_str = 259
+need_agi = 0
+need_vit = 112
+need_spi = 0
+
+[[item]]
+id = 1108100
+key = "gear.108.100"
+name = "血月·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 1
+sex = 2
+family = 1043
+outfit = 2100
+tint = 11289949
+need_str = 259
+need_agi = 0
+need_vit = 112
+need_spi = 0
+
+[[item]]
+id = 1109100
+key = "gear.109.100"
+name = "血月·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 1
+sex = 2
+family = 1044
+outfit = 2100
+tint = 11289949
+need_str = 259
+need_agi = 0
+need_vit = 112
+need_spi = 0
+
+[[item]]
+id = 1110100
+key = "gear.110.100"
+name = "血月·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 1
+sex = 2
+family = 1045
+outfit = 2100
+tint = 11289949
+need_str = 259
+need_agi = 0
+need_vit = 112
+need_spi = 0
+
+[[item]]
+id = 1106120
+key = "gear.106.120"
+name = "赤莲·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 1
+sex = 2
+family = 1041
+outfit = 2120
+tint = 11289949
+need_str = 309
+need_agi = 0
+need_vit = 132
+need_spi = 0
+
+[[item]]
+id = 1107120
+key = "gear.107.120"
+name = "赤莲·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 1
+sex = 2
+family = 1042
+outfit = 2120
+tint = 11289949
+need_str = 309
+need_agi = 0
+need_vit = 132
+need_spi = 0
+
+[[item]]
+id = 1108120
+key = "gear.108.120"
+name = "赤莲·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 1
+sex = 2
+family = 1043
+outfit = 2120
+tint = 11289949
+need_str = 309
+need_agi = 0
+need_vit = 132
+need_spi = 0
+
+[[item]]
+id = 1109120
+key = "gear.109.120"
+name = "赤莲·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 1
+sex = 2
+family = 1044
+outfit = 2120
+tint = 11289949
+need_str = 309
+need_agi = 0
+need_vit = 132
+need_spi = 0
+
+[[item]]
+id = 1110120
+key = "gear.110.120"
+name = "赤莲·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 1
+sex = 2
+family = 1045
+outfit = 2120
+tint = 11289949
+need_str = 309
+need_agi = 0
+need_vit = 132
+need_spi = 0
+
+[[item]]
+id = 1106140
+key = "gear.106.140"
+name = "逐日·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 1
+sex = 2
+family = 1041
+outfit = 2140
+tint = 11289949
+need_str = 359
+need_agi = 0
+need_vit = 152
+need_spi = 0
+
+[[item]]
+id = 1107140
+key = "gear.107.140"
+name = "逐日·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 1
+sex = 2
+family = 1042
+outfit = 2140
+tint = 11289949
+need_str = 359
+need_agi = 0
+need_vit = 152
+need_spi = 0
+
+[[item]]
+id = 1108140
+key = "gear.108.140"
+name = "逐日·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 1
+sex = 2
+family = 1043
+outfit = 2140
+tint = 11289949
+need_str = 359
+need_agi = 0
+need_vit = 152
+need_spi = 0
+
+[[item]]
+id = 1109140
+key = "gear.109.140"
+name = "逐日·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 1
+sex = 2
+family = 1044
+outfit = 2140
+tint = 11289949
+need_str = 359
+need_agi = 0
+need_vit = 152
+need_spi = 0
+
+[[item]]
+id = 1110140
+key = "gear.110.140"
+name = "逐日·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 1
+sex = 2
+family = 1045
+outfit = 2140
+tint = 11289949
+need_str = 359
+need_agi = 0
+need_vit = 152
+need_spi = 0
+
+[[item]]
+id = 1106160
+key = "gear.106.160"
+name = "龙心·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 1
+sex = 2
+family = 1041
+outfit = 2160
+tint = 11289949
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1107160
+key = "gear.107.160"
+name = "龙心·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 1
+sex = 2
+family = 1042
+outfit = 2160
+tint = 11289949
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1108160
+key = "gear.108.160"
+name = "龙心·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 1
+sex = 2
+family = 1043
+outfit = 2160
+tint = 11289949
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1109160
+key = "gear.109.160"
+name = "龙心·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 1
+sex = 2
+family = 1044
+outfit = 2160
+tint = 11289949
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1110160
+key = "gear.110.160"
+name = "龙心·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 1
+sex = 2
+family = 1045
+outfit = 2160
+tint = 11289949
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1106180
+key = "gear.106.180"
+name = "凤羽·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 1
+sex = 2
+family = 1041
+outfit = 2180
+tint = 11289949
+need_str = 459
+need_agi = 0
+need_vit = 192
+need_spi = 0
+
+[[item]]
+id = 1107180
+key = "gear.107.180"
+name = "凤羽·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 1
+sex = 2
+family = 1042
+outfit = 2180
+tint = 11289949
+need_str = 459
+need_agi = 0
+need_vit = 192
+need_spi = 0
+
+[[item]]
+id = 1108180
+key = "gear.108.180"
+name = "凤羽·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 1
+sex = 2
+family = 1043
+outfit = 2180
+tint = 11289949
+need_str = 459
+need_agi = 0
+need_vit = 192
+need_spi = 0
+
+[[item]]
+id = 1109180
+key = "gear.109.180"
+name = "凤羽·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 1
+sex = 2
+family = 1044
+outfit = 2180
+tint = 11289949
+need_str = 459
+need_agi = 0
+need_vit = 192
+need_spi = 0
+
+[[item]]
+id = 1110180
+key = "gear.110.180"
+name = "凤羽·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 1
+sex = 2
+family = 1045
+outfit = 2180
+tint = 11289949
+need_str = 459
+need_agi = 0
+need_vit = 192
+need_spi = 0
+
+[[item]]
+id = 1106200
+key = "gear.106.200"
+name = "暮焰女皇·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 1
+sex = 2
+family = 1041
+outfit = 2200
+tint = 11289949
+need_str = 509
+need_agi = 0
+need_vit = 212
+need_spi = 0
+
+[[item]]
+id = 1107200
+key = "gear.107.200"
+name = "暮焰女皇·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 1
+sex = 2
+family = 1042
+outfit = 2200
+tint = 11289949
+need_str = 509
+need_agi = 0
+need_vit = 212
+need_spi = 0
+
+[[item]]
+id = 1108200
+key = "gear.108.200"
+name = "暮焰女皇·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 1
+sex = 2
+family = 1043
+outfit = 2200
+tint = 11289949
+need_str = 509
+need_agi = 0
+need_vit = 212
+need_spi = 0
+
+[[item]]
+id = 1109200
+key = "gear.109.200"
+name = "暮焰女皇·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 1
+sex = 2
+family = 1044
+outfit = 2200
+tint = 11289949
+need_str = 509
+need_agi = 0
+need_vit = 212
+need_spi = 0
+
+[[item]]
+id = 1110200
+key = "gear.110.200"
+name = "暮焰女皇·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 1
+sex = 2
+family = 1045
+outfit = 2200
+tint = 11289949
+need_str = 509
+need_agi = 0
+need_vit = 212
+need_spi = 0
+
+[[item]]
+id = 1111001
+key = "gear.111.1"
+name = "抄录·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 2
+sex = 1
+family = 1031
+outfit = 3001
+tint = 6902689
+need_str = 0
+need_agi = 8
+need_vit = 0
+need_spi = 13
+
+[[item]]
+id = 1112001
+key = "gear.112.1"
+name = "抄录·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 2
+sex = 1
+family = 1032
+outfit = 3001
+tint = 6902689
+need_str = 0
+need_agi = 8
+need_vit = 0
+need_spi = 13
+
+[[item]]
+id = 1113001
+key = "gear.113.1"
+name = "抄录·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 2
+sex = 1
+family = 1033
+outfit = 3001
+tint = 6902689
+need_str = 0
+need_agi = 8
+need_vit = 0
+need_spi = 13
+
+[[item]]
+id = 1114001
+key = "gear.114.1"
+name = "抄录·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 2
+sex = 1
+family = 1034
+outfit = 3001
+tint = 6902689
+need_str = 0
+need_agi = 8
+need_vit = 0
+need_spi = 13
+
+[[item]]
+id = 1115001
+key = "gear.115.1"
+name = "抄录·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 2
+sex = 1
+family = 1035
+outfit = 3001
+tint = 6902689
+need_str = 0
+need_agi = 8
+need_vit = 0
+need_spi = 13
+
+[[item]]
+id = 1111020
+key = "gear.111.20"
+name = "雾灯·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 2
+sex = 1
+family = 1031
+outfit = 3020
+tint = 6902689
+need_str = 0
+need_agi = 27
+need_vit = 0
+need_spi = 60
+
+[[item]]
+id = 1112020
+key = "gear.112.20"
+name = "雾灯·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 2
+sex = 1
+family = 1032
+outfit = 3020
+tint = 6902689
+need_str = 0
+need_agi = 27
+need_vit = 0
+need_spi = 60
+
+[[item]]
+id = 1113020
+key = "gear.113.20"
+name = "雾灯·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 2
+sex = 1
+family = 1033
+outfit = 3020
+tint = 6902689
+need_str = 0
+need_agi = 27
+need_vit = 0
+need_spi = 60
+
+[[item]]
+id = 1114020
+key = "gear.114.20"
+name = "雾灯·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 2
+sex = 1
+family = 1034
+outfit = 3020
+tint = 6902689
+need_str = 0
+need_agi = 27
+need_vit = 0
+need_spi = 60
+
+[[item]]
+id = 1115020
+key = "gear.115.20"
+name = "雾灯·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 2
+sex = 1
+family = 1035
+outfit = 3020
+tint = 6902689
+need_str = 0
+need_agi = 27
+need_vit = 0
+need_spi = 60
+
+[[item]]
+id = 1111040
+key = "gear.111.40"
+name = "夜读·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 2
+sex = 1
+family = 1031
+outfit = 3040
+tint = 6902689
+need_str = 0
+need_agi = 47
+need_vit = 0
+need_spi = 110
+
+[[item]]
+id = 1112040
+key = "gear.112.40"
+name = "夜读·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 2
+sex = 1
+family = 1032
+outfit = 3040
+tint = 6902689
+need_str = 0
+need_agi = 47
+need_vit = 0
+need_spi = 110
+
+[[item]]
+id = 1113040
+key = "gear.113.40"
+name = "夜读·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 2
+sex = 1
+family = 1033
+outfit = 3040
+tint = 6902689
+need_str = 0
+need_agi = 47
+need_vit = 0
+need_spi = 110
+
+[[item]]
+id = 1114040
+key = "gear.114.40"
+name = "夜读·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 2
+sex = 1
+family = 1034
+outfit = 3040
+tint = 6902689
+need_str = 0
+need_agi = 47
+need_vit = 0
+need_spi = 110
+
+[[item]]
+id = 1115040
+key = "gear.115.40"
+name = "夜读·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 2
+sex = 1
+family = 1035
+outfit = 3040
+tint = 6902689
+need_str = 0
+need_agi = 47
+need_vit = 0
+need_spi = 110
+
+[[item]]
+id = 1111060
+key = "gear.111.60"
+name = "星盘·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 2
+sex = 1
+family = 1031
+outfit = 3060
+tint = 6902689
+need_str = 0
+need_agi = 67
+need_vit = 0
+need_spi = 160
+
+[[item]]
+id = 1112060
+key = "gear.112.60"
+name = "星盘·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 2
+sex = 1
+family = 1032
+outfit = 3060
+tint = 6902689
+need_str = 0
+need_agi = 67
+need_vit = 0
+need_spi = 160
+
+[[item]]
+id = 1113060
+key = "gear.113.60"
+name = "星盘·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 2
+sex = 1
+family = 1033
+outfit = 3060
+tint = 6902689
+need_str = 0
+need_agi = 67
+need_vit = 0
+need_spi = 160
+
+[[item]]
+id = 1114060
+key = "gear.114.60"
+name = "星盘·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 2
+sex = 1
+family = 1034
+outfit = 3060
+tint = 6902689
+need_str = 0
+need_agi = 67
+need_vit = 0
+need_spi = 160
+
+[[item]]
+id = 1115060
+key = "gear.115.60"
+name = "星盘·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 2
+sex = 1
+family = 1035
+outfit = 3060
+tint = 6902689
+need_str = 0
+need_agi = 67
+need_vit = 0
+need_spi = 160
+
+[[item]]
+id = 1111080
+key = "gear.111.80"
+name = "幽蓝·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 2
+sex = 1
+family = 1031
+outfit = 3080
+tint = 6902689
+need_str = 0
+need_agi = 87
+need_vit = 0
+need_spi = 210
+
+[[item]]
+id = 1112080
+key = "gear.112.80"
+name = "幽蓝·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 2
+sex = 1
+family = 1032
+outfit = 3080
+tint = 6902689
+need_str = 0
+need_agi = 87
+need_vit = 0
+need_spi = 210
+
+[[item]]
+id = 1113080
+key = "gear.113.80"
+name = "幽蓝·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 2
+sex = 1
+family = 1033
+outfit = 3080
+tint = 6902689
+need_str = 0
+need_agi = 87
+need_vit = 0
+need_spi = 210
+
+[[item]]
+id = 1114080
+key = "gear.114.80"
+name = "幽蓝·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 2
+sex = 1
+family = 1034
+outfit = 3080
+tint = 6902689
+need_str = 0
+need_agi = 87
+need_vit = 0
+need_spi = 210
+
+[[item]]
+id = 1115080
+key = "gear.115.80"
+name = "幽蓝·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 2
+sex = 1
+family = 1035
+outfit = 3080
+tint = 6902689
+need_str = 0
+need_agi = 87
+need_vit = 0
+need_spi = 210
+
+[[item]]
+id = 1111100
+key = "gear.111.100"
+name = "奥秘·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 2
+sex = 1
+family = 1031
+outfit = 3100
+tint = 6902689
+need_str = 0
+need_agi = 107
+need_vit = 0
+need_spi = 260
+
+[[item]]
+id = 1112100
+key = "gear.112.100"
+name = "奥秘·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 2
+sex = 1
+family = 1032
+outfit = 3100
+tint = 6902689
+need_str = 0
+need_agi = 107
+need_vit = 0
+need_spi = 260
+
+[[item]]
+id = 1113100
+key = "gear.113.100"
+name = "奥秘·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 2
+sex = 1
+family = 1033
+outfit = 3100
+tint = 6902689
+need_str = 0
+need_agi = 107
+need_vit = 0
+need_spi = 260
+
+[[item]]
+id = 1114100
+key = "gear.114.100"
+name = "奥秘·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 2
+sex = 1
+family = 1034
+outfit = 3100
+tint = 6902689
+need_str = 0
+need_agi = 107
+need_vit = 0
+need_spi = 260
+
+[[item]]
+id = 1115100
+key = "gear.115.100"
+name = "奥秘·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 2
+sex = 1
+family = 1035
+outfit = 3100
+tint = 6902689
+need_str = 0
+need_agi = 107
+need_vit = 0
+need_spi = 260
+
+[[item]]
+id = 1111120
+key = "gear.111.120"
+name = "蚀月·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 2
+sex = 1
+family = 1031
+outfit = 3120
+tint = 6902689
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1112120
+key = "gear.112.120"
+name = "蚀月·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 2
+sex = 1
+family = 1032
+outfit = 3120
+tint = 6902689
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1113120
+key = "gear.113.120"
+name = "蚀月·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 2
+sex = 1
+family = 1033
+outfit = 3120
+tint = 6902689
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1114120
+key = "gear.114.120"
+name = "蚀月·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 2
+sex = 1
+family = 1034
+outfit = 3120
+tint = 6902689
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1115120
+key = "gear.115.120"
+name = "蚀月·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 2
+sex = 1
+family = 1035
+outfit = 3120
+tint = 6902689
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1111140
+key = "gear.111.140"
+name = "天象·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 2
+sex = 1
+family = 1031
+outfit = 3140
+tint = 6902689
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1112140
+key = "gear.112.140"
+name = "天象·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 2
+sex = 1
+family = 1032
+outfit = 3140
+tint = 6902689
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1113140
+key = "gear.113.140"
+name = "天象·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 2
+sex = 1
+family = 1033
+outfit = 3140
+tint = 6902689
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1114140
+key = "gear.114.140"
+name = "天象·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 2
+sex = 1
+family = 1034
+outfit = 3140
+tint = 6902689
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1115140
+key = "gear.115.140"
+name = "天象·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 2
+sex = 1
+family = 1035
+outfit = 3140
+tint = 6902689
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1111160
+key = "gear.111.160"
+name = "以太·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 2
+sex = 1
+family = 1031
+outfit = 3160
+tint = 6902689
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1112160
+key = "gear.112.160"
+name = "以太·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 2
+sex = 1
+family = 1032
+outfit = 3160
+tint = 6902689
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1113160
+key = "gear.113.160"
+name = "以太·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 2
+sex = 1
+family = 1033
+outfit = 3160
+tint = 6902689
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1114160
+key = "gear.114.160"
+name = "以太·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 2
+sex = 1
+family = 1034
+outfit = 3160
+tint = 6902689
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1115160
+key = "gear.115.160"
+name = "以太·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 2
+sex = 1
+family = 1035
+outfit = 3160
+tint = 6902689
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1111180
+key = "gear.111.180"
+name = "星渊·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 2
+sex = 1
+family = 1031
+outfit = 3180
+tint = 6902689
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1112180
+key = "gear.112.180"
+name = "星渊·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 2
+sex = 1
+family = 1032
+outfit = 3180
+tint = 6902689
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1113180
+key = "gear.113.180"
+name = "星渊·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 2
+sex = 1
+family = 1033
+outfit = 3180
+tint = 6902689
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1114180
+key = "gear.114.180"
+name = "星渊·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 2
+sex = 1
+family = 1034
+outfit = 3180
+tint = 6902689
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1115180
+key = "gear.115.180"
+name = "星渊·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 2
+sex = 1
+family = 1035
+outfit = 3180
+tint = 6902689
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1111200
+key = "gear.111.200"
+name = "永昼贤者·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 2
+sex = 1
+family = 1031
+outfit = 3200
+tint = 6902689
+need_str = 0
+need_agi = 207
+need_vit = 0
+need_spi = 510
+
+[[item]]
+id = 1112200
+key = "gear.112.200"
+name = "永昼贤者·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 2
+sex = 1
+family = 1032
+outfit = 3200
+tint = 6902689
+need_str = 0
+need_agi = 207
+need_vit = 0
+need_spi = 510
+
+[[item]]
+id = 1113200
+key = "gear.113.200"
+name = "永昼贤者·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 2
+sex = 1
+family = 1033
+outfit = 3200
+tint = 6902689
+need_str = 0
+need_agi = 207
+need_vit = 0
+need_spi = 510
+
+[[item]]
+id = 1114200
+key = "gear.114.200"
+name = "永昼贤者·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 2
+sex = 1
+family = 1034
+outfit = 3200
+tint = 6902689
+need_str = 0
+need_agi = 207
+need_vit = 0
+need_spi = 510
+
+[[item]]
+id = 1115200
+key = "gear.115.200"
+name = "永昼贤者·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 2
+sex = 1
+family = 1035
+outfit = 3200
+tint = 6902689
+need_str = 0
+need_agi = 207
+need_vit = 0
+need_spi = 510
+
+[[item]]
+id = 1116001
+key = "gear.116.1"
+name = "幼芽·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 3
+sex = 2
+family = 1051
+outfit = 4001
+tint = 2458218
+need_str = 0
+need_agi = 13
+need_vit = 11
+need_spi = 0
+
+[[item]]
+id = 1117001
+key = "gear.117.1"
+name = "幼芽·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 3
+sex = 2
+family = 1052
+outfit = 4001
+tint = 2458218
+need_str = 0
+need_agi = 13
+need_vit = 11
+need_spi = 0
+
+[[item]]
+id = 1118001
+key = "gear.118.1"
+name = "幼芽·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 3
+sex = 2
+family = 1053
+outfit = 4001
+tint = 2458218
+need_str = 0
+need_agi = 13
+need_vit = 11
+need_spi = 0
+
+[[item]]
+id = 1119001
+key = "gear.119.1"
+name = "幼芽·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 3
+sex = 2
+family = 1054
+outfit = 4001
+tint = 2458218
+need_str = 0
+need_agi = 13
+need_vit = 11
+need_spi = 0
+
+[[item]]
+id = 1120001
+key = "gear.120.1"
+name = "幼芽·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 3
+sex = 2
+family = 1055
+outfit = 4001
+tint = 2458218
+need_str = 0
+need_agi = 13
+need_vit = 11
+need_spi = 0
+
+[[item]]
+id = 1116020
+key = "gear.116.20"
+name = "溪羽·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 3
+sex = 2
+family = 1051
+outfit = 4020
+tint = 2458218
+need_str = 0
+need_agi = 60
+need_vit = 30
+need_spi = 0
+
+[[item]]
+id = 1117020
+key = "gear.117.20"
+name = "溪羽·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 3
+sex = 2
+family = 1052
+outfit = 4020
+tint = 2458218
+need_str = 0
+need_agi = 60
+need_vit = 30
+need_spi = 0
+
+[[item]]
+id = 1118020
+key = "gear.118.20"
+name = "溪羽·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 3
+sex = 2
+family = 1053
+outfit = 4020
+tint = 2458218
+need_str = 0
+need_agi = 60
+need_vit = 30
+need_spi = 0
+
+[[item]]
+id = 1119020
+key = "gear.119.20"
+name = "溪羽·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 3
+sex = 2
+family = 1054
+outfit = 4020
+tint = 2458218
+need_str = 0
+need_agi = 60
+need_vit = 30
+need_spi = 0
+
+[[item]]
+id = 1120020
+key = "gear.120.20"
+name = "溪羽·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 3
+sex = 2
+family = 1055
+outfit = 4020
+tint = 2458218
+need_str = 0
+need_agi = 60
+need_vit = 30
+need_spi = 0
+
+[[item]]
+id = 1116040
+key = "gear.116.40"
+name = "林歌·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 3
+sex = 2
+family = 1051
+outfit = 4040
+tint = 2458218
+need_str = 0
+need_agi = 110
+need_vit = 50
+need_spi = 0
+
+[[item]]
+id = 1117040
+key = "gear.117.40"
+name = "林歌·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 3
+sex = 2
+family = 1052
+outfit = 4040
+tint = 2458218
+need_str = 0
+need_agi = 110
+need_vit = 50
+need_spi = 0
+
+[[item]]
+id = 1118040
+key = "gear.118.40"
+name = "林歌·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 3
+sex = 2
+family = 1053
+outfit = 4040
+tint = 2458218
+need_str = 0
+need_agi = 110
+need_vit = 50
+need_spi = 0
+
+[[item]]
+id = 1119040
+key = "gear.119.40"
+name = "林歌·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 3
+sex = 2
+family = 1054
+outfit = 4040
+tint = 2458218
+need_str = 0
+need_agi = 110
+need_vit = 50
+need_spi = 0
+
+[[item]]
+id = 1120040
+key = "gear.120.40"
+name = "林歌·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 3
+sex = 2
+family = 1055
+outfit = 4040
+tint = 2458218
+need_str = 0
+need_agi = 110
+need_vit = 50
+need_spi = 0
+
+[[item]]
+id = 1116060
+key = "gear.116.60"
+name = "鹿鸣·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 3
+sex = 2
+family = 1051
+outfit = 4060
+tint = 2458218
+need_str = 0
+need_agi = 160
+need_vit = 70
+need_spi = 0
+
+[[item]]
+id = 1117060
+key = "gear.117.60"
+name = "鹿鸣·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 3
+sex = 2
+family = 1052
+outfit = 4060
+tint = 2458218
+need_str = 0
+need_agi = 160
+need_vit = 70
+need_spi = 0
+
+[[item]]
+id = 1118060
+key = "gear.118.60"
+name = "鹿鸣·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 3
+sex = 2
+family = 1053
+outfit = 4060
+tint = 2458218
+need_str = 0
+need_agi = 160
+need_vit = 70
+need_spi = 0
+
+[[item]]
+id = 1119060
+key = "gear.119.60"
+name = "鹿鸣·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 3
+sex = 2
+family = 1054
+outfit = 4060
+tint = 2458218
+need_str = 0
+need_agi = 160
+need_vit = 70
+need_spi = 0
+
+[[item]]
+id = 1120060
+key = "gear.120.60"
+name = "鹿鸣·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 3
+sex = 2
+family = 1055
+outfit = 4060
+tint = 2458218
+need_str = 0
+need_agi = 160
+need_vit = 70
+need_spi = 0
+
+[[item]]
+id = 1116080
+key = "gear.116.80"
+name = "青岚·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 3
+sex = 2
+family = 1051
+outfit = 4080
+tint = 2458218
+need_str = 0
+need_agi = 210
+need_vit = 90
+need_spi = 0
+
+[[item]]
+id = 1117080
+key = "gear.117.80"
+name = "青岚·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 3
+sex = 2
+family = 1052
+outfit = 4080
+tint = 2458218
+need_str = 0
+need_agi = 210
+need_vit = 90
+need_spi = 0
+
+[[item]]
+id = 1118080
+key = "gear.118.80"
+name = "青岚·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 3
+sex = 2
+family = 1053
+outfit = 4080
+tint = 2458218
+need_str = 0
+need_agi = 210
+need_vit = 90
+need_spi = 0
+
+[[item]]
+id = 1119080
+key = "gear.119.80"
+name = "青岚·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 3
+sex = 2
+family = 1054
+outfit = 4080
+tint = 2458218
+need_str = 0
+need_agi = 210
+need_vit = 90
+need_spi = 0
+
+[[item]]
+id = 1120080
+key = "gear.120.80"
+name = "青岚·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 3
+sex = 2
+family = 1055
+outfit = 4080
+tint = 2458218
+need_str = 0
+need_agi = 210
+need_vit = 90
+need_spi = 0
+
+[[item]]
+id = 1116100
+key = "gear.116.100"
+name = "春汐·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 3
+sex = 2
+family = 1051
+outfit = 4100
+tint = 2458218
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1117100
+key = "gear.117.100"
+name = "春汐·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 3
+sex = 2
+family = 1052
+outfit = 4100
+tint = 2458218
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1118100
+key = "gear.118.100"
+name = "春汐·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 3
+sex = 2
+family = 1053
+outfit = 4100
+tint = 2458218
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1119100
+key = "gear.119.100"
+name = "春汐·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 3
+sex = 2
+family = 1054
+outfit = 4100
+tint = 2458218
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1120100
+key = "gear.120.100"
+name = "春汐·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 3
+sex = 2
+family = 1055
+outfit = 4100
+tint = 2458218
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1116120
+key = "gear.116.120"
+name = "翡翠·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 3
+sex = 2
+family = 1051
+outfit = 4120
+tint = 2458218
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1117120
+key = "gear.117.120"
+name = "翡翠·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 3
+sex = 2
+family = 1052
+outfit = 4120
+tint = 2458218
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1118120
+key = "gear.118.120"
+name = "翡翠·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 3
+sex = 2
+family = 1053
+outfit = 4120
+tint = 2458218
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1119120
+key = "gear.119.120"
+name = "翡翠·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 3
+sex = 2
+family = 1054
+outfit = 4120
+tint = 2458218
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1120120
+key = "gear.120.120"
+name = "翡翠·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 3
+sex = 2
+family = 1055
+outfit = 4120
+tint = 2458218
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1116140
+key = "gear.116.140"
+name = "风语·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 3
+sex = 2
+family = 1051
+outfit = 4140
+tint = 2458218
+need_str = 0
+need_agi = 360
+need_vit = 150
+need_spi = 0
+
+[[item]]
+id = 1117140
+key = "gear.117.140"
+name = "风语·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 3
+sex = 2
+family = 1052
+outfit = 4140
+tint = 2458218
+need_str = 0
+need_agi = 360
+need_vit = 150
+need_spi = 0
+
+[[item]]
+id = 1118140
+key = "gear.118.140"
+name = "风语·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 3
+sex = 2
+family = 1053
+outfit = 4140
+tint = 2458218
+need_str = 0
+need_agi = 360
+need_vit = 150
+need_spi = 0
+
+[[item]]
+id = 1119140
+key = "gear.119.140"
+name = "风语·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 3
+sex = 2
+family = 1054
+outfit = 4140
+tint = 2458218
+need_str = 0
+need_agi = 360
+need_vit = 150
+need_spi = 0
+
+[[item]]
+id = 1120140
+key = "gear.120.140"
+name = "风语·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 3
+sex = 2
+family = 1055
+outfit = 4140
+tint = 2458218
+need_str = 0
+need_agi = 360
+need_vit = 150
+need_spi = 0
+
+[[item]]
+id = 1116160
+key = "gear.116.160"
+name = "苍翠·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 3
+sex = 2
+family = 1051
+outfit = 4160
+tint = 2458218
+need_str = 0
+need_agi = 410
+need_vit = 170
+need_spi = 0
+
+[[item]]
+id = 1117160
+key = "gear.117.160"
+name = "苍翠·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 3
+sex = 2
+family = 1052
+outfit = 4160
+tint = 2458218
+need_str = 0
+need_agi = 410
+need_vit = 170
+need_spi = 0
+
+[[item]]
+id = 1118160
+key = "gear.118.160"
+name = "苍翠·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 3
+sex = 2
+family = 1053
+outfit = 4160
+tint = 2458218
+need_str = 0
+need_agi = 410
+need_vit = 170
+need_spi = 0
+
+[[item]]
+id = 1119160
+key = "gear.119.160"
+name = "苍翠·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 3
+sex = 2
+family = 1054
+outfit = 4160
+tint = 2458218
+need_str = 0
+need_agi = 410
+need_vit = 170
+need_spi = 0
+
+[[item]]
+id = 1120160
+key = "gear.120.160"
+name = "苍翠·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 3
+sex = 2
+family = 1055
+outfit = 4160
+tint = 2458218
+need_str = 0
+need_agi = 410
+need_vit = 170
+need_spi = 0
+
+[[item]]
+id = 1116180
+key = "gear.116.180"
+name = "月桂·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 3
+sex = 2
+family = 1051
+outfit = 4180
+tint = 2458218
+need_str = 0
+need_agi = 460
+need_vit = 190
+need_spi = 0
+
+[[item]]
+id = 1117180
+key = "gear.117.180"
+name = "月桂·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 3
+sex = 2
+family = 1052
+outfit = 4180
+tint = 2458218
+need_str = 0
+need_agi = 460
+need_vit = 190
+need_spi = 0
+
+[[item]]
+id = 1118180
+key = "gear.118.180"
+name = "月桂·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 3
+sex = 2
+family = 1053
+outfit = 4180
+tint = 2458218
+need_str = 0
+need_agi = 460
+need_vit = 190
+need_spi = 0
+
+[[item]]
+id = 1119180
+key = "gear.119.180"
+name = "月桂·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 3
+sex = 2
+family = 1054
+outfit = 4180
+tint = 2458218
+need_str = 0
+need_agi = 460
+need_vit = 190
+need_spi = 0
+
+[[item]]
+id = 1120180
+key = "gear.120.180"
+name = "月桂·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 3
+sex = 2
+family = 1055
+outfit = 4180
+tint = 2458218
+need_str = 0
+need_agi = 460
+need_vit = 190
+need_spi = 0
+
+[[item]]
+id = 1116200
+key = "gear.116.200"
+name = "世界树冠·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 3
+sex = 2
+family = 1051
+outfit = 4200
+tint = 2458218
+need_str = 0
+need_agi = 510
+need_vit = 210
+need_spi = 0
+
+[[item]]
+id = 1117200
+key = "gear.117.200"
+name = "世界树冠·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 3
+sex = 2
+family = 1052
+outfit = 4200
+tint = 2458218
+need_str = 0
+need_agi = 510
+need_vit = 210
+need_spi = 0
+
+[[item]]
+id = 1118200
+key = "gear.118.200"
+name = "世界树冠·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 3
+sex = 2
+family = 1053
+outfit = 4200
+tint = 2458218
+need_str = 0
+need_agi = 510
+need_vit = 210
+need_spi = 0
+
+[[item]]
+id = 1119200
+key = "gear.119.200"
+name = "世界树冠·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 3
+sex = 2
+family = 1054
+outfit = 4200
+tint = 2458218
+need_str = 0
+need_agi = 510
+need_vit = 210
+need_spi = 0
+
+[[item]]
+id = 1120200
+key = "gear.120.200"
+name = "世界树冠·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 3
+sex = 2
+family = 1055
+outfit = 4200
+tint = 2458218
+need_str = 0
+need_agi = 510
+need_vit = 210
+need_spi = 0
+
+[[item]]
+id = 1121001
+key = "gear.121.1"
+name = "祈愿·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 4
+sex = 2
+family = 1031
+outfit = 5001
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 9
+need_spi = 13
+
+[[item]]
+id = 1122001
+key = "gear.122.1"
+name = "祈愿·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 4
+sex = 2
+family = 1032
+outfit = 5001
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 9
+need_spi = 13
+
+[[item]]
+id = 1123001
+key = "gear.123.1"
+name = "祈愿·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 4
+sex = 2
+family = 1033
+outfit = 5001
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 9
+need_spi = 13
+
+[[item]]
+id = 1124001
+key = "gear.124.1"
+name = "祈愿·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 4
+sex = 2
+family = 1034
+outfit = 5001
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 9
+need_spi = 13
+
+[[item]]
+id = 1125001
+key = "gear.125.1"
+name = "祈愿·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 4
+sex = 2
+family = 1035
+outfit = 5001
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 9
+need_spi = 13
+
+[[item]]
+id = 1121020
+key = "gear.121.20"
+name = "白烛·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 4
+sex = 2
+family = 1031
+outfit = 5020
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 28
+need_spi = 60
+
+[[item]]
+id = 1122020
+key = "gear.122.20"
+name = "白烛·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 4
+sex = 2
+family = 1032
+outfit = 5020
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 28
+need_spi = 60
+
+[[item]]
+id = 1123020
+key = "gear.123.20"
+name = "白烛·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 4
+sex = 2
+family = 1033
+outfit = 5020
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 28
+need_spi = 60
+
+[[item]]
+id = 1124020
+key = "gear.124.20"
+name = "白烛·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 4
+sex = 2
+family = 1034
+outfit = 5020
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 28
+need_spi = 60
+
+[[item]]
+id = 1125020
+key = "gear.125.20"
+name = "白烛·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 4
+sex = 2
+family = 1035
+outfit = 5020
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 28
+need_spi = 60
+
+[[item]]
+id = 1121040
+key = "gear.121.40"
+name = "圣水·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 4
+sex = 2
+family = 1031
+outfit = 5040
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 48
+need_spi = 110
+
+[[item]]
+id = 1122040
+key = "gear.122.40"
+name = "圣水·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 4
+sex = 2
+family = 1032
+outfit = 5040
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 48
+need_spi = 110
+
+[[item]]
+id = 1123040
+key = "gear.123.40"
+name = "圣水·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 4
+sex = 2
+family = 1033
+outfit = 5040
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 48
+need_spi = 110
+
+[[item]]
+id = 1124040
+key = "gear.124.40"
+name = "圣水·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 4
+sex = 2
+family = 1034
+outfit = 5040
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 48
+need_spi = 110
+
+[[item]]
+id = 1125040
+key = "gear.125.40"
+name = "圣水·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 4
+sex = 2
+family = 1035
+outfit = 5040
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 48
+need_spi = 110
+
+[[item]]
+id = 1121060
+key = "gear.121.60"
+name = "晨祷·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 4
+sex = 2
+family = 1031
+outfit = 5060
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 68
+need_spi = 160
+
+[[item]]
+id = 1122060
+key = "gear.122.60"
+name = "晨祷·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 4
+sex = 2
+family = 1032
+outfit = 5060
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 68
+need_spi = 160
+
+[[item]]
+id = 1123060
+key = "gear.123.60"
+name = "晨祷·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 4
+sex = 2
+family = 1033
+outfit = 5060
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 68
+need_spi = 160
+
+[[item]]
+id = 1124060
+key = "gear.124.60"
+name = "晨祷·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 4
+sex = 2
+family = 1034
+outfit = 5060
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 68
+need_spi = 160
+
+[[item]]
+id = 1125060
+key = "gear.125.60"
+name = "晨祷·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 4
+sex = 2
+family = 1035
+outfit = 5060
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 68
+need_spi = 160
+
+[[item]]
+id = 1121080
+key = "gear.121.80"
+name = "金穗·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 4
+sex = 2
+family = 1031
+outfit = 5080
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 88
+need_spi = 210
+
+[[item]]
+id = 1122080
+key = "gear.122.80"
+name = "金穗·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 4
+sex = 2
+family = 1032
+outfit = 5080
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 88
+need_spi = 210
+
+[[item]]
+id = 1123080
+key = "gear.123.80"
+name = "金穗·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 4
+sex = 2
+family = 1033
+outfit = 5080
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 88
+need_spi = 210
+
+[[item]]
+id = 1124080
+key = "gear.124.80"
+name = "金穗·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 4
+sex = 2
+family = 1034
+outfit = 5080
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 88
+need_spi = 210
+
+[[item]]
+id = 1125080
+key = "gear.125.80"
+name = "金穗·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 4
+sex = 2
+family = 1035
+outfit = 5080
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 88
+need_spi = 210
+
+[[item]]
+id = 1121100
+key = "gear.121.100"
+name = "浮光·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 4
+sex = 2
+family = 1031
+outfit = 5100
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1122100
+key = "gear.122.100"
+name = "浮光·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 4
+sex = 2
+family = 1032
+outfit = 5100
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1123100
+key = "gear.123.100"
+name = "浮光·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 4
+sex = 2
+family = 1033
+outfit = 5100
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1124100
+key = "gear.124.100"
+name = "浮光·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 4
+sex = 2
+family = 1034
+outfit = 5100
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1125100
+key = "gear.125.100"
+name = "浮光·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 4
+sex = 2
+family = 1035
+outfit = 5100
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1121120
+key = "gear.121.120"
+name = "礼赞·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 4
+sex = 2
+family = 1031
+outfit = 5120
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 128
+need_spi = 310
+
+[[item]]
+id = 1122120
+key = "gear.122.120"
+name = "礼赞·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 4
+sex = 2
+family = 1032
+outfit = 5120
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 128
+need_spi = 310
+
+[[item]]
+id = 1123120
+key = "gear.123.120"
+name = "礼赞·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 4
+sex = 2
+family = 1033
+outfit = 5120
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 128
+need_spi = 310
+
+[[item]]
+id = 1124120
+key = "gear.124.120"
+name = "礼赞·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 4
+sex = 2
+family = 1034
+outfit = 5120
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 128
+need_spi = 310
+
+[[item]]
+id = 1125120
+key = "gear.125.120"
+name = "礼赞·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 4
+sex = 2
+family = 1035
+outfit = 5120
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 128
+need_spi = 310
+
+[[item]]
+id = 1121140
+key = "gear.121.140"
+name = "天启·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 4
+sex = 2
+family = 1031
+outfit = 5140
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1122140
+key = "gear.122.140"
+name = "天启·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 4
+sex = 2
+family = 1032
+outfit = 5140
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1123140
+key = "gear.123.140"
+name = "天启·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 4
+sex = 2
+family = 1033
+outfit = 5140
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1124140
+key = "gear.124.140"
+name = "天启·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 4
+sex = 2
+family = 1034
+outfit = 5140
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1125140
+key = "gear.125.140"
+name = "天启·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 4
+sex = 2
+family = 1035
+outfit = 5140
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1121160
+key = "gear.121.160"
+name = "颂歌·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 4
+sex = 2
+family = 1031
+outfit = 5160
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 168
+need_spi = 410
+
+[[item]]
+id = 1122160
+key = "gear.122.160"
+name = "颂歌·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 4
+sex = 2
+family = 1032
+outfit = 5160
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 168
+need_spi = 410
+
+[[item]]
+id = 1123160
+key = "gear.123.160"
+name = "颂歌·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 4
+sex = 2
+family = 1033
+outfit = 5160
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 168
+need_spi = 410
+
+[[item]]
+id = 1124160
+key = "gear.124.160"
+name = "颂歌·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 4
+sex = 2
+family = 1034
+outfit = 5160
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 168
+need_spi = 410
+
+[[item]]
+id = 1125160
+key = "gear.125.160"
+name = "颂歌·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 4
+sex = 2
+family = 1035
+outfit = 5160
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 168
+need_spi = 410
+
+[[item]]
+id = 1121180
+key = "gear.121.180"
+name = "恩典·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 4
+sex = 2
+family = 1031
+outfit = 5180
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 188
+need_spi = 460
+
+[[item]]
+id = 1122180
+key = "gear.122.180"
+name = "恩典·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 4
+sex = 2
+family = 1032
+outfit = 5180
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 188
+need_spi = 460
+
+[[item]]
+id = 1123180
+key = "gear.123.180"
+name = "恩典·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 4
+sex = 2
+family = 1033
+outfit = 5180
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 188
+need_spi = 460
+
+[[item]]
+id = 1124180
+key = "gear.124.180"
+name = "恩典·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 4
+sex = 2
+family = 1034
+outfit = 5180
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 188
+need_spi = 460
+
+[[item]]
+id = 1125180
+key = "gear.125.180"
+name = "恩典·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 4
+sex = 2
+family = 1035
+outfit = 5180
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 188
+need_spi = 460
+
+[[item]]
+id = 1121200
+key = "gear.121.200"
+name = "长明圣堂·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 4
+sex = 2
+family = 1031
+outfit = 5200
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1122200
+key = "gear.122.200"
+name = "长明圣堂·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 4
+sex = 2
+family = 1032
+outfit = 5200
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1123200
+key = "gear.123.200"
+name = "长明圣堂·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 4
+sex = 2
+family = 1033
+outfit = 5200
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1124200
+key = "gear.124.200"
+name = "长明圣堂·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 4
+sex = 2
+family = 1034
+outfit = 5200
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1125200
+key = "gear.125.200"
+name = "长明圣堂·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 4
+sex = 2
+family = 1035
+outfit = 5200
+tint = 14656868
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1126001
+key = "gear.126.1"
+name = "行夜·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 1
+job = 5
+sex = 1
+family = 1051
+outfit = 6001
+tint = 4345960
+need_str = 12
+need_agi = 13
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127001
+key = "gear.127.1"
+name = "行夜·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 1
+job = 5
+sex = 1
+family = 1052
+outfit = 6001
+tint = 4345960
+need_str = 12
+need_agi = 13
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128001
+key = "gear.128.1"
+name = "行夜·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 1
+job = 5
+sex = 1
+family = 1053
+outfit = 6001
+tint = 4345960
+need_str = 12
+need_agi = 13
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129001
+key = "gear.129.1"
+name = "行夜·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 1
+job = 5
+sex = 1
+family = 1054
+outfit = 6001
+tint = 4345960
+need_str = 12
+need_agi = 13
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130001
+key = "gear.130.1"
+name = "行夜·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 1
+job = 5
+sex = 1
+family = 1055
+outfit = 6001
+tint = 4345960
+need_str = 12
+need_agi = 13
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126020
+key = "gear.126.20"
+name = "暗巷·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 20
+job = 5
+sex = 1
+family = 1051
+outfit = 6020
+tint = 4345960
+need_str = 31
+need_agi = 60
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127020
+key = "gear.127.20"
+name = "暗巷·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 20
+job = 5
+sex = 1
+family = 1052
+outfit = 6020
+tint = 4345960
+need_str = 31
+need_agi = 60
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128020
+key = "gear.128.20"
+name = "暗巷·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 20
+job = 5
+sex = 1
+family = 1053
+outfit = 6020
+tint = 4345960
+need_str = 31
+need_agi = 60
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129020
+key = "gear.129.20"
+name = "暗巷·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 20
+job = 5
+sex = 1
+family = 1054
+outfit = 6020
+tint = 4345960
+need_str = 31
+need_agi = 60
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130020
+key = "gear.130.20"
+name = "暗巷·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 20
+job = 5
+sex = 1
+family = 1055
+outfit = 6020
+tint = 4345960
+need_str = 31
+need_agi = 60
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126040
+key = "gear.126.40"
+name = "鸦影·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 40
+job = 5
+sex = 1
+family = 1051
+outfit = 6040
+tint = 4345960
+need_str = 51
+need_agi = 110
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127040
+key = "gear.127.40"
+name = "鸦影·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 40
+job = 5
+sex = 1
+family = 1052
+outfit = 6040
+tint = 4345960
+need_str = 51
+need_agi = 110
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128040
+key = "gear.128.40"
+name = "鸦影·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 40
+job = 5
+sex = 1
+family = 1053
+outfit = 6040
+tint = 4345960
+need_str = 51
+need_agi = 110
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129040
+key = "gear.129.40"
+name = "鸦影·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 40
+job = 5
+sex = 1
+family = 1054
+outfit = 6040
+tint = 4345960
+need_str = 51
+need_agi = 110
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130040
+key = "gear.130.40"
+name = "鸦影·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 40
+job = 5
+sex = 1
+family = 1055
+outfit = 6040
+tint = 4345960
+need_str = 51
+need_agi = 110
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126060
+key = "gear.126.60"
+name = "寂声·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 60
+job = 5
+sex = 1
+family = 1051
+outfit = 6060
+tint = 4345960
+need_str = 71
+need_agi = 160
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127060
+key = "gear.127.60"
+name = "寂声·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 60
+job = 5
+sex = 1
+family = 1052
+outfit = 6060
+tint = 4345960
+need_str = 71
+need_agi = 160
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128060
+key = "gear.128.60"
+name = "寂声·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 60
+job = 5
+sex = 1
+family = 1053
+outfit = 6060
+tint = 4345960
+need_str = 71
+need_agi = 160
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129060
+key = "gear.129.60"
+name = "寂声·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 60
+job = 5
+sex = 1
+family = 1054
+outfit = 6060
+tint = 4345960
+need_str = 71
+need_agi = 160
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130060
+key = "gear.130.60"
+name = "寂声·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 60
+job = 5
+sex = 1
+family = 1055
+outfit = 6060
+tint = 4345960
+need_str = 71
+need_agi = 160
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126080
+key = "gear.126.80"
+name = "毒牙·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 80
+job = 5
+sex = 1
+family = 1051
+outfit = 6080
+tint = 4345960
+need_str = 91
+need_agi = 210
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127080
+key = "gear.127.80"
+name = "毒牙·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 80
+job = 5
+sex = 1
+family = 1052
+outfit = 6080
+tint = 4345960
+need_str = 91
+need_agi = 210
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128080
+key = "gear.128.80"
+name = "毒牙·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 80
+job = 5
+sex = 1
+family = 1053
+outfit = 6080
+tint = 4345960
+need_str = 91
+need_agi = 210
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129080
+key = "gear.129.80"
+name = "毒牙·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 80
+job = 5
+sex = 1
+family = 1054
+outfit = 6080
+tint = 4345960
+need_str = 91
+need_agi = 210
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130080
+key = "gear.130.80"
+name = "毒牙·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 80
+job = 5
+sex = 1
+family = 1055
+outfit = 6080
+tint = 4345960
+need_str = 91
+need_agi = 210
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126100
+key = "gear.126.100"
+name = "黑潮·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 5
+sex = 1
+family = 1051
+outfit = 6100
+tint = 4345960
+need_str = 111
+need_agi = 260
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127100
+key = "gear.127.100"
+name = "黑潮·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 5
+sex = 1
+family = 1052
+outfit = 6100
+tint = 4345960
+need_str = 111
+need_agi = 260
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128100
+key = "gear.128.100"
+name = "黑潮·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 5
+sex = 1
+family = 1053
+outfit = 6100
+tint = 4345960
+need_str = 111
+need_agi = 260
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129100
+key = "gear.129.100"
+name = "黑潮·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 5
+sex = 1
+family = 1054
+outfit = 6100
+tint = 4345960
+need_str = 111
+need_agi = 260
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130100
+key = "gear.130.100"
+name = "黑潮·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 5
+sex = 1
+family = 1055
+outfit = 6100
+tint = 4345960
+need_str = 111
+need_agi = 260
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126120
+key = "gear.126.120"
+name = "无痕·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 5
+sex = 1
+family = 1051
+outfit = 6120
+tint = 4345960
+need_str = 131
+need_agi = 310
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127120
+key = "gear.127.120"
+name = "无痕·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 5
+sex = 1
+family = 1052
+outfit = 6120
+tint = 4345960
+need_str = 131
+need_agi = 310
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128120
+key = "gear.128.120"
+name = "无痕·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 5
+sex = 1
+family = 1053
+outfit = 6120
+tint = 4345960
+need_str = 131
+need_agi = 310
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129120
+key = "gear.129.120"
+name = "无痕·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 5
+sex = 1
+family = 1054
+outfit = 6120
+tint = 4345960
+need_str = 131
+need_agi = 310
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130120
+key = "gear.130.120"
+name = "无痕·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 5
+sex = 1
+family = 1055
+outfit = 6120
+tint = 4345960
+need_str = 131
+need_agi = 310
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126140
+key = "gear.126.140"
+name = "断魂·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 5
+sex = 1
+family = 1051
+outfit = 6140
+tint = 4345960
+need_str = 151
+need_agi = 360
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127140
+key = "gear.127.140"
+name = "断魂·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 5
+sex = 1
+family = 1052
+outfit = 6140
+tint = 4345960
+need_str = 151
+need_agi = 360
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128140
+key = "gear.128.140"
+name = "断魂·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 5
+sex = 1
+family = 1053
+outfit = 6140
+tint = 4345960
+need_str = 151
+need_agi = 360
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129140
+key = "gear.129.140"
+name = "断魂·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 5
+sex = 1
+family = 1054
+outfit = 6140
+tint = 4345960
+need_str = 151
+need_agi = 360
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130140
+key = "gear.130.140"
+name = "断魂·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 5
+sex = 1
+family = 1055
+outfit = 6140
+tint = 4345960
+need_str = 151
+need_agi = 360
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126160
+key = "gear.126.160"
+name = "灰烬·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 5
+sex = 1
+family = 1051
+outfit = 6160
+tint = 4345960
+need_str = 171
+need_agi = 410
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127160
+key = "gear.127.160"
+name = "灰烬·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 5
+sex = 1
+family = 1052
+outfit = 6160
+tint = 4345960
+need_str = 171
+need_agi = 410
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128160
+key = "gear.128.160"
+name = "灰烬·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 5
+sex = 1
+family = 1053
+outfit = 6160
+tint = 4345960
+need_str = 171
+need_agi = 410
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129160
+key = "gear.129.160"
+name = "灰烬·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 5
+sex = 1
+family = 1054
+outfit = 6160
+tint = 4345960
+need_str = 171
+need_agi = 410
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130160
+key = "gear.130.160"
+name = "灰烬·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 5
+sex = 1
+family = 1055
+outfit = 6160
+tint = 4345960
+need_str = 171
+need_agi = 410
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126180
+key = "gear.126.180"
+name = "终幕·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 5
+sex = 1
+family = 1051
+outfit = 6180
+tint = 4345960
+need_str = 191
+need_agi = 460
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127180
+key = "gear.127.180"
+name = "终幕·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 5
+sex = 1
+family = 1052
+outfit = 6180
+tint = 4345960
+need_str = 191
+need_agi = 460
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128180
+key = "gear.128.180"
+name = "终幕·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 5
+sex = 1
+family = 1053
+outfit = 6180
+tint = 4345960
+need_str = 191
+need_agi = 460
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129180
+key = "gear.129.180"
+name = "终幕·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 5
+sex = 1
+family = 1054
+outfit = 6180
+tint = 4345960
+need_str = 191
+need_agi = 460
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130180
+key = "gear.130.180"
+name = "终幕·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 5
+sex = 1
+family = 1055
+outfit = 6180
+tint = 4345960
+need_str = 191
+need_agi = 460
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1126200
+key = "gear.126.200"
+name = "深渊行刑·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 5
+sex = 1
+family = 1051
+outfit = 6200
+tint = 4345960
+need_str = 211
+need_agi = 510
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1127200
+key = "gear.127.200"
+name = "深渊行刑·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 5
+sex = 1
+family = 1052
+outfit = 6200
+tint = 4345960
+need_str = 211
+need_agi = 510
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1128200
+key = "gear.128.200"
+name = "深渊行刑·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 5
+sex = 1
+family = 1053
+outfit = 6200
+tint = 4345960
+need_str = 211
+need_agi = 510
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1129200
+key = "gear.129.200"
+name = "深渊行刑·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 5
+sex = 1
+family = 1054
+outfit = 6200
+tint = 4345960
+need_str = 211
+need_agi = 510
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1130200
+key = "gear.130.200"
+name = "深渊行刑·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 5
+sex = 1
+family = 1055
+outfit = 6200
+tint = 4345960
+need_str = 211
+need_agi = 510
+need_vit = 0
+need_spi = 0
+
+[[item]]
+id = 1131100
+key = "gear.131.100"
+name = "罗宾汉·绿林猎装·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 0
+sex = 0
+family = 1051
+outfit = 7100
+tint = 4289844
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1132100
+key = "gear.132.100"
+name = "罗宾汉·绿林猎装·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 0
+sex = 0
+family = 1052
+outfit = 7100
+tint = 4289844
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1133100
+key = "gear.133.100"
+name = "罗宾汉·绿林猎装·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 0
+sex = 0
+family = 1053
+outfit = 7100
+tint = 4289844
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1134100
+key = "gear.134.100"
+name = "罗宾汉·绿林猎装·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 0
+sex = 0
+family = 1054
+outfit = 7100
+tint = 4289844
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1135100
+key = "gear.135.100"
+name = "罗宾汉·绿林猎装·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 0
+sex = 0
+family = 1055
+outfit = 7100
+tint = 4289844
+need_str = 0
+need_agi = 260
+need_vit = 110
+need_spi = 0
+
+[[item]]
+id = 1136100
+key = "gear.136.100"
+name = "南丁格尔·白灯礼服·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 100
+job = 0
+sex = 0
+family = 1031
+outfit = 8100
+tint = 15328212
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1137100
+key = "gear.137.100"
+name = "南丁格尔·白灯礼服·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 100
+job = 0
+sex = 0
+family = 1032
+outfit = 8100
+tint = 15328212
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1138100
+key = "gear.138.100"
+name = "南丁格尔·白灯礼服·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 100
+job = 0
+sex = 0
+family = 1033
+outfit = 8100
+tint = 15328212
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1139100
+key = "gear.139.100"
+name = "南丁格尔·白灯礼服·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 100
+job = 0
+sex = 0
+family = 1034
+outfit = 8100
+tint = 15328212
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1140100
+key = "gear.140.100"
+name = "南丁格尔·白灯礼服·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 100
+job = 0
+sex = 0
+family = 1035
+outfit = 8100
+tint = 15328212
+need_str = 0
+need_agi = 0
+need_vit = 108
+need_spi = 260
+
+[[item]]
+id = 1141120
+key = "gear.141.120"
+name = "柏拉图·星图长衣·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 0
+sex = 0
+family = 1031
+outfit = 9120
+tint = 5211323
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1142120
+key = "gear.142.120"
+name = "柏拉图·星图长衣·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 0
+sex = 0
+family = 1032
+outfit = 9120
+tint = 5211323
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1143120
+key = "gear.143.120"
+name = "柏拉图·星图长衣·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 0
+sex = 0
+family = 1033
+outfit = 9120
+tint = 5211323
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1144120
+key = "gear.144.120"
+name = "柏拉图·星图长衣·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 0
+sex = 0
+family = 1034
+outfit = 9120
+tint = 5211323
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1145120
+key = "gear.145.120"
+name = "柏拉图·星图长衣·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 0
+sex = 0
+family = 1035
+outfit = 9120
+tint = 5211323
+need_str = 0
+need_agi = 127
+need_vit = 0
+need_spi = 310
+
+[[item]]
+id = 1146120
+key = "gear.146.120"
+name = "卡蒙斯·雷羽战装·兜帽"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 120
+job = 0
+sex = 0
+family = 1051
+outfit = 10120
+tint = 4966085
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1147120
+key = "gear.147.120"
+name = "卡蒙斯·雷羽战装·皮甲"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 120
+job = 0
+sex = 0
+family = 1052
+outfit = 10120
+tint = 4966085
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1148120
+key = "gear.148.120"
+name = "卡蒙斯·雷羽战装·手套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 120
+job = 0
+sex = 0
+family = 1053
+outfit = 10120
+tint = 4966085
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1149120
+key = "gear.149.120"
+name = "卡蒙斯·雷羽战装·护腿"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 120
+job = 0
+sex = 0
+family = 1054
+outfit = 10120
+tint = 4966085
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1150120
+key = "gear.150.120"
+name = "卡蒙斯·雷羽战装·长靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 120
+job = 0
+sex = 0
+family = 1055
+outfit = 10120
+tint = 4966085
+need_str = 0
+need_agi = 310
+need_vit = 130
+need_spi = 0
+
+[[item]]
+id = 1151140
+key = "gear.151.140"
+name = "史黛拉·霍华德·冰光羽衣·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 0
+sex = 0
+family = 1031
+outfit = 11140
+tint = 7785451
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1152140
+key = "gear.152.140"
+name = "史黛拉·霍华德·冰光羽衣·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 0
+sex = 0
+family = 1032
+outfit = 11140
+tint = 7785451
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1153140
+key = "gear.153.140"
+name = "史黛拉·霍华德·冰光羽衣·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 0
+sex = 0
+family = 1033
+outfit = 11140
+tint = 7785451
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1154140
+key = "gear.154.140"
+name = "史黛拉·霍华德·冰光羽衣·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 0
+sex = 0
+family = 1034
+outfit = 11140
+tint = 7785451
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1155140
+key = "gear.155.140"
+name = "史黛拉·霍华德·冰光羽衣·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 0
+sex = 0
+family = 1035
+outfit = 11140
+tint = 7785451
+need_str = 0
+need_agi = 147
+need_vit = 0
+need_spi = 360
+
+[[item]]
+id = 1156140
+key = "gear.156.140"
+name = "赵灵儿·莲池仙衣·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 140
+job = 0
+sex = 0
+family = 1031
+outfit = 12140
+tint = 8770735
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1157140
+key = "gear.157.140"
+name = "赵灵儿·莲池仙衣·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 140
+job = 0
+sex = 0
+family = 1032
+outfit = 12140
+tint = 8770735
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1158140
+key = "gear.158.140"
+name = "赵灵儿·莲池仙衣·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 140
+job = 0
+sex = 0
+family = 1033
+outfit = 12140
+tint = 8770735
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1159140
+key = "gear.159.140"
+name = "赵灵儿·莲池仙衣·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 140
+job = 0
+sex = 0
+family = 1034
+outfit = 12140
+tint = 8770735
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1160140
+key = "gear.160.140"
+name = "赵灵儿·莲池仙衣·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 140
+job = 0
+sex = 0
+family = 1035
+outfit = 12140
+tint = 8770735
+need_str = 0
+need_agi = 0
+need_vit = 148
+need_spi = 360
+
+[[item]]
+id = 1161160
+key = "gear.161.160"
+name = "甘道夫·灰旅法袍·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 0
+sex = 0
+family = 1031
+outfit = 13160
+tint = 9607073
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1162160
+key = "gear.162.160"
+name = "甘道夫·灰旅法袍·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 0
+sex = 0
+family = 1032
+outfit = 13160
+tint = 9607073
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1163160
+key = "gear.163.160"
+name = "甘道夫·灰旅法袍·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 0
+sex = 0
+family = 1033
+outfit = 13160
+tint = 9607073
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1164160
+key = "gear.164.160"
+name = "甘道夫·灰旅法袍·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 0
+sex = 0
+family = 1034
+outfit = 13160
+tint = 9607073
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1165160
+key = "gear.165.160"
+name = "甘道夫·灰旅法袍·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 0
+sex = 0
+family = 1035
+outfit = 13160
+tint = 9607073
+need_str = 0
+need_agi = 167
+need_vit = 0
+need_spi = 410
+
+[[item]]
+id = 1166160
+key = "gear.166.160"
+name = "拉丝媞雅拉·月白剑装·战盔"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 160
+job = 0
+sex = 0
+family = 1041
+outfit = 14160
+tint = 11257582
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1167160
+key = "gear.167.160"
+name = "拉丝媞雅拉·月白剑装·胸铠"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 160
+job = 0
+sex = 0
+family = 1042
+outfit = 14160
+tint = 11257582
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1168160
+key = "gear.168.160"
+name = "拉丝媞雅拉·月白剑装·护手"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 160
+job = 0
+sex = 0
+family = 1043
+outfit = 14160
+tint = 11257582
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1169160
+key = "gear.169.160"
+name = "拉丝媞雅拉·月白剑装·腿铠"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 160
+job = 0
+sex = 0
+family = 1044
+outfit = 14160
+tint = 11257582
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1170160
+key = "gear.170.160"
+name = "拉丝媞雅拉·月白剑装·战靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 160
+job = 0
+sex = 0
+family = 1045
+outfit = 14160
+tint = 11257582
+need_str = 409
+need_agi = 0
+need_vit = 172
+need_spi = 0
+
+[[item]]
+id = 1171180
+key = "gear.171.180"
+name = "阿库娅·潮歌法衣·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 180
+job = 0
+sex = 0
+family = 1031
+outfit = 15180
+tint = 3707883
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1172180
+key = "gear.172.180"
+name = "阿库娅·潮歌法衣·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 180
+job = 0
+sex = 0
+family = 1032
+outfit = 15180
+tint = 3707883
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1173180
+key = "gear.173.180"
+name = "阿库娅·潮歌法衣·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 180
+job = 0
+sex = 0
+family = 1033
+outfit = 15180
+tint = 3707883
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1174180
+key = "gear.174.180"
+name = "阿库娅·潮歌法衣·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 180
+job = 0
+sex = 0
+family = 1034
+outfit = 15180
+tint = 3707883
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1175180
+key = "gear.175.180"
+name = "阿库娅·潮歌法衣·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 180
+job = 0
+sex = 0
+family = 1035
+outfit = 15180
+tint = 3707883
+need_str = 0
+need_agi = 187
+need_vit = 0
+need_spi = 460
+
+[[item]]
+id = 1176200
+key = "gear.176.200"
+name = "厄里斯·金秤祭服·冠冕"
+kind = 1
+stack = 1
+slot = 3
+req_lv = 200
+job = 0
+sex = 0
+family = 1031
+outfit = 16200
+tint = 13142476
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1177200
+key = "gear.177.200"
+name = "厄里斯·金秤祭服·长袍"
+kind = 1
+stack = 1
+slot = 4
+req_lv = 200
+job = 0
+sex = 0
+family = 1032
+outfit = 16200
+tint = 13142476
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1178200
+key = "gear.178.200"
+name = "厄里斯·金秤祭服·袖套"
+kind = 1
+stack = 1
+slot = 5
+req_lv = 200
+job = 0
+sex = 0
+family = 1033
+outfit = 16200
+tint = 13142476
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1179200
+key = "gear.179.200"
+name = "厄里斯·金秤祭服·裙甲"
+kind = 1
+stack = 1
+slot = 6
+req_lv = 200
+job = 0
+sex = 0
+family = 1034
+outfit = 16200
+tint = 13142476
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1180200
+key = "gear.180.200"
+name = "厄里斯·金秤祭服·软靴"
+kind = 1
+stack = 1
+slot = 7
+req_lv = 200
+job = 0
+sex = 0
+family = 1035
+outfit = 16200
+tint = 13142476
+need_str = 0
+need_agi = 0
+need_vit = 208
+need_spi = 510
+
+[[item]]
+id = 1201045
+key = "gear.201.45"
+name = "铜羽长弓"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 45
+job = 3
+sex = 0
+family = 1002
+outfit = 0
+tint = 10319155
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "弓卫"
+effect = "穿风"
+
+[[item]]
+id = 1202068
+key = "gear.202.68"
+name = "霜墙盾"
+kind = 1
+stack = 1
+slot = 2
+req_lv = 68
+job = 1
+sex = 0
+family = 1011
+outfit = 0
+tint = 6473452
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "冰卫"
+effect = "霜爆"
+
+[[item]]
+id = 1203093
+key = "gear.203.93"
+name = "折光杖"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 93
+job = 2
+sex = 0
+family = 1003
+outfit = 0
+tint = 12288237
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "镜术士"
+effect = "折光"
+
+[[item]]
+id = 1204108
+key = "gear.204.108"
+name = "炉心重剑"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 108
+job = 1
+sex = 0
+family = 1021
+outfit = 0
+tint = 15557939
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "炉卫"
+effect = "熔火"
+
+[[item]]
+id = 1205124
+key = "gear.205.124"
+name = "潮枝弩"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 124
+job = 3
+sex = 0
+family = 1022
+outfit = 0
+tint = 2734810
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "珊瑚弓"
+effect = "潮涌"
+
+[[item]]
+id = 1206140
+key = "gear.206.140"
+name = "深潮权杖"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 140
+job = 4
+sex = 0
+family = 1004
+outfit = 0
+tint = 6133229
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "神官"
+effect = "涟漪"
+
+[[item]]
+id = 1207160
+key = "gear.207.160"
+name = "赤焰法杖"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 160
+job = 2
+sex = 0
+family = 1003
+outfit = 0
+tint = 16746545
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "火巫"
+effect = "焚风"
+
+[[item]]
+id = 1208165
+key = "gear.208.165"
+name = "熔岩塔盾"
+kind = 1
+stack = 1
+slot = 2
+req_lv = 165
+job = 1
+sex = 0
+family = 1011
+outfit = 0
+tint = 13520418
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "熔卫"
+effect = "熔火"
+
+[[item]]
+id = 1209180
+key = "gear.209.180"
+name = "夜幕大盾"
+kind = 1
+stack = 1
+slot = 2
+req_lv = 180
+job = 1
+sex = 0
+family = 1011
+outfit = 0
+tint = 6448568
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "盾卫"
+effect = "暗蚀"
+
+[[item]]
+id = 1210195
+key = "gear.210.195"
+name = "玄铁长剑"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 195
+job = 1
+sex = 0
+family = 1001
+outfit = 0
+tint = 9456339
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "黑卫"
+effect = "黑炎"
+
+[[item]]
+id = 1211197
+key = "gear.211.197"
+name = "影缝匕首"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 197
+job = 5
+sex = 0
+family = 1005
+outfit = 0
+tint = 9970272
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "暗影"
+effect = "裂影"
+
+[[item]]
+id = 1212200
+key = "gear.212.200"
+name = "禁军仪剑"
+kind = 1
+stack = 1
+slot = 1
+req_lv = 200
+job = 1
+sex = 0
+family = 1001
+outfit = 0
+tint = 16432976
+need_str = 0
+need_agi = 0
+need_vit = 0
+need_spi = 0
+source = "禁军"
+effect = "天罚"

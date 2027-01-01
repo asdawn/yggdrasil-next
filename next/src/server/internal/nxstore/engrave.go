@@ -3,6 +3,7 @@ package nxstore
 import (
 	"database/sql"
 	"errors"
+	"reliquia/server/internal/next/attire"
 
 	"reliquia/server/internal/dataspec"
 )
@@ -66,7 +67,7 @@ func (d *DB) Engrave(cid int64, op Etch, rules dataspec.NextRuneRules) (int64, e
 	if err != nil {
 		return 0, err
 	}
-	if grade > 1 || (dur <= 0 && tpl != 1090001) || tpl < 1001001 || tpl > 1090001 {
+	if grade > 1 && tpl != 1090001 || (dur <= 0 && tpl != 1090001) || tpl < 1001001 || (tpl > 1090001 && !attire.Has(tpl)) {
 		return 0, ErrUnmet
 	}
 	powder := rules.Rule.Powder

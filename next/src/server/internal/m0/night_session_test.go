@@ -293,16 +293,23 @@ func TestNightPartyCoinSplit(t *testing.T) {
 	if before, err := db.Coin(cidA); err != nil || before != 0 {
 		t.Fatalf("killer was credited before picking up: %d %v", before, err)
 	}
-	if list.ID != wire.MsgGroundList {
-		list = waitID(t, a, wire.MsgGroundList)
-	}
+	// A previous kill may have left only an item. Wait for the coin projection
+	// if it did not arrive before the killing blow.
 	var id, rev int64
 	var amount int
-	for i := byte(0); i < fieldU8(t, list.Body, 3); i++ {
-		var tpl, x, y int
-		if _, err := fmt.Sscanf(fieldStr(t, list.Body, 4+i), "%d,%d,%d,%d,%d,%d", &id, &rev, &tpl, &x, &y, &amount); err == nil && tpl == 0 {
-			break
+coins:
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); {
+		if list.ID != wire.MsgGroundList {
+			list = waitID(t, a, wire.MsgGroundList)
 		}
+		for i := byte(0); i < fieldU8(t, list.Body, 3); i++ {
+			var tpl, x, y int
+			if _, err := fmt.Sscanf(fieldStr(t, list.Body, 4+i), "%d,%d,%d,%d,%d,%d", &id, &rev, &tpl, &x, &y, &amount); err == nil && tpl == 0 && amount > 0 {
+				break coins
+			}
+		}
+		list.ID = 0
+		id, amount = 0, 0
 	}
 	if amount != 60 || id == 0 {
 		t.Fatal("missing killer's share", amount)

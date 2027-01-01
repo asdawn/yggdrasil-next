@@ -21,11 +21,13 @@ type partyBlessing struct {
 // Match field damage timing. A miss, later segment, road or private room
 // must never turn into a party-wide heal.
 func (a *actor) blessingFor(skill int, power strikePower) *partyBlessing {
-	if a.job != 4 || a.climb != nil || a.hp <= 0 {
+	if (a.job != 4 && !(skill == 207 && a.legend == 35)) || a.climb != nil || a.hp <= 0 {
 		return nil
 	}
 	b := &partyBlessing{source: a.cid, zone: a.zoneKey, x: a.x, y: a.y, mastery: power.mastery}
 	switch skill {
+	case 207:
+		b.heal = 12
 	case 402:
 		b.heal, b.shield = 2, 5
 	case 403:
@@ -38,6 +40,9 @@ func (a *actor) blessingFor(skill int, power strikePower) *partyBlessing {
 		b.heal, b.shield = 2+2*power.spent, 5
 	default:
 		return nil
+	}
+	if a.legend == 38 && waterSpell(skill) {
+		b.heal *= 2
 	}
 	// Reserve at most one assist. Settlement cancels it when the caster
 	// already gained a point from self-healing after kill recovery.
@@ -161,6 +166,8 @@ func (a *actor) fieldRecovery(mobLevel int, elite bool) {
 func (a *actor) rally(skill, now, targets int, power strikePower) {
 	// Only the first effective hit of a cast grants resources.
 	switch skill {
+	case 207:
+		a.hp = min(a.maxHP, a.hp+power.mastery.apply(a.maxHP*12/100))
 	case heroParrySkill:
 		if a.heroField() && a.knows(heroParrySkill) {
 			a.parryUntil = now + parryTicks
@@ -180,6 +187,9 @@ func (a *actor) rally(skill, now, targets int, power strikePower) {
 		}
 		if skill == 403 {
 			a.mp = min(a.maxMP, a.mp+a.maxMP/30)
+		}
+		if a.legend == 38 && waterSpell(skill) {
+			heal *= 2
 		}
 		before := a.hp
 		a.hp = min(a.maxHP, a.hp+power.mastery.apply(a.maxHP*heal/100))

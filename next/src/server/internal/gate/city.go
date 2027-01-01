@@ -886,6 +886,10 @@ func (n *nxConn) writeAxes() {
 			b.U32(19, uint32(before))
 			b.U8(20, byte(main))
 			b.U8(21, byte(n.act.attackPercent()))
+			o := n.act.gearStats
+			for j, v := range []int{n.act.luckScale(o.luck), o.suit.Bonus(), o.steal, o.life, o.mana, o.reduce, o.reflect, o.stun} {
+				b.U8(byte(22+j), byte(v))
+			}
 		}
 		out, _ := b.Bytes()
 		n.write(wire.MsgAxes, out)
@@ -904,6 +908,9 @@ func entityBody(a *actor, page int, seat directory.Seat, formation bool) []byte 
 	}
 	b.U8(8, 1)
 	b.U32(9, uint32(seat.Job))
+	if seat.Outfit.Legend != 0 {
+		b.U8(34, seat.Outfit.Legend)
+	}
 	_ = b.Str(10, seat.Name)
 	b.U16(11, uint16(seat.X*4+2))
 	b.U16(12, uint16(seat.Y*4+2))
@@ -1000,8 +1007,8 @@ func cellBody(b *wire.Builder, a *actor, page int, h nxstore.Holding) []byte {
 	if h.Addition > 0 {
 		b.U8(31, byte(h.Addition))
 	}
-	if h.Blessing > 0 {
-		b.U8(32, byte(h.Blessing))
+	if traits := traitsFor(h).packed(); traits != 0 {
+		b.U32(34, traits)
 	}
 	if unit := resaleUnit(h); unit > 0 {
 		b.U32(33, uint32(unit))

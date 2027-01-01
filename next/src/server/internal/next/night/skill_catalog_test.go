@@ -24,7 +24,7 @@ func TestFieldSkillCatalog(t *testing.T) {
 			}
 		}
 	}
-	for _, id := range []int{-1, 0, 100, 107, 701, 9000, 9007} {
+	for _, id := range []int{-1, 0, 100, 107, 701, 9000, 9008} {
 		if _, ok := SkillOf(id); ok {
 			t.Fatal("unexpected skill", id)
 		}

@@ -229,8 +229,8 @@ func helloOffer(t *testing.T, c net.Conn, offered uint32) []byte {
 		t.Fatalf("启用能力 %d", fieldU32(t, ready.Body, 4))
 	}
 	if _, present := fieldMap(t, ready.Body)[23]; contract.SupportsSatchel(want) {
-		if !present || fieldU8(t, ready.Body, 23) != 3 {
-			t.Fatal("missing swap and tidy-claim flags")
+		if !present || fieldU8(t, ready.Body, 23) != 1 {
+			t.Fatal("expected manual swap only")
 		}
 	} else if present {
 		t.Fatal("unexpected satchel flags")

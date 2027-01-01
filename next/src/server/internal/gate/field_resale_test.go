@@ -10,7 +10,7 @@ import (
 
 func TestFieldResaleTable(t *testing.T) {
 	h := nxstore.Holding{Tpl: 1064067, Container: nxstore.BoxBag, Grade: 2, Qty: 1, Dur: 1000, MaxDur: 1000}
-	for _, tc := range []struct{ dur, pay int }{{1000, 700}, {999, 699}, {500, 525}, {1, 350}, {0, 350}} {
+	for _, tc := range []struct{ dur, pay int }{{1000, 1390}, {999, 1389}, {500, 1042}, {1, 695}, {0, 695}} {
 		h.Dur = tc.dur
 		if pay, ok := fieldResale(h); !ok || pay != tc.pay {
 			t.Fatal("cold cloak", tc, pay, ok)
@@ -44,7 +44,7 @@ func TestFieldResaleTable(t *testing.T) {
 				h.Grade = q
 				allowed := (q == 1 && family != 1064) || (q == 2 && family >= 1031)
 				amount, ok := fieldResale(h)
-				if ok != allowed || ok && amount != 30+10*level {
+				if ok != allowed || ok && amount != 50+20*level {
 					t.Fatal("eligibility", h, amount, allowed)
 				}
 			}
@@ -59,7 +59,7 @@ func TestFieldResaleTable(t *testing.T) {
 				h.Dur = dur
 				fee, ok := repairFee(h)
 				pay, buy := fieldResale(h)
-				if !ok || !buy || int64(30+10*lv-pay) > fee {
+				if !ok || !buy || int64(50+20*lv-pay) > fee {
 					t.Fatal("repair profit", h, fee, pay)
 				}
 			}
@@ -154,7 +154,7 @@ func TestFieldResaleQuote(t *testing.T) {
 	}
 	n.onPrice(sellPriceRequest(a, cloak.IID, cloak.Rev, 2))
 	reject(contract.CodeClosed)
-	body := quote(cloak, cloak.Rev, 700)
+	body := quote(cloak, cloak.Rev, 1390)
 	a.x = 10
 	n.onConfirm(body)
 	reject(contract.CodeRange)
@@ -165,15 +165,15 @@ func TestFieldResaleQuote(t *testing.T) {
 	n.onConfirm(body)
 	reject(contract.CodeRevision)
 	cloak, _ = n.holding(cloak.IID)
-	sell(cloak, cloak.Rev, 525)
+	sell(cloak, cloak.Rev, 1042)
 	for _, row := range [][2]int{{1012055, 1}, {1031021, 2}, {1041112, 1}, {1055121, 2}, {1061100, 2}, {1062100, 1}} {
 		h := give(row[0], row[1], 0)
-		sell(h, h.Rev, int64(30+10*(h.Tpl%1000)))
+		sell(h, h.Rev, int64(50+20*(h.Tpl%1000)))
 	}
 	// Neither a previous new-style sale nor a missing training bit can
 	// change the echoed revision of a classic potion or main hand quote.
 	n.offered &^= contract.BitTraining
-	sell(give(1003030, 4, 0), 0, 330)
+	sell(give(1003030, 4, 0), 0, 650)
 	sell(give(2100002, 0, 0), 0, 100)
 	n.offered |= contract.BitTraining
 	bound := give(1064050, 2, nxstore.BindStarter)
@@ -184,7 +184,7 @@ func TestFieldResaleQuote(t *testing.T) {
 	reject(contract.CodeClosed)
 	ring := give(1061001, 1, 0)
 	before := a.coins
-	body = quote(ring, ring.Rev, 40)
+	body = quote(ring, ring.Rev, 70)
 	// Simulate an in-flight request from the old connection after the
 	// directory switches ownership but before the previous actor detaches.
 	out, err := s.dir.Select(n.aid, a.cid, 0, true, 3)

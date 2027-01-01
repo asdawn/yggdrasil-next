@@ -2,6 +2,7 @@ package nxstore
 
 import (
 	"errors"
+	"reliquia/server/internal/next/attire"
 
 	"reliquia/server/internal/next/satchel"
 )
@@ -12,14 +13,14 @@ func MatchingHands(main, off int) bool {
 	if main%1000 < 1 || main%1000 > 200 || off%1000 < 1 || off%1000 > 200 {
 		return false
 	}
-	family := main / 1000
+	family := attire.Family(main)
 	if main == 1090001 {
 		family = 1001
 	}
 	if main == SpineBow || family == 1022 || family == 1023 {
 		family = 1002
 	}
-	return family >= 1001 && family <= 1006 && off/1000 == family+10
+	return family >= 1001 && family <= 1006 && attire.Family(off) == family+10
 }
 
 type handPair struct {

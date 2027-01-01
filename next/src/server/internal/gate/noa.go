@@ -2,6 +2,7 @@ package gate
 
 import (
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/next/attire"
 	"reliquia/server/internal/next/night"
 	"reliquia/server/internal/next/progress"
 	"reliquia/server/internal/nxstore"
@@ -180,7 +181,7 @@ func (a *actor) replacementFamily() int {
 	if a.mainTemplate == nxstore.SpineBow {
 		return 23
 	}
-	return a.mainTemplate/1000 - 1000
+	return attire.Family(a.mainTemplate) - 1000
 }
 
 // The old job still identifies the original combat school and appearance.
@@ -194,7 +195,17 @@ func (a *actor) naked(level int) (progress.Axes, bool) {
 }
 
 func (a *actor) wearer() nxstore.Wearer {
-	return nxstore.Wearer{Job: a.job, Level: a.level, Jobless: a.jobless()}
+	stats, _ := a.naked(a.level)
+	eff, _, _ := progress.Effective(a.invested, a.level)
+	for i := range stats {
+		stats[i] += eff[i]
+	}
+	// Stella uses the regular mage line, which only has one outfit profile.
+	profileSex := a.sex
+	if a.legend == 35 && a.job == 2 {
+		profileSex = 1
+	}
+	return nxstore.Wearer{Job: a.job, Level: a.level, Sex: profileSex, Stats: stats, Jobless: a.jobless()}
 }
 
 func (a *actor) equipJob(tpl int) int {

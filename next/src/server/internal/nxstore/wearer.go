@@ -1,10 +1,13 @@
 package nxstore
 
+import "reliquia/server/internal/next/attire"
+
 // Wearer records the actor state under the connection lock. Item identity,
 // template and destination slot are resolved in the move transaction.
 type Wearer struct {
-	Job, Level int
-	Jobless    bool
+	Job, Level, Sex int
+	Stats           [4]int
+	Jobless         bool
 }
 
 // GearJob is the equipment school, not the identity used for skills or XP.
@@ -30,7 +33,7 @@ func WeaponInfo(tpl int) (job, lv int, ok bool) {
 	if tpl == SpineBow {
 		return 3, 40, true
 	}
-	k, lv := (tpl-1000000)/1000, tpl%1000
+	k, lv := attire.Family(tpl)-1000, tpl%1000
 	if k >= 21 && k <= 23 && lv >= 1 && lv <= 200 {
 		return [...]int{1, 3, 3}[k-21], lv, true
 	}
@@ -50,6 +53,17 @@ func (w Wearer) CanEquip(tpl, slot int) bool {
 	family, lv := tpl/1000, tpl%1000
 	if lv < 1 || lv > 200 || lv > level {
 		return false
+	}
+	if p, ok := attire.Get(tpl); ok {
+		if slot != p.Slot || (p.Job != 0 && p.Job != job) || (p.Sex != 0 && p.Sex != w.Sex) {
+			return false
+		}
+		for i, v := range p.Need {
+			if w.Stats[i] < v {
+				return false
+			}
+		}
+		return true
 	}
 	if required, _, weapon := WeaponInfo(tpl); weapon {
 		return slot == 1 && required == job

@@ -41,6 +41,7 @@ func migrateBag(db *sql.DB) error {
 		"jewel1":    "INTEGER NOT NULL DEFAULT 0",
 		"jewel2":    "INTEGER NOT NULL DEFAULT 0",
 		"addition":  "INTEGER NOT NULL DEFAULT 0",
+		"plain":     "INTEGER NOT NULL DEFAULT 0",
 		"blessing":  "INTEGER NOT NULL DEFAULT 0",
 	}); err != nil {
 		return err
@@ -49,6 +50,9 @@ func migrateBag(db *sql.DB) error {
 		return err
 	}
 	// Former drops had both fields unset. Never reset wear on existing gear.
+	if _, err := db.Exec("UPDATE holding SET grade=5 WHERE tpl=1090001 AND grade=0"); err != nil {
+		return err
+	}
 	if _, err := db.Exec(`UPDATE holding SET dur=1000,max_dur=1000 WHERE max_dur=0 AND dur=0 AND tpl BETWEEN 1001001 AND 1089999 AND tpl NOT IN (1071001,1072001)`); err != nil {
 		return err
 	}
@@ -233,7 +237,7 @@ func (d *DB) addPurchase(tx *sql.Tx, cid int64, tpl, qty int) error {
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec("INSERT INTO holding(iid,cid,tpl,slot,rev,bind,container,qty,dur,max_dur,grade) VALUES(?,?,?,?,1,0,?,1,1000,1000,1)", iid, cid, tpl, slot, BoxBag)
+		_, err = tx.Exec("INSERT INTO holding(iid,cid,tpl,slot,rev,bind,container,qty,dur,max_dur,grade,plain) VALUES(?,?,?,?,1,0,?,1,1000,1000,1,1)", iid, cid, tpl, slot, BoxBag)
 		return err
 	}
 	bind := 0

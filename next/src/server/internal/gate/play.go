@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"reliquia/server/internal/next/attire"
 	"slices"
 	"sort"
 	"time"
@@ -39,102 +40,105 @@ const (
 )
 
 type actor struct {
-	maze                                 mazeVisit
-	reportedNoa                          noaReport
-	mazeRev                              uint64
-	rescue                               rescueViewer
-	mobOrigin                            [2]int
-	mobSerial                            uint32
-	layer                                byte
-	escortUntil                          uint64
-	road                                 road.Progress
-	lastMobView                          uint32
-	lastMobZone                          string
-	lastMobScene                         uint32
-	lastMobPage                          *mobPage
-	lastRespawn                          map[uint32]respawnStamp
-	lastGround                           *groundList
-	groundCheck                          uint64
-	groundScan                           groundScan
-	groundUntil                          int64
-	nextSpaceHint                        uint64
-	weaponBonus, mainTemplate            int
-	hands                                nxstore.CastHands
-	offhand                              handBonus
-	accessories                          accessoryBonus
-	runes                                inscription
-	gearArmour, wardReady, wardUntil     int
-	rallyReady                           int
-	outfit                               directory.Outfit
-	peerRefresh                          bool
-	wearableArmour                       bool
-	satchel                              bool
-	starterPending                       bool
-	cid                                  int64
-	scene                                uint32
-	eid                                  uint32
-	name                                 string
-	job                                  int
-	advances, charge, barrier, lastSkill int
-	sheath                               sheathShield
-	focus                                night.Focus
-	focusNext                            int
-	climb                                *towerRun
-	sex                                  int
-	level                                int
-	charRev                              int64
-	training                             progress.Training
-	x                                    int
-	y                                    int
-	board                                int
-	coins                                int64
-	walletRev                            int64
-	bagRev                               int64
-	lockerTotal                          int
-	reportedSkills                       skillReport
-	wear                                 wearReport
-	wearNoticeBatch                      uint32
-	invested                             progress.Axes
-	path                                 []moveStep
-	stepOffset                           uint16
-	walking                              bool
-	stepTicks                            byte
-	acc                                  int
-	critTick                             int // authoritative impact, independent of client command sequence
-	seq                                  uint32
-	batch                                uint32
-	view                                 int64
-	maxHP                                int
-	maxMP                                int
-	quote                                int64
-	quoteRev                             int64
-	quoteItemRev                         int64
-	quoteSaleRev                         int64
-	quoteAtSmith                         bool
-	quoteGuard                           *nxstore.GuardQuote
-	quoteAxes                            *axisPreview
-	quoteWallet                          int64
-	quoteReq                             uint32
-	settledQuote                         int64
-	returns                              uint32
-	moveRevision                         uint32
-	pin                                  starPin
-	parryUntil                           int
-	partyNext                            uint64
-	partyView                            []memberNote
-	notedHP, notedMaxHP                  int
-	quoteUntil                           int64
-	quoteKind                            byte
-	quoteObj                             int64
-	quoteQty                             int
-	quoteTotal                           int64
-	mapKey                               string
-	zoneKey                              string
-	hp                                   int
-	mp                                   int
-	arm                                  int
-	swing                                night.Swing
-	castNext                             int
+	legend, flashUntil, downUntil, overkill int
+	maze                                    mazeVisit
+	reportedNoa                             noaReport
+	mazeRev                                 uint64
+	rescue                                  rescueViewer
+	mobOrigin                               [2]int
+	mobSerial                               uint32
+	layer                                   byte
+	escortUntil                             uint64
+	road                                    road.Progress
+	lastMobView                             uint32
+	lastMobZone                             string
+	lastMobScene                            uint32
+	lastMobPage                             *mobPage
+	lastRespawn                             map[uint32]respawnStamp
+	lastGround                              *groundList
+	groundCheck                             uint64
+	groundScan                              groundScan
+	groundUntil                             int64
+	nextSpaceHint                           uint64
+	weaponBonus, mainTemplate               int
+	hands                                   nxstore.CastHands
+	offhand                                 handBonus
+	accessories                             accessoryBonus
+	runes                                   inscription
+	gearStats                               outfitBonus
+	gearPulse                               int
+	gearArmour, wardReady, wardUntil        int
+	rallyReady                              int
+	outfit                                  directory.Outfit
+	peerRefresh                             bool
+	wearableArmour                          bool
+	satchel                                 bool
+	starterPending                          bool
+	cid                                     int64
+	scene                                   uint32
+	eid                                     uint32
+	name                                    string
+	job                                     int
+	advances, charge, barrier, lastSkill    int
+	sheath                                  sheathShield
+	focus                                   night.Focus
+	focusNext                               int
+	climb                                   *towerRun
+	sex                                     int
+	level                                   int
+	charRev                                 int64
+	training                                progress.Training
+	x                                       int
+	y                                       int
+	board                                   int
+	coins                                   int64
+	walletRev                               int64
+	bagRev                                  int64
+	lockerTotal                             int
+	reportedSkills                          skillReport
+	wear                                    wearReport
+	wearNoticeBatch                         uint32
+	invested                                progress.Axes
+	path                                    []moveStep
+	stepOffset                              uint16
+	walking                                 bool
+	stepTicks                               byte
+	acc                                     int
+	critTick                                int // authoritative impact, independent of client command sequence
+	seq                                     uint32
+	batch                                   uint32
+	view                                    int64
+	maxHP                                   int
+	maxMP                                   int
+	quote                                   int64
+	quoteRev                                int64
+	quoteItemRev                            int64
+	quoteSaleRev                            int64
+	quoteAtSmith                            bool
+	quoteGuard                              *nxstore.GuardQuote
+	quoteAxes                               *axisPreview
+	quoteWallet                             int64
+	quoteReq                                uint32
+	settledQuote                            int64
+	returns                                 uint32
+	moveRevision                            uint32
+	pin                                     starPin
+	parryUntil                              int
+	partyNext                               uint64
+	partyView                               []memberNote
+	notedHP, notedMaxHP                     int
+	quoteUntil                              int64
+	quoteKind                               byte
+	quoteObj                                int64
+	quoteQty                                int
+	quoteTotal                              int64
+	mapKey                                  string
+	zoneKey                                 string
+	hp                                      int
+	mp                                      int
+	arm                                     int
+	swing                                   night.Swing
+	castNext                                int
 	// 前摇与伤害段（V06/01）：casting 是尚未提交的前摇，segs 是已提交、
 	// 等待落地的伤害段。扣蓝与冷却起点都在生效拍 e（C03 §2.2 Commit）。
 	casting     bool
@@ -260,7 +264,7 @@ func (n *nxConn) beginPlay(out directory.Outcome) {
 	n.stopTickLocked()
 	n.act = &actor{
 		cid: p.CID, scene: out.Scene, eid: out.EID, name: p.Name, satchel: p.Satchel,
-		job: p.Job, sex: p.Sex, level: training.Level, training: training.Training, charRev: training.CharRev,
+		legend: legendID(p.Track, p.Look), job: p.Job, sex: p.Sex, level: training.Level, training: training.Training, charRev: training.CharRev,
 		layer: level, x: x, y: y, board: p.Board, mapKey: mapKey, zoneKey: zoneAt(mapKey, x, y),
 		invested: axes,
 	}
@@ -355,6 +359,9 @@ func (n *nxConn) endPlay(disconnected bool) {
 	} else {
 		n.leaveRoadLocked(false)
 	}
+	if act != nil && act.downUntil != 0 {
+		n.resolveDown()
+	}
 	if act != nil && act.climb != nil {
 		act.changeFloor(0)
 	}
@@ -411,6 +418,13 @@ func (n *nxConn) step() {
 		n.mu.Unlock()
 		return
 	}
+	if n.act != nil && n.act.downUntil != 0 {
+		if int(n.s.cap.Tick()) >= n.act.downUntil {
+			n.resolveDown()
+		}
+		n.mu.Unlock()
+		return
+	}
 	moved := n.act != nil && n.syncMaze()
 	var towerBatch uint32
 	refreshTower := false
@@ -463,6 +477,7 @@ func (n *nxConn) step() {
 	var side killSide
 	if n.act != nil {
 		n.syncPath()
+		recovered := n.act.recoverGear(now)
 		rested := n.stepRest(now, walking || moved)
 		n.syncPartyVitals()
 		batch, next, origin := n.act.batch, n.act.castNext, n.act.moveOrigin()
@@ -488,7 +503,7 @@ func (n *nxConn) step() {
 		// or training. Publish all such kills together before their hits.
 		if n.act.killPending {
 			n.writeCombatSnapshot(0)
-		} else if refreshCast || (leaped || rested) && n.act.batch == batch || refreshTower && n.act.batch == towerBatch {
+		} else if refreshCast || (leaped || rested || recovered) && n.act.batch == batch || refreshTower && n.act.batch == towerBatch {
 			n.writeSnapshot()
 		}
 		if rested && !n.act.restHint && n.offered&contract.BitFieldUI != 0 {
@@ -542,7 +557,25 @@ func (a *actor) fieldSpell(id int, step bool) (night.Skill, int) {
 		row.Reach, row.Wind, row.Rec, row.CD, row.MP = returnReach, 2, 4, 55, 420
 		row.Kind, row.R1, row.Cap = night.KindPoint, 0, 1
 	}
+	if id == 9007 {
+		if a.legend != 16 || a.mainTemplate != 1090001 {
+			return night.Skill{}, contract.CodeUnmet
+		}
+		return row, 0
+	}
+	if id == 207 && a.legend != 35 {
+		return night.Skill{}, contract.CodeClosed
+	}
 	row = a.empowered(row)
+	if a.legend == 35 && (id == 207 || id == 202 || id == 204 || id == 206) {
+		row.Coeff = row.Coeff * 3 / 2
+	}
+	if a.legend == 38 && waterSpell(id) {
+		row.Coeff *= 2
+	}
+	if id == 207 {
+		return row, 0
+	}
 	if row.Coeff <= 0 || !a.knows(id) {
 		return night.Skill{}, contract.CodeUnmet
 	}
@@ -585,6 +618,9 @@ func (s *NxServer) commitCast(a *actor) ([]landHit, bool) {
 	}
 	a.mp -= a.castCost
 	a.castNext = a.castE + a.castCD
+	if a.castSkill == 9007 {
+		a.flashUntil = a.castE + 60*contract.TickHz
+	}
 	a.busyUntil = a.castE + a.castRec
 	if a.returningToPin() {
 		return nil, true
@@ -1025,6 +1061,7 @@ func (n *nxConn) claimHuntBook(slot int) (bool, int) {
 // killSide 是击杀结算后要在放开本连接锁之外做的旁路动作：
 // 同队分币的钱包刷新与地面件投影，都要锁别的连接，不能持自己的锁做。
 type killSide struct {
+	revive   *reviveRequest
 	xp       xpShares
 	proofs   map[int64]int
 	blessing *partyBlessing
@@ -1063,6 +1100,11 @@ func (side *killSide) coinFor(cid int64) *coinGrant {
 func (n *nxConn) onAction(body []byte) {
 	n.mu.Lock()
 	id, resp, side := n.onActionLocked(body)
+	if side.revive != nil {
+		n.mu.Unlock()
+		n.reviveNearby(*side.revive)
+		return
+	}
 	if id == wire.MsgCast {
 		// Windup has no kill side effects. Queue it under the actor lock
 		// so a concurrent step can never publish the lock before windup.
@@ -1160,7 +1202,10 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 	if step && (target != 0 || n.offered&contract.BitFieldUI == 0 || skill != windSkill && point.origin == 0) {
 		return wire.MsgReject, rejectBody(seq, nil, contract.CodeClosed, 0, 0), killSide{}
 	}
-	if n.act.climb == nil && campAt(n.act.mapKey, n.act.x, n.act.y) {
+	if n.act.hp <= 0 {
+		return reject(contract.CodeUnmet)
+	}
+	if n.act.climb == nil && campAt(n.act.mapKey, n.act.x, n.act.y) && skill != 407 {
 		return wire.MsgHit, hitBody(n.act), killSide{}
 	}
 	// 前摇、尚未结束的连续攻击及后摇不接受新动作（C03 §1、§2.1）。
@@ -1171,6 +1216,16 @@ func (n *nxConn) onActionLocked(body []byte) (uint16, []byte, killSide) {
 	swingBusy := skill == 0 && n.offered&contract.BitFieldUI != 0 && n.act.swing.Ready && nowTick < n.act.swing.NextAt()
 	if until, pending := n.act.committedRecovery(); n.act.casting || pending || nowTick < until || swingBusy {
 		return wire.MsgReject, n.combatReject(seq, skill, target, contract.CodeBusy, nowTick), killSide{}
+	}
+	if skill == 407 {
+		a := n.act
+		if a.legend != 38 || a.climb != nil || a.layer != 0 || n.roadID != 0 {
+			return reject(contract.CodeClosed)
+		}
+		return 0, nil, killSide{revive: &reviveRequest{cid: a.cid, scene: a.scene, zone: a.zoneKey, x: a.x, y: a.y, target: target, seq: seq}}
+	}
+	if skill == 9007 && nowTick < n.act.flashUntil {
+		return wire.MsgReject, rejectBody(seq, nil, contract.CodeBusy, 0, 0), killSide{}
 	}
 	coeff, reach := night.B, 0
 	useSwing := true
@@ -1402,7 +1457,7 @@ func (n *nxConn) allocateKill(hit landHit, side *killSide) nxstore.PartyShare {
 	if n.act.maze.ID == 0 && !night.OpenHunt(n.act.zoneKey) {
 		return shareForParty
 	}
-	roll := fieldRoll{first: hit.first}
+	roll := fieldRoll{first: hit.first, source: hit.source}
 	coin, items := roll.rewards(n.act, level, elite, eid, int(tick))
 	n.act.fieldRecovery(level, elite)
 	if elite && eid > 0 {
@@ -1953,7 +2008,7 @@ func (n *nxConn) onPrice(body []byte) {
 		}
 		sell := price / 4
 		if _, lv, gear := weaponInfo(h.Tpl); gear {
-			sell, ok = 30+10*lv, true
+			sell, ok = 50+20*lv, true
 		} else if offer, accepted := merchantResale(h); accepted && n.offered&contract.BitTraining != 0 {
 			if revision <= 0 || revision != h.Rev {
 				n.write(wire.MsgReject, rejectBody(req, nil, contract.CodeRevision, 0, 0))
@@ -2073,7 +2128,7 @@ func repairUnit(level int) int {
 func offhandRepairUnit(level int) int { return (repairUnit(level) + 4) / 5 }
 
 func repairFee(h nxstore.Holding) (int64, bool) {
-	if h.MaxDur <= 0 || h.Dur < 0 || h.Dur >= h.MaxDur || h.Tpl < 1001001 || h.Tpl >= 1090000 || h.Tpl == 1071001 || h.Tpl == 1072001 {
+	if h.MaxDur <= 0 || h.Dur < 0 || h.Dur >= h.MaxDur || h.Tpl < 1001001 || h.Tpl >= 1090000 && !attire.Has(h.Tpl) || h.Tpl == 1071001 || h.Tpl == 1072001 {
 		return 0, false
 	}
 	if _, lv, weapon := weaponInfo(h.Tpl); weapon && h.Bind == nxstore.BindStarter && lv == 1 && h.Grade == 0 {
@@ -2450,6 +2505,7 @@ func (n *nxConn) prepareEquipment(holds []nxstore.Holding) {
 func (n *nxConn) writeEquippedSnapshot(holds []nxstore.Holding) {
 	a := n.act
 	var outfit directory.Outfit
+	outfit.Legend = byte(a.legend)
 	a.wearableArmour = false
 	a.hands = nxstore.CastHands{}
 	for _, h := range holds {
@@ -2677,6 +2733,14 @@ func selfBody(n *nxConn, a *actor, page int) []byte {
 	b.U32(18, uint32(a.maxHP))
 	b.U32(19, uint32(a.mp))
 	b.U32(20, uint32(a.maxMP))
+	if a.legend != 0 {
+		b.U8(67, byte(a.legend))
+	}
+	if a.downUntil != 0 || a.flashUntil != 0 {
+		now := int(n.s.cap.Tick())
+		b.U16(65, uint16(max(0, a.downUntil-now)))
+		b.U16(66, uint16(max(0, a.flashUntil-now)))
+	}
 	b.Q(21, a.coins)
 	b.Q(23, a.walletRev)
 	b.Q(25, a.bagRev)

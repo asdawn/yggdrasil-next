@@ -14,6 +14,7 @@ type pendingHunt struct {
 }
 
 type fieldHold struct {
+	flashUntil                       int
 	hunt                             *pendingHunt
 	expires                          uint64
 	level, mp                        int
@@ -34,7 +35,7 @@ func (h *fieldHolds) store(a *actor, tick uint64) {
 	}
 	// Discard unlanded strikes without changing the live recovery window.
 	busy, _ := a.committedRecovery()
-	if !a.trailDirty && a.mp == a.maxMP && max(busy, a.castNext, a.pots.HPUntil, a.pots.MPUntil) <= int(tick) &&
+	if !a.trailDirty && a.mp == a.maxMP && max(busy, a.flashUntil, a.castNext, a.pots.HPUntil, a.pots.MPUntil) <= int(tick) &&
 		max(a.wardReady, a.rallyReady) <= int(tick) &&
 		(!a.swing.Ready || a.swing.NextAt() <= int(tick)) {
 		delete(h.byCID, a.cid)
@@ -44,7 +45,7 @@ func (h *fieldHolds) store(a *actor, tick uint64) {
 		h.byCID = make(map[int64]fieldHold)
 	}
 	v := fieldHold{
-		expires: tick + seatLifetime, level: a.level, mp: a.mp,
+		expires: max(tick+seatLifetime, uint64(a.flashUntil)), flashUntil: a.flashUntil, level: a.level, mp: a.mp,
 		hpUntil: a.pots.HPUntil, mpUntil: a.pots.MPUntil,
 		castNext: a.castNext, castCD: a.castCD, busyUntil: busy,
 		wardReady: a.wardReady, wardUntil: a.wardUntil, rallyReady: a.rallyReady,
@@ -92,6 +93,7 @@ func (h *fieldHolds) restore(a *actor, tick uint64) {
 	if v.mpUntil > now {
 		a.pots.MPUntil = v.mpUntil
 	}
+	a.flashUntil = v.flashUntil
 	if v.castNext > now {
 		a.castNext, a.castCD = v.castNext, v.castCD
 	}

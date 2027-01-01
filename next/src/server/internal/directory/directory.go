@@ -32,6 +32,7 @@ type Outcome struct {
 // Outfit contains only public appearance data, never item IDs, inventory,
 // revisions or socket contents. Weapon, helmet, chest, gloves, legs, boots.
 type Outfit struct {
+	Legend      byte
 	Templates   [6]uint32
 	Offhand     uint32   // Public template in slot 2, zero when empty.
 	Armour      [6]uint8 // Head, torso, hands, legs, feet and cloak.
@@ -235,8 +236,8 @@ func (d *Directory) CreateHeroWithSatchel(aid int64, op []byte, rev int64, templ
 		return Outcome{Code: contract.CodeClosed}, nil
 	}
 	return d.create(aid, op, rev, nxstore.Person{
-		Name: "拉丝媞雅拉", Track: contract.TrackHero, Look: template, Sex: 2, Job: job, Level: level, MapKey: "royalia", Satchel: multi,
-	}, 1090001)
+		Name: night.Heroes[template].Name, Track: contract.TrackHero, Look: template, Sex: 2, Job: job, Level: level, MapKey: night.Heroes[template].City, Satchel: multi,
+	}, night.Heroes[template].Weapon)
 }
 
 func (d *Directory) create(aid int64, op []byte, rev int64, person nxstore.Person, tpl int) (Outcome, error) {

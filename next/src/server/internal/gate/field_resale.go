@@ -1,5 +1,7 @@
 package gate
 
+import "reliquia/server/internal/next/attire"
+
 import "reliquia/server/internal/nxstore"
 
 // Extra offers in the potion shop are limited to common field drops.
@@ -26,7 +28,7 @@ func fieldResale(h nxstore.Holding) (int, bool) {
 	}
 	// Match an intact weapon at the same level. A broken piece retains
 	// half that value. Round down once, after applying wear.
-	return (30 + 10*level) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
+	return (50 + 20*level) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
 }
 
 // Extra unbound stock offered by the gridded city shops. Named quest
@@ -45,8 +47,8 @@ func merchantResale(h nxstore.Holding) (int, bool) {
 	if h.Qty != 1 || h.Grade < 1 || h.Grade > 7 || lv < 1 || lv > 200 || h.MaxDur != 1000 || h.Dur < 0 || h.Dur > h.MaxDur {
 		return 0, false
 	}
-	if f >= 1011 && f <= 1016 || f >= 1031 && f <= 1035 || f >= 1041 && f <= 1045 || f >= 1051 && f <= 1055 || f >= 1061 && f <= 1064 {
-		return (30 + 10*lv) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
+	if attire.Has(h.Tpl) || f >= 1011 && f <= 1016 || f >= 1031 && f <= 1035 || f >= 1041 && f <= 1045 || f >= 1051 && f <= 1055 || f >= 1061 && f <= 1064 {
+		return (50 + 20*lv) * (h.MaxDur + h.Dur) / (2 * h.MaxDur), true
 	}
 	return 0, false
 }

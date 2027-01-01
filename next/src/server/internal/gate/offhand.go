@@ -1,5 +1,7 @@
 package gate
 
+import "reliquia/server/internal/next/attire"
+
 import "reliquia/server/internal/nxstore"
 
 // Offhand bonuses apply only while both hands are usable. The gear table and
@@ -9,11 +11,11 @@ type handBonus struct {
 }
 
 func (a *actor) offhandBonus(main, off int) handBonus {
-	if !nxstore.MatchingHands(main, off) || !canEquip(main, a.job, a.level, 1) || !canEquip(off, a.job, a.level, 2) {
+	if !nxstore.MatchingHands(main, off) || !a.wearer().CanEquip(main, 1) || !a.wearer().CanEquip(off, 2) {
 		return handBonus{}
 	}
 	level := off % 1000
-	switch off / 1000 {
+	switch attire.Family(off) {
 	case 1011:
 		return handBonus{armour: (3*level + 10 + 9) / 10, skill: 104}
 	case 1012:

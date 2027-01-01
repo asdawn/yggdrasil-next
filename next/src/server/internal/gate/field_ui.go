@@ -3,6 +3,7 @@ package gate
 import (
 	"fmt"
 	"reliquia/server/internal/contract"
+	"reliquia/server/internal/next/attire"
 	"reliquia/server/internal/next/night"
 	"reliquia/server/internal/nxstore"
 	"reliquia/server/internal/wire"
@@ -49,7 +50,7 @@ func fieldGear(a *actor, level int, items []night.Grant) []night.Grant {
 
 func weaponMilestone(job, kills int) bool {
 	job = nxstore.GearJob(job)
-	return job >= 1 && job <= 5 && (kills == 1 || kills > 0 && kills%10 == 0)
+	return job >= 1 && job <= 5 && (kills == 1 || kills > 0 && kills <= 50 && kills%10 == 0 || kills > 50 && kills%40 == 20)
 }
 
 func fieldWeapon(job, wearer, kills, level int, items []night.Grant) []night.Grant {
@@ -76,7 +77,7 @@ func fieldWeapon(job, wearer, kills, level int, items []night.Grant) []night.Gra
 			return items
 		}
 	}
-	// 首杀和每十杀至少一件本职武器。已掷出的品质保留，药品独立结算。
+	// 前 50 杀每十杀一件，之后每四十杀一件，与防具交替。已掷出的品质保留，药品独立结算。
 	if weaponMilestone(job, kills) {
 		items = append(items, night.Grant{Tpl: tpl})
 	}
@@ -109,6 +110,9 @@ func armourDrop(a *actor, level int) (night.Grant, bool) {
 		return night.Grant{}, false
 	}
 	// Chest, gloves, legs, boots, helmet. Use the existing item catalogue.
+	if tpl := attire.Standard(a.job, a.sex, min(level, a.level), (piece+1)%5); tpl != 0 && a.sex > 0 {
+		return night.Grant{Tpl: tpl}, true
+	}
 	base := [...]int{0, 41, 31, 51, 31, 51, 31}[job]
 	return night.Grant{Tpl: night.Gear(base+(piece+1)%5, max(1, min(level, a.level, 200)))}, true
 }

@@ -50,8 +50,12 @@ func TestNightMeteorSwap(t *testing.T) {
 		case wire.MsgReject:
 			t.Fatal("item rejected", fieldU16(t, f.Body, 3))
 		case wire.MsgHit:
+			// Passive reflections have no cast sequence and can arrive during windup.
+			if fieldU32(t, f.Body, 2) == 0 && fieldU32(t, f.Body, 5) == 0 {
+				continue
+			}
 			if now <= start || fieldU32(t, f.Body, 2) != p.seq || fieldU32(t, f.Body, 5) != 203 || fieldQ(t, f.Body, 6) != fieldQ(t, lock, 9) {
-				t.Fatal("expected staff upgrade before first meteor impact", start, now)
+				t.Fatal("expected staff upgrade before first meteor impact", start, now, fieldU32(t, f.Body, 2), p.seq, fieldU32(t, f.Body, 5), fieldQ(t, f.Body, 6), fieldQ(t, lock, 9))
 			}
 			eid := fieldU32(t, f.Body, 4)
 			crit := night.Basis(p.cid, eid, int(fieldQ(t, f.Body, 6)), "crit") < 1000

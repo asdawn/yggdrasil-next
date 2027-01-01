@@ -3,6 +3,7 @@ package satchel
 
 import (
 	"fmt"
+	"reliquia/server/internal/next/attire"
 
 	"reliquia/server/internal/dataspec"
 )
@@ -61,7 +62,7 @@ func itemSize(row dataspec.NextItem) Size {
 	default:
 		return Size{}
 	}
-	family := row.ID / 1000
+	family := attire.Family(row.ID)
 	switch row.Slot {
 	case 1:
 		switch family {

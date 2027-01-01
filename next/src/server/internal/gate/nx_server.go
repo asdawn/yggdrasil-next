@@ -342,6 +342,15 @@ func (n *nxConn) loop() {
 		if err != nil {
 			return
 		}
+		if f.ID != wire.MsgPing && f.ID != wire.MsgLeave {
+			n.mu.Lock()
+			waiting := n.act != nil && n.act.downUntil > 0
+			n.mu.Unlock()
+			if waiting && f.ID != wire.MsgAction {
+				n.send(wire.MsgReject, rejectBody(0, nil, contract.CodeUnmet, 0, 0))
+				continue
+			}
+		}
 		if f.ID == wire.MsgRoadTool {
 			n.handleRoadTool(f.Body)
 			continue

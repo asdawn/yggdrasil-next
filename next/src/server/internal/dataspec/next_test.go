@@ -31,7 +31,7 @@ func TestNextCompileRealPack(t *testing.T) {
 	if !strings.Contains(string(note), "风痕→空鸣") || !strings.Contains(string(note), "2600") {
 		t.Fatal("刻纹.md 缺正序或两孔费用")
 	}
-	if pack.RulesDigest != "07273f7de2f36fee8ad8214320712f396712c32c8178826ec0618dd93861e558" {
+	if pack.RulesDigest != "8acfa4409c7eba393b712b944444bdb3e2653adcadb67d327067412228e2bcfd" {
 		t.Fatalf("rules digest=%s", pack.RulesDigest)
 	}
 	if pack.SpawnMap != "royalia" {
@@ -231,7 +231,7 @@ func TestNextItemCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pack.Items) != 7492 {
+	if len(pack.Items) != 7884 {
 		t.Fatalf("物品行数=%d", len(pack.Items))
 	}
 	byID := map[int]NextItem{}
@@ -250,7 +250,7 @@ func TestNextItemCatalog(t *testing.T) {
 		{ID: 1001001, Key: "gear.1.1", Name: "单剑·1", Job: 1},
 		{ID: 1002001, Key: "gear.2.1", Name: "猎弓·1", Job: 3},
 		{ID: 1072001, Key: "gear.72.1", Name: "猎证·走动更稳"},
-		{ID: 1090001, Key: "hero16.blade", Name: "单星直剑", Slot: 1},
+		{ID: 1090001, Key: "hero16.blade", Name: "诺文.长剑", Slot: 1},
 	}
 	for _, c := range checks {
 		it, ok := byID[c.ID]
@@ -270,7 +270,7 @@ func TestNextItemCatalog(t *testing.T) {
 	if _, ok := byID[2100022]; ok {
 		t.Fatal("未开放的增益药 2100022 不应入表")
 	}
-	wantKinds := map[int]int{1: 7409, 2: 8, 3: 47, 4: 6, 5: 18, 6: 3, 7: 1}
+	wantKinds := map[int]int{1: 7801, 2: 8, 3: 47, 4: 6, 5: 18, 6: 3, 7: 1}
 	for k, n := range wantKinds {
 		if kinds[k] != n {
 			t.Fatalf("kind %d = %d，期望 %d", k, kinds[k], n)
@@ -280,8 +280,8 @@ func TestNextItemCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(note), "7492") {
-		t.Fatal("物品表.md 未写行数 7492")
+	if !strings.Contains(string(note), "7884") {
+		t.Fatal("物品表.md 未写行数 7884")
 	}
 }
 

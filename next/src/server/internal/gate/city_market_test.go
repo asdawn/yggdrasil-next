@@ -73,13 +73,10 @@ func TestCityMarkets(t *testing.T) {
 	a.level = 20
 	r = itemRequest{verb: 25, q16: a.walletRev, q22: 1, bagRev: a.bagRev, revision: 20}
 	n.market(r)
-	leapFrame(t, n, wire.MsgEnd)
-	r.bagRev = a.bagRev
-	n.market(r)
 	leapFrame(t, n, wire.MsgReject)
 	items, _ = db.Holdings(a.cid)
 	for _, h := range items {
-		if h.Container == nxstore.BoxEquip && h.Slot == 1 && (h.Blessing != 20 || gearBoost(h) < 57) {
+		if h.Container == nxstore.BoxEquip && h.Slot == 1 && h.Blessing != 0 {
 			t.Fatal("blessing", h)
 		}
 	}

@@ -357,6 +357,7 @@ func (n *nxConn) stepTower() bool {
 	r.wave()
 	blocked := r.floor().grid.BlockedAt
 	damage := 0
+	var sources []retaliation
 	for i := range r.mobs {
 		m := &r.mobs[i]
 		if m.HP <= 0 {
@@ -365,7 +366,13 @@ func (n *nxConn) stepTower() bool {
 		m.PlanRing(a.x, a.y, r.mobs, blocked)
 		d := m.Tick(int(n.s.cap.Tick()), a.x, a.y, a.arm, false, blocked)
 		if d > 0 && clearRay(m.X, m.Y, a.x, a.y, func(x, y int) bool { return !blocked(x, y) }) {
-			damage += levelDamage(d, a.level, m.Level)
+			if !avoids(a.cid, i, int(n.s.cap.Tick()), a.gearStats.suit.Bonus()) {
+				raw := levelDamage(d, a.level, m.Level)
+				damage += raw
+				if a.gearStats.reflect > 0 {
+					sources = append(sources, retaliation{i, raw, m.Life(), false})
+				}
+			}
 		}
 	}
 	if due == 1 && a.y > 10 {
@@ -379,7 +386,7 @@ func (n *nxConn) stepTower() bool {
 		}
 	}
 	if damage > 0 {
-		n.hurt(damage)
+		n.suffer(damage, sources, false)
 	}
 	return len(r.mobs) != before || n.offered&contract.BitFieldUI != 0 && (due == 3*contract.TickHz+1 || due == 1)
 }

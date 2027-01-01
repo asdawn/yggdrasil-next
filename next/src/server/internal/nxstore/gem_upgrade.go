@@ -1,5 +1,7 @@
 package nxstore
 
+import "reliquia/server/internal/next/attire"
+
 import "database/sql"
 
 const (
@@ -43,6 +45,9 @@ func ArmouredCloak(tpl int) bool {
 // Only equipment with an actual combat stat may consume a gem. The hero's
 // sword is permanent and must be accessible while still equipped.
 func gemGearSlot(tpl int) int {
+	if p, ok := attire.Get(tpl); ok && p.Slot != 2 {
+		return p.Slot
+	}
 	family, level := tpl/1000, tpl%1000
 	if level < 1 || level > 200 {
 		return 0

@@ -165,8 +165,9 @@ def build():
         spawnColumns=["name","ai","level","elite","x","y","slot"],stations=source("maps/stations")["station"],
         live=dict(coinBase=100,coinPerLevel=20,coinBreak=40,coinAfterBreak=5,eliteCoinMultiplier=5,weaponBp=[300,3000],
                   runeBp=[130,1600],powderBp=[300,2500],runePity=[4,9],
-                  weaponGuaranteed="1,10,20,...",armourGuaranteed="1,4,7,10,13,20,30,40,50,80,120,...",
-                  gearJobs=[1,2,3],normalPotionsBp=[1200,800,8000],potionLevels=[1,40,110],
+                  ordinaryItemBp=2000, equipmentRetentionBp=6000,
+                  weaponGuaranteed="1,10,20,30,40,50,60,100,140,...",armourGuaranteed="1,4,7,10,13,20,30,40,50,80,120,...",
+                  gearJobs=[1,2,3,4,5,90],normalPotionsBp=[1200,800,8000],potionLevels=[1,40,110],
                   life=[2100001,2100002,2100003],mana=[2100011,2100012,2100013]))
     def encode(value):
         return (json.dumps(value,ensure_ascii=False,separators=(",",":"))+"\n").encode()

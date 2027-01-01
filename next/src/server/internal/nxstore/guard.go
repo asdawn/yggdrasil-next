@@ -114,7 +114,7 @@ func (d *DB) planGuard(tx *sql.Tx, cid, recipe int64) (GuardQuote, error) {
 	}
 	normal := track == contract.TrackNormal && job >= 1 && job <= 5
 	minBind := 0
-	if !normal && !(track == contract.TrackHero && job == contract.HeroJob) {
+	if !normal && !(track == contract.TrackHero && (job == contract.HeroJob || job == 2 || job == 4)) {
 		return q, ErrUnmet
 	}
 	switch {

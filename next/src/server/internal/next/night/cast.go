@@ -47,7 +47,7 @@ func IndependentGround(skill int) bool { return skill == 203 || skill == 302 }
 // and subsequent volleys keep that centre even if the selected enemy moves.
 func (s Skill) LocksArea() bool {
 	switch s.ID {
-	case 202, 203, 204, 205, 302, 306, 402, 403, 405, 406, 504, 602, 603, 604, 605, 606:
+	case 207, 202, 203, 204, 205, 302, 306, 402, 403, 405, 406, 504, 602, 603, 604, 605, 606:
 		return true
 	}
 	return false
@@ -111,6 +111,12 @@ var fieldSkills = map[int]Skill{
 
 // SkillOf 返回该招的数值副本。Segs 引用共享分段表，只读。
 func SkillOf(id int) (Skill, bool) {
+	if id == 207 {
+		return Skill{ID: 207, Job: 2, No: 1, Reach: 6000, CD: 76, MP: 600, Coeff: 16000, Wind: 5, Rec: 5, Segs: seg0, Kind: KindCircle, R1: 2300, Cap: 8}, true
+	}
+	if id == 9007 {
+		return Skill{ID: 9007, Job: 90, No: 1, Reach: 3000, CD: 12, Coeff: 10000, Wind: 3, Rec: 6, Segs: seg0}, true
+	}
 	row, ok := fieldSkills[id]
 	return row, ok
 }
@@ -118,6 +124,9 @@ func SkillOf(id int) (Skill, bool) {
 // SkillKnown 只放行已经学会的招。第一招默认会。
 // 第二招要 10 级和站定或走动的第二本，第三招 20 级和路口本，第四招 30 级和西井本。
 func SkillKnown(job, level int, book2, book3, book4 bool, id int) bool {
+	if id == 9007 || id == 207 {
+		return false
+	}
 	row, ok := SkillOf(id)
 	if !ok || row.Job != job {
 		return false

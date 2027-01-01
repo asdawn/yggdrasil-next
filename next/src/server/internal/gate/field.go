@@ -346,6 +346,8 @@ func (s *NxServer) runMobs(stop <-chan struct{}) {
 }
 
 type mobSnap struct {
+	defence, reflect int
+	aqua             bool
 	c                *nxConn
 	cid              int64
 	scene, returns   uint32
@@ -478,7 +480,7 @@ func hitAreaMarker(m *night.MobActor, marker mobLock, now int, snaps []mobSnap, 
 		}
 		impact := attack
 		if dmg := impact.Tick(now, sn.x, sn.y, sn.arm, false, blocked); dmg > 0 {
-			hurts[sn.cid] += levelDamage(dmg, sn.level, attack.Level)
+			hurts[sn.cid] += sn.elemental(attack.Name, levelDamage(dmg, sn.level, attack.Level))
 			if struck == 0 || sn.cid < struck {
 				*m, struck = impact, sn.cid
 			}
@@ -546,7 +548,7 @@ func (s *NxServer) stepMobs() {
 			snaps = append(snaps, mobSnap{
 				scene: c.act.scene, returns: c.act.returns,
 				c: c, cid: c.act.cid, x: c.act.x, y: c.act.y, arm: c.act.arm, level: c.act.level,
-				zone: c.act.zoneKey, safe: safe, parryUntil: c.act.parryUntil,
+				zone: c.act.zoneKey, safe: safe, aqua: c.act.legend == 38, defence: c.act.gearStats.suit.Bonus(), reflect: c.act.gearStats.reflect, parryUntil: c.act.parryUntil,
 			})
 		}
 		c.mu.Unlock()
@@ -555,6 +557,7 @@ func (s *NxServer) stepMobs() {
 	indexMobSnaps(snaps, byZone)
 	now := int(s.cap.Tick())
 	hurts := map[int64]int{}
+	sources := map[int64][]retaliation{}
 	var parried map[int64]int
 	wall := time.Now().Unix()
 	s.fieldMu.Lock()
@@ -654,7 +657,7 @@ func (s *NxServer) stepMobs() {
 		if (m.Tactic == night.Stones || m.Tactic == night.Pillar) && m.After > 0 {
 			for _, sn := range local {
 				if sn.zone == m.Zone && !sn.safe {
-					hurts[sn.cid] += levelDamage(m.Rockfall(sn.x, sn.y, sn.arm)+m.PillarWave(sn.x, sn.y, sn.arm), sn.level, m.Level)
+					hurts[sn.cid] += sn.elemental(m.Name, levelDamage(m.Rockfall(sn.x, sn.y, sn.arm)+m.PillarWave(sn.x, sn.y, sn.arm), sn.level, m.Level))
 				}
 			}
 		}
@@ -663,7 +666,7 @@ func (s *NxServer) stepMobs() {
 				if sn.zone == m.Zone && !sn.safe && cheb(sn.x, sn.y, m.AimX, m.AimY) <= 1 &&
 					clearRay(m.X, m.Y, sn.x, sn.y, func(x, y int) bool { return s.walkable(parent, x, y) }) {
 					hit := night.Strike(m.Atk, 16000, sn.arm, m.Level, night.B, false, false, false)
-					hurts[sn.cid] += levelDamage(hit, sn.level, m.Level)
+					hurts[sn.cid] += sn.elemental(m.Name, levelDamage(hit, sn.level, m.Level))
 				}
 			}
 		}
@@ -673,10 +676,14 @@ func (s *NxServer) stepMobs() {
 		if dmg > 0 && (m.Tactic == night.Silk || mazeKey(parent)) && !clearRay(m.X, m.Y, px, py, func(x, y int) bool { return s.walkable(parent, x, y) }) {
 			dmg = 0
 		}
-		if dmg > 0 {
-			dmg = levelDamage(dmg, level, m.Level)
+		if dmg > 0 && !avoids(cid, i, now, target.defence) {
+			dmg = target.elemental(m.Name, levelDamage(dmg, level, m.Level))
 			hurts[cid] += dmg
-			if target.canParry(now, m, marked) && parried[cid] == 0 {
+			parry := target.canParry(now, m, marked) && parried[cid] == 0
+			if target.reflect > 0 {
+				sources[cid] = append(sources[cid], retaliation{i, dmg, m.Life(), parry})
+			}
+			if parry {
 				if parried == nil {
 					parried = make(map[int64]int)
 				}
@@ -694,10 +701,11 @@ func (s *NxServer) stepMobs() {
 		}
 		sn.c.mu.Lock()
 		if sn.canTakeHit() {
-			if blocked := parried[sn.cid]; blocked > 0 && sn.c.blockDirect(sn.parryUntil) {
-				dmg -= blocked
+			blocked := parried[sn.cid] > 0 && sn.c.blockDirect(sn.parryUntil)
+			if blocked {
+				dmg -= parried[sn.cid]
 			}
-			sn.c.hurt(dmg)
+			sn.c.suffer(dmg, sources[sn.cid], blocked)
 		}
 		sn.c.mu.Unlock()
 	}
@@ -764,6 +772,29 @@ func (n *nxConn) hurt(dmg int) {
 		n.writeSnapshot()
 		return
 	}
+	overkill := dmg - a.hp
+	if overkill >= 0 && n.offered&contract.BitFieldUI != 0 && a.climb == nil {
+		a.resetLifeMotion()
+		a.downUntil = now + 3*contract.TickHz
+		a.overkill = overkill
+		a.hp = 0
+		n.noteLocked()
+		n.writeSnapshot()
+		return
+	}
+	n.applyImpact(dmg, now)
+}
+
+func (n *nxConn) resolveDown() {
+	a := n.act
+	a.downUntil = 0
+	n.applyImpact(a.overkill, int(n.s.cap.Tick()))
+	if a.hp == 0 {
+		a.downUntil = int(n.s.cap.Tick()) + contract.TickHz
+	}
+}
+func (n *nxConn) applyImpact(dmg, now int) {
+	a := n.act
 	overkill := dmg - a.hp
 	down := overkill >= 0
 	hit := nxstore.FieldImpact{MapKey: a.mapKey, X: a.x, Y: a.y, Board: a.board, HP: a.hp - dmg, Layer: a.layer, CampPenalty: down && a.level > 20}
@@ -888,13 +919,16 @@ func (a *actor) strikePower() strikePower {
 	if !valid {
 		attack = 0
 	}
-	return strikePower{attack: attack, level: a.level, critBonus: a.runes.hit + a.offhand.crit, hands: a.hands}
+	return strikePower{attack: attack, level: a.level, critBonus: a.runes.hit + a.offhand.crit + 100*(a.luckScale(a.gearStats.luck)+a.gearStats.suit.Bonus()), hands: a.hands}
 }
 
 func (p strikePower) damage(a *actor, m *night.MobActor, eid uint32, coeff int) (int, bool) {
 	crit := eid != 0 && a.cid != 0 && night.Basis(a.cid, eid, a.critTick, "crit") < 1000+p.critBonus
 	direct := p.mastery.apply(night.Raw(p.attack, coeff))
 	raw := night.ResolveStrike(direct, m.Armor, p.level, night.B, crit, false, false)
+	if a.legend == 38 && undead(m.Name) {
+		raw *= 2
+	}
 	return m.Incoming(a.x, a.y, raw), crit
 }
 
@@ -932,10 +966,15 @@ func (s *NxServer) strikePoint(a *actor, seg pendSeg, useSwing bool) landHit {
 		return landHit{}
 	}
 	dealt, crit := power.damage(a, m, uint32(best+1), coeff)
+	if seg.skill == 9007 {
+		dealt, crit = flashDamage(m, power, night.Basis(a.cid, uint32(best+1), a.critTick, "novan.flash")), true
+	}
 	if useSwing {
 		dealt = night.BasicDamage(dealt, ticks)
 	}
+	before := m.HP
 	hit := s.resolveHit(a, m, best, dealt)
+	a.contact(m, hit, before-m.HP, int(s.cap.Tick()))
 	hit.critical = crit
 	if seg.skill == night.Fireball && hit.dmg > 0 && !hit.killed {
 		a.ignite(m, hit.eid, seg, power)
@@ -970,6 +1009,7 @@ func inReach(job, dx, dy, reach int) bool {
 
 // landHit 是一次段结算对一个目标的落地结果。eid 为 0 表示空放未中。
 type landHit struct {
+	source   string
 	hits     attackers
 	first    *huntClaim
 	dmg      int
@@ -1043,6 +1083,7 @@ func (s *NxServer) strikeAreaLocked(a *actor, seg pendSeg, sh night.Shape, locke
 		index := int(c.Eid) - 1
 		before := m.HP
 		hit := s.resolveHit(a, m, index, dealt)
+		a.contact(m, hit, before-m.HP, int(s.cap.Tick()))
 		hit.critical = crit
 		if a.climb == nil && m.HP > 0 && m.HP < before {
 			switch {
