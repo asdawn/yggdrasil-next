@@ -49,6 +49,8 @@ git clone --branch master https://github.com/asdawn/yggdrasil-art.git
 
 ## 联调与验证
 
+客户端改动先对照[客户端发版核查](https://github.com/asdawn/yggdrasil-client-3d/blob/master/next/doc/客户端发版核查.md)。本机文件在 ../yggdrasil-client-3d/next/doc/客户端发版核查.md。图形客户端分开检查启动、登录、选角等待和进入 3D 的首帧，确认显示带等级的古地图，普通流程不闪现旧二维场景。各端分别记录已测和未测范围。
+
 | 工作目录 | 命令 | 检查内容 |
 | --- | --- | --- |
 | `yggdrasil/next/src/server` | `go test -mod=readonly -count=1 ./...` | 服务端、协议、存储和联机测试。已克隆 3D 仓库时还会检查跨端资源 |
