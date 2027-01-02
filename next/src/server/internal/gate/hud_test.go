@@ -78,6 +78,24 @@ func TestVisibleWeaponGrade(t *testing.T) {
 	}
 }
 
+func TestLegendCloakSnapshot(t *testing.T) {
+	outfit := directory.Outfit{Legend: 16, Broken: 4, Cloak: 1090003}
+	outfit.Armour[5] = 12
+	fs, err := wire.Parse(entityBody(&actor{}, 0, directory.Seat{MapKey: "cave", Outfit: outfit}, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := wire.FieldMap(fs)
+	for tag, want := range map[byte]byte{34: 16, 37: 12, 38: 4} {
+		if got, ok := u8(m[tag]); !ok || got != want {
+			t.Fatal(tag, got, want)
+		}
+	}
+	if id, ok := wire.U32(m[39]); !ok || id != outfit.Cloak {
+		t.Fatal("cloak", id)
+	}
+}
+
 func TestOffhandRemovalSnapshot(t *testing.T) {
 	for _, area := range []string{"cave", ""} {
 		fs, err := wire.Parse(entityBody(&actor{}, 0, directory.Seat{MapKey: area}, true))

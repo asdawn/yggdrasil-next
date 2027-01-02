@@ -33,6 +33,8 @@ type Outcome struct {
 // revisions or socket contents. Weapon, helmet, chest, gloves, legs, boots.
 type Outfit struct {
 	Legend      byte
+	Broken      byte // Bits 0..6 cover main hand, five armour pieces and cloak.
+	Cloak       uint32
 	Templates   [6]uint32
 	Offhand     uint32   // Public template in slot 2, zero when empty.
 	Armour      [6]uint8 // Head, torso, hands, legs, feet and cloak.

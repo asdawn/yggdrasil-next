@@ -2,7 +2,7 @@
 
 [0.1.0-beta.1 客户端清单与联机说明](next/doc/Beta_1.md)
 
-从[跨仓库开发索引](REPOSITORIES.md)查找项目、克隆地址、旧路径和联调命令。工具可读取 [repositories.json](repositories.json)。在 VS Code 或 Cursor 中打开 [yggdrasil.code-workspace](yggdrasil.code-workspace) 可同时浏览七个仓库。
+从[跨仓库开发索引](REPOSITORIES.md)查找项目、克隆地址、旧路径和联调命令。工具可读取 [repositories.json](repositories.json)。在 VS Code 或 Cursor 中打开 [yggdrasil.code-workspace](yggdrasil.code-workspace) 可同时浏览八个仓库。
 
 | 仓库 | 职责 | 相对主仓库 | 入口 |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | [yggdrasil-client-cui](https://github.com/asdawn/yggdrasil-client-cui) | 终端客户端和截图 | `../yggdrasil-client-cui` | `play.py` |
 | [yggdrasil-client-3d](https://github.com/asdawn/yggdrasil-client-3d) | Godot 3D、共用图形客户端、音画素材和模型 | `../yggdrasil-client-3d` | `next/client/3d/project.godot` |
 | [yggdrasil-client-android](https://github.com/asdawn/yggdrasil-client-android) | Android 横屏触控、联机入口与 Godot 资源适配 | `../yggdrasil-client-android` | `mobile/start.tscn` |
+| [yggdrasil-client-atv](https://github.com/asdawn/yggdrasil-client-atv) | Android TV 遥控器操作、电视启动入口与打包 | `../yggdrasil-client-atv` | `remote/pad.gd` |
 | [yggdrasil-art](https://github.com/asdawn/yggdrasil-art) | 美术原稿、模型和设定图 | ../yggdrasil-art | [美术索引](https://github.com/asdawn/yggdrasil-art#readme) |
 
 ## 先读设定
@@ -59,6 +60,7 @@ git clone --branch master https://github.com/asdawn/yggdrasil-client-esp.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-cui.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-3d.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-android.git
+git clone --branch master --recurse-submodules --shallow-submodules https://github.com/asdawn/yggdrasil-client-atv.git
 git clone --branch master https://github.com/asdawn/yggdrasil-art.git
 ```
 

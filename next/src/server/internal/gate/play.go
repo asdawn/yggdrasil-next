@@ -2515,6 +2515,19 @@ func (n *nxConn) writeEquippedSnapshot(holds []nxstore.Holding) {
 		if attire.Named(h.Tpl) && (!attire.ValidGrade(h.Tpl, h.Grade) || !a.wearer().CanEquip(h.Tpl, h.Slot)) {
 			continue
 		}
+		if h.Slot == 11 {
+			outfit.Cloak = uint32(h.Tpl)
+		}
+		if h.MaxDur > 0 && h.Dur <= 0 {
+			switch {
+			case h.Slot == 1:
+				outfit.Broken |= 1
+			case h.Slot >= 3 && h.Slot <= 7:
+				outfit.Broken |= 1 << (h.Slot - 2)
+			case h.Slot == 11:
+				outfit.Broken |= 1 << 6
+			}
+		}
 		if h.Slot >= 3 && h.Slot <= 11 && h.Dur > 0 && h.MaxDur > 0 {
 			a.wearableArmour = true
 		}

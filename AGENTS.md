@@ -8,6 +8,7 @@
 - `../yggdrasil-client-cui`　终端客户端和截图　`https://github.com/asdawn/yggdrasil-client-cui.git`
 - `../yggdrasil-client-3d`　Godot 3D、共用图形客户端、音画素材和模型　`https://github.com/asdawn/yggdrasil-client-3d.git`
 - `../yggdrasil-client-android`　Android 横屏触控、联机入口与 Godot 资源适配　`https://github.com/asdawn/yggdrasil-client-android.git`
+- `../yggdrasil-client-atv`　Android TV 遥控器、电视入口与打包　`https://github.com/asdawn/yggdrasil-client-atv.git`
 - ../yggdrasil-art　美术原稿、模型和设定图　https://github.com/asdawn/yggdrasil-art.git
 
 主仓库 `yggdrasil-next` 在本地使用目录名 `yggdrasil`，供相邻客户端定位。主仓库维护 `next/settings/`、设计文档、索引、服务端和协议。CUI、ESP32 和 current 的旧目录前缀已去掉，3D 工程保留 `next/` 前缀。

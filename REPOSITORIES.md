@@ -1,6 +1,6 @@
 # 跨仓库开发索引
 
-七个仓库各自维护 `master`。在同一个父目录下，将主仓库 `yggdrasil-next` 克隆到 `yggdrasil`，其余仓库保留默认目录名。客户端脚本按同级目录名称查找 `yggdrasil/next`。只开发服务器时下载主仓库即可。开发客户端时下载主仓库和对应的客户端。Android 还需同级 3D 仓库提供共用的场景和资源。旧版 current 可单独使用。
+八个仓库各自维护 `master`。在同一个父目录下，将主仓库 `yggdrasil-next` 克隆到 `yggdrasil`，其余仓库保留默认目录名。客户端脚本按同级目录名称查找 `yggdrasil/next`。只开发服务器时下载主仓库即可。开发客户端时下载主仓库和对应的客户端。Android 还需同级 3D 仓库提供共用的场景和资源。旧版 current 可单独使用。
 
 | 仓库 | 职责 | 相对主仓库 | 入口 |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@
 | [yggdrasil-client-cui](https://github.com/asdawn/yggdrasil-client-cui) | 终端客户端和截图 | `../yggdrasil-client-cui` | `play.py` |
 | [yggdrasil-client-3d](https://github.com/asdawn/yggdrasil-client-3d) | Godot 3D、共用图形客户端、音画素材和模型 | `../yggdrasil-client-3d` | `next/client/3d/project.godot` |
 | [yggdrasil-client-android](https://github.com/asdawn/yggdrasil-client-android) | Android 横屏触控、联机入口与 Godot 资源适配 | `../yggdrasil-client-android` | `mobile/start.tscn` |
+| [yggdrasil-client-atv](https://github.com/asdawn/yggdrasil-client-atv) | Android TV 遥控器操作、电视启动入口与打包 | `../yggdrasil-client-atv` | `remote/pad.gd` |
 | [yggdrasil-art](https://github.com/asdawn/yggdrasil-art) | 美术原稿、模型和设定图 | ../yggdrasil-art | [美术索引](https://github.com/asdawn/yggdrasil-art#readme) |
 
 ## 克隆地址
@@ -21,6 +22,7 @@ git clone --branch master https://github.com/asdawn/yggdrasil-client-esp.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-cui.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-3d.git
 git clone --branch master https://github.com/asdawn/yggdrasil-client-android.git
+git clone --branch master --recurse-submodules --shallow-submodules https://github.com/asdawn/yggdrasil-client-atv.git
 git clone --branch master https://github.com/asdawn/yggdrasil-art.git
 ```
 
@@ -60,6 +62,7 @@ git clone --branch master https://github.com/asdawn/yggdrasil-art.git
 | `yggdrasil-client-esp` | `pio run -e xiaomiao` | 编译硬件固件 |
 | `yggdrasil-client-3d` | `python3 -B next/tools/sync_data.py --check` 和 `python3 -B next/tools/play_3d.py --verify` | 离线数据和 Godot 联机回归 |
 | `yggdrasil-client-android` | `python3 -B tools/prepare.py --check` | Android 源码、路径及模型检查，不编译 |
+| `yggdrasil-client-atv` | `python3 -B tools/prepare.py --check` | 在手机端基础上检查电视适配，遥控器联调见电视仓库 README |
 | `yggdrasil-current/src/server` | `go test -mod=readonly -count=1 ./...` | 旧版 P6 服务端 |
 
 Go 模块使用 1.26.1。桌面模拟器还需 Python 3、Pillow 和 C++17 编译器，ESP32 固件使用 PlatformIO。3D 源码使用 Godot 4.4.1。手工联机见[本机启动](README.md#本机启动)。

@@ -25,6 +25,10 @@
       "path": "../yggdrasil-client-android"
     },
     {
+      "name": "yggdrasil-client-atv",
+      "path": "../yggdrasil-client-atv"
+    },
+    {
       "name": "yggdrasil-art",
       "path": "../yggdrasil-art"
     }

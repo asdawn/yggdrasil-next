@@ -932,13 +932,24 @@ func entityBody(a *actor, page int, seat directory.Seat, formation bool) []byte 
 		}
 		// An explicit zero distinguishes an empty slot from older gates.
 		b.U32(36, seat.Outfit.Offhand)
+		if seat.Outfit.Broken != 0 {
+			b.U8(38, seat.Outfit.Broken)
+		}
+		if seat.Outfit.Cloak != 0 {
+			b.U32(39, seat.Outfit.Cloak)
+		}
 		if seat.Outfit.Grade > 0 {
 			b.U8(27, seat.Outfit.Grade)
 			b.U8(28, seat.Outfit.Plus)
 		}
 		for i, plus := range seat.Outfit.Armour {
 			if plus != 0 {
-				b.U8(byte(29+i), plus)
+				// Legacy tag 34 also carries the hero ID. Never duplicate it.
+				if i == 5 && seat.Outfit.Legend != 0 {
+					b.U8(37, plus)
+				} else {
+					b.U8(byte(29+i), plus)
+				}
 			}
 		}
 	}

@@ -151,6 +151,20 @@
       ]
     },
     {
+      "id": "atv",
+      "name": "yggdrasil-client-atv",
+      "scope": "Android TV 电视启动入口、遥控器和打包",
+      "url": "https://github.com/asdawn/yggdrasil-client-atv",
+      "clone": "https://github.com/asdawn/yggdrasil-client-atv.git",
+      "ssh": "git@github.com:asdawn/yggdrasil-client-atv.git",
+      "branch": "master",
+      "path": "../yggdrasil-client-atv",
+      "entry": "remote/pad.gd",
+      "requires": ["yggdrasil-client-android"],
+      "legacyPaths": {},
+      "checks": ["python3 -B tools/prepare.py --check"]
+    },
+    {
       "id": "art",
       "name": "yggdrasil-art",
       "scope": "美术原稿、模型、设定图与制作资料",
